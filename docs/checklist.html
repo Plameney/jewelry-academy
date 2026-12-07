@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чек-лист стилиста · Ювелирная академия</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap">
+<style>
+:root {
+  --bg:        #FAF7F4;
+  --bg2:       #F2EDE8;
+  --bg3:       #E8DFD8;
+  --fg:        #2A1F1A;
+  --fg2:       #6B5448;
+  --fg3:       #9C8278;
+  --accent:    #7A1F2E;
+  --accent-lo: #F5E8EA;
+  --warn:      #B8631A;
+  --warn-lo:   #FDF0E6;
+  --ok:        #2D6A4F;
+  --ok-lo:     #EAF4EE;
+  --line:      #D9CFC9;
+  --radius:    6px;
+  --font-d:    'Cormorant Garamond', Georgia, serif;
+  --font-b:    'Inter', system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1A1410; --bg2: #231C18; --bg3: #2E2520;
+    --fg: #F0E8E2; --fg2: #C4A896; --fg3: #8A7068;
+    --accent: #C4435A; --accent-lo: #2A1218;
+    --warn: #D9874A; --warn-lo: #2A1C0E;
+    --ok: #4AA87A; --ok-lo: #0E2018;
+    --line: #3A2E28; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1A1410; --bg2: #231C18; --bg3: #2E2520;
+  --fg: #F0E8E2; --fg2: #C4A896; --fg3: #8A7068;
+  --accent: #C4435A; --accent-lo: #2A1218;
+  --warn: #D9874A; --warn-lo: #2A1C0E;
+  --ok: #4AA87A; --ok-lo: #0E2018;
+  --line: #3A2E28; color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-b);
+  font-size: 14px;
+  line-height: 1.5;
+  padding-inline: 20px;
+  padding-block: 28px;
+  max-width: 780px;
+  margin: 0 auto;
+}
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: #FAF7F4; color: #2A1F1A; padding: 12px 20px; max-width: none; font-size: 12px; }
+  .no-print { display: none !important; }
+  .eval-block { break-inside: avoid; }
+  .total-block { break-inside: avoid; }
+  .meta-grid { break-inside: avoid; }
+  .criterion { break-inside: avoid; }
+  a { text-decoration: none; color: inherit; }
+}
+
+/* Header */
+.doc-header { border-bottom: 2px solid var(--accent); padding-bottom: 18px; margin-bottom: 22px; }
+.brand-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.brand-name { font-family: var(--font-d); font-size: 28px; font-weight: 600; letter-spacing: .06em; color: var(--accent); text-transform: uppercase; }
+.doc-type { font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--fg3); border: 1px solid var(--line); padding: 2px 8px; border-radius: 3px; }
+.doc-subtitle { font-family: var(--font-d); font-size: 15px; font-style: italic; color: var(--fg2); }
+
+/* Meta */
+.meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; margin-bottom: 22px; }
+@media (max-width: 500px) { .meta-grid { grid-template-columns: 1fr; } }
+.meta-field { display: flex; flex-direction: column; gap: 3px; }
+.meta-label { font-size: 10px; font-weight: 600; letter-spacing: .10em; text-transform: uppercase; color: var(--fg3); }
+.meta-input { background: transparent; border: none; border-bottom: 1px solid var(--line); color: var(--fg); font-family: var(--font-b); font-size: 13px; padding: 4px 0; width: 100%; outline: none; transition: border-color .2s; }
+.meta-input:focus { border-color: var(--accent); }
+.meta-input::placeholder { color: var(--fg3); }
+select.meta-input { appearance: none; -webkit-appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239C8278'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 2px center; padding-right: 18px; }
+select.meta-input option { background: var(--bg); color: var(--fg); }
+
+/* Format buttons */
+.format-row { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; align-items: center; }
+.format-label-text { font-size: 10px; font-weight: 600; letter-spacing: .10em; text-transform: uppercase; color: var(--fg3); margin-right: 4px; }
+.fmt-btn { font-family: var(--font-b); font-size: 12px; font-weight: 500; padding: 5px 14px; border-radius: 20px; border: 1px solid var(--line); background: transparent; color: var(--fg2); cursor: pointer; transition: all .2s; }
+.fmt-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Scale legend */
+.scale-legend { display: flex; gap: 16px; background: var(--bg2); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 22px; flex-wrap: wrap; align-items: center; }
+.scale-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg2); }
+.scale-badge { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+.s0 { background: var(--bg3); color: var(--fg3); }
+.s1 { background: var(--warn-lo); color: var(--warn); border: 1px solid var(--warn); }
+.s2 { background: var(--ok-lo); color: var(--ok); border: 1px solid var(--ok); }
+.s3 { background: var(--accent); color: #fff; }
+
+/* Phase overview */
+.phase-overview { display: flex; align-items: stretch; margin-bottom: 24px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.phase-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 6px; border-right: 1px solid var(--line); cursor: default; transition: background .2s; }
+.phase-item:last-child { border-right: none; }
+.phase-num { font-size: 10px; font-weight: 700; color: var(--fg3); letter-spacing: .06em; }
+.phase-label { font-size: 11px; font-weight: 500; color: var(--fg2); text-align: center; line-height: 1.3; }
+.phase-pct { font-size: 11px; font-weight: 700; color: var(--fg3); font-variant-numeric: tabular-nums; min-height: 15px; }
+.phase-item.filled { background: var(--accent-lo); }
+.phase-item.filled .phase-num { color: var(--accent); }
+.phase-item.filled .phase-pct { color: var(--accent); }
+@media (max-width: 550px) { .phase-label { font-size: 9px; } .phase-num { font-size: 9px; } }
+
+/* Eval block */
+.eval-block { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 18px; overflow: hidden; }
+.block-header { display: flex; align-items: center; gap: 12px; background: var(--bg2); padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.block-num { font-family: var(--font-d); font-size: 18px; font-weight: 600; color: var(--accent); min-width: 24px; }
+.block-title { font-family: var(--font-d); font-size: 17px; font-weight: 600; letter-spacing: .02em; flex: 1; }
+.block-score-wrap { text-align: right; }
+.block-score-label { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--fg3); }
+.block-score-val { font-family: var(--font-d); font-size: 20px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* Criteria */
+.criterion { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 8px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.criterion:last-child { border-bottom: none; }
+.criterion-text { font-size: 13px; line-height: 1.4; color: var(--fg); padding-top: 2px; }
+.criterion-note { font-size: 11px; color: var(--fg3); margin-top: 3px; font-style: italic; }
+.rating-btns { display: flex; gap: 4px; flex-shrink: 0; }
+.rb { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line); background: transparent; color: var(--fg3); font-size: 12px; font-weight: 700; cursor: pointer; transition: all .15s; display: flex; align-items: center; justify-content: center; font-family: var(--font-b); }
+.rb:hover { border-color: var(--accent); color: var(--accent); }
+.rb.sel-0 { background: var(--bg3); color: var(--fg3); border-color: var(--bg3); }
+.rb.sel-1 { background: var(--warn-lo); color: var(--warn); border-color: var(--warn); }
+.rb.sel-2 { background: var(--ok-lo); color: var(--ok); border-color: var(--ok); }
+.rb.sel-3 { background: var(--accent); color: #fff; border-color: var(--accent); }
+.rb.rb-na { width: auto; padding: 0 7px; border-radius: 14px; font-size: 10px; font-weight: 600; letter-spacing: .04em; }
+.rb.sel-na { background: var(--bg3); color: var(--fg2); border-color: var(--fg3); }
+
+/* Sub-header within block */
+.sub-header { padding: 7px 16px; font-size: 10px; font-weight: 600; letter-spacing: .10em; text-transform: uppercase; color: var(--fg3); background: var(--bg3); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+/* Comments */
+.comments-area { padding: 12px 16px; background: var(--bg2); border-top: 1px solid var(--line); }
+.comments-label { font-size: 10px; font-weight: 600; letter-spacing: .10em; text-transform: uppercase; color: var(--fg3); margin-bottom: 6px; }
+.comments-input { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); color: var(--fg); font-family: var(--font-b); font-size: 13px; padding: 8px 10px; resize: vertical; min-height: 52px; outline: none; transition: border-color .2s; }
+.comments-input:focus { border-color: var(--accent); }
+.comments-input::placeholder { color: var(--fg3); }
+
+/* Total */
+.total-block { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 20px 22px; margin-bottom: 18px; }
+.total-top { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 6px; }
+.total-label { font-family: var(--font-d); font-size: 20px; font-weight: 600; }
+.total-pct { font-family: var(--font-d); font-size: 52px; font-weight: 600; color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+.total-raw { font-size: 12px; color: var(--fg3); margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+.score-bar-track { height: 7px; background: var(--bg3); border-radius: 4px; margin-bottom: 16px; overflow: hidden; }
+.score-bar-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width .4s ease; width: 0%; }
+.verdict-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 11px; font-weight: 500; letter-spacing: .04em; margin-bottom: 14px; }
+.verdict-zone { padding: 7px 10px; border-radius: var(--radius); text-align: center; opacity: .45; transition: opacity .3s; }
+.verdict-zone.active { opacity: 1; }
+.vz-red   { background: var(--warn-lo); color: var(--warn); }
+.vz-amber { background: var(--bg3); color: var(--fg2); }
+.vz-green { background: var(--ok-lo); color: var(--ok); }
+.verdict-text { background: var(--accent-lo); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; padding: 10px 14px; font-family: var(--font-d); font-size: 15px; font-style: italic; color: var(--fg); min-height: 44px; }
+
+/* Sig */
+.sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+@media (max-width: 500px) { .sig-grid { grid-template-columns: 1fr; } }
+.sig-field { display: flex; flex-direction: column; gap: 3px; }
+.sig-label { font-size: 10px; font-weight: 600; letter-spacing: .10em; text-transform: uppercase; color: var(--fg3); }
+.sig-line { border-bottom: 1px solid var(--line); height: 28px; }
+
+/* Actions */
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+.btn-primary { font-family: var(--font-b); font-size: 13px; font-weight: 500; padding: 9px 20px; border-radius: var(--radius); border: none; background: var(--accent); color: #fff; cursor: pointer; transition: opacity .2s; }
+.btn-primary:hover { opacity: .85; }
+.btn-primary:disabled { opacity: .5; cursor: default; }
+.btn-secondary { font-family: var(--font-b); font-size: 13px; font-weight: 500; padding: 9px 20px; border-radius: var(--radius); border: 1px solid var(--line); background: transparent; color: var(--fg2); cursor: pointer; transition: all .2s; }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.btn-secondary:disabled { opacity: .5; cursor: default; }
+.btn-sheets { font-family: var(--font-b); font-size: 13px; font-weight: 500; padding: 9px 20px; border-radius: var(--radius); border: 1.5px solid var(--ok); background: transparent; color: var(--ok); cursor: pointer; transition: all .2s; }
+.btn-sheets:hover { background: var(--ok-lo); }
+.btn-sheets:disabled { opacity: .5; cursor: default; }
+.btn-sheets.saving { border-color: var(--fg3); color: var(--fg3); }
+.btn-sheets.success { background: var(--ok-lo); border-color: var(--ok); color: var(--ok); }
+.btn-sheets.error { border-color: var(--warn); color: var(--warn); }
+.copy-toast { font-size: 12px; color: var(--ok); display: flex; align-items: center; gap: 4px; opacity: 0; transition: opacity .3s; }
+.copy-toast.show { opacity: 1; }
+
+/* Separator */
+.section-sep { display: flex; align-items: center; gap: 10px; margin-block: 22px 18px; color: var(--fg3); }
+.section-sep::before, .section-sep::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.section-sep span { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────────────────── -->
+<div class="doc-header">
+  <div class="brand-row">
+    <span class="brand-name">Ювелирная академия</span>
+    <span class="doc-type">Чек-лист наблюдения</span>
+  </div>
+  <div class="doc-subtitle">Оценка взаимодействия стилиста с клиентом</div>
+</div>
+
+<!-- ── META ───────────────────────────────────────────────────── -->
+<div class="meta-grid">
+  <div class="meta-field">
+    <span class="meta-label">Стилист</span>
+    <input class="meta-input" type="text" placeholder="Имя и фамилия">
+  </div>
+  <div class="meta-field">
+    <span class="meta-label">Тренер / наблюдатель</span>
+    <input class="meta-input" type="text" placeholder="Имя">
+  </div>
+  <div class="meta-field">
+    <span class="meta-label">Дата</span>
+    <input class="meta-input" id="dateField" type="text" placeholder="дд.мм.гггг">
+  </div>
+  <div class="meta-field">
+    <span class="meta-label">Точка продаж</span>
+    <input class="meta-input" type="text" placeholder="Название салона">
+  </div>
+</div>
+
+<!-- ── FORMAT ────────────────────────────────────────────────── -->
+<div class="format-row">
+  <span class="format-label-text">Формат:</span>
+  <button class="fmt-btn active" onclick="setFmt(this)">Ролевая игра</button>
+  <button class="fmt-btn" onclick="setFmt(this)">Реальный клиент</button>
+  <button class="fmt-btn" onclick="setFmt(this)">Тайный покупатель</button>
+</div>
+
+<!-- ── SCALE ─────────────────────────────────────────────────── -->
+<div class="scale-legend">
+  <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3)">Шкала:</span>
+  <div class="scale-item"><span class="scale-badge s0">0</span> Не показано</div>
+  <div class="scale-item"><span class="scale-badge s1">1</span> Частично</div>
+  <div class="scale-item"><span class="scale-badge s2">2</span> Уверенно</div>
+  <div class="scale-item"><span class="scale-badge s3">3</span> Эталонно</div>
+  <div class="scale-item"><span class="scale-badge s0" style="width:auto;padding:0 7px;border-radius:12px;font-size:10px">Н/П</span> Не применимо</div>
+</div>
+
+<!-- ── PHASE OVERVIEW ────────────────────────────────────────── -->
+<div class="phase-overview" id="phaseOverview">
+  <div class="phase-item" id="ph0"><div class="phase-num">01</div><div class="phase-label">Внешний вид</div><div class="phase-pct" id="pp0"></div></div>
+  <div class="phase-item" id="ph1"><div class="phase-num">02</div><div class="phase-label">Приветствие</div><div class="phase-pct" id="pp1"></div></div>
+  <div class="phase-item" id="ph2"><div class="phase-num">03</div><div class="phase-label">Выявление потребностей</div><div class="phase-pct" id="pp2"></div></div>
+  <div class="phase-item" id="ph3"><div class="phase-num">04</div><div class="phase-label">Презентация</div><div class="phase-pct" id="pp3"></div></div>
+  <div class="phase-item" id="ph4"><div class="phase-num">05</div><div class="phase-label">Возражения</div><div class="phase-pct" id="pp4"></div></div>
+  <div class="phase-item" id="ph5"><div class="phase-num">06</div><div class="phase-label">Завершение</div><div class="phase-pct" id="pp5"></div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- БЛОК 1 — ВНЕШНИЙ ВИД -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="eval-block">
+  <div class="block-header">
+    <span class="block-num">1</span>
+    <span class="block-title">Внешний вид сотрудника</span>
+    <div class="block-score-wrap"><div class="block-score-label">Блок</div><div class="block-score-val" id="bs0">—</div></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Одет в соответствии со стандартами бренда</div><div class="criterion-note">Форменная одежда или деловой стиль, соответствующий дресс-коду</div></div>
+    <div class="rating-btns" data-block="0"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Обувь классического тёмного цвета, закрытая</div></div>
+    <div class="rating-btns" data-block="0"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Опрятный внешний вид: украшения лаконичны, прическа, макияж и маникюр соответствуют стандартам</div><div class="criterion-note">Отсутствие резкого запаха парфюма или табака</div></div>
+    <div class="rating-btns" data-block="0"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Бейдж прикреплён на груди слева, виден и читаем</div></div>
+    <div class="rating-btns" data-block="0"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="comments-area"><div class="comments-label">Комментарий тренера</div><textarea class="comments-input" placeholder="Замечания по внешнему виду…"></textarea></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- БЛОК 2 — ПРИВЕТСТВИЕ -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="eval-block">
+  <div class="block-header">
+    <span class="block-num">2</span>
+    <span class="block-title">Приветствие и установление контакта</span>
+    <div class="block-score-wrap"><div class="block-score-label">Блок</div><div class="block-score-val" id="bs1">—</div></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Установил визуальный контакт, улыбнулся, использовал невербальные приёмы</div><div class="criterion-note">Подстроился под клиента — темп, поза, дистанция</div></div>
+    <div class="rating-btns" data-block="1"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Доброжелательно поздоровался с покупателем в течение 30 секунд</div></div>
+    <div class="rating-btns" data-block="1"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">При отказе клиента вступить в диалог — дал осмотреться и сделал ещё одну мягкую попытку</div><div class="criterion-note">Рассказал о товаре, который рассматривает клиент, или об акциях</div></div>
+    <div class="rating-btns" data-block="1"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Сделал мягкий переход к выявлению потребностей</div><div class="criterion-note">Без резкой смены темы; контакт установлен до начала вопросов</div></div>
+    <div class="rating-btns" data-block="1"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="comments-area"><div class="comments-label">Комментарий тренера</div><textarea class="comments-input" placeholder="Что в приветствии получилось, что нет…"></textarea></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- БЛОК 3 — ВЫЯВЛЕНИЕ ПОТРЕБНОСТЕЙ -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="eval-block">
+  <div class="block-header">
+    <span class="block-num">3</span>
+    <span class="block-title">Выявление потребностей</span>
+    <div class="block-score-wrap"><div class="block-score-label">Блок</div><div class="block-score-val" id="bs2">—</div></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Задал не менее трёх открытых вопросов для мягкого выявления запроса</div></div>
+    <div class="rating-btns" data-block="2"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Выявил, для кого украшение и по какому случаю подбирают</div></div>
+    <div class="rating-btns" data-block="2"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Выявил покупательский мотив — что важно при выборе украшения и почему</div><div class="criterion-note">Ценность для клиента: эмоция, образ, повод, идентичность</div></div>
+    <div class="rating-btns" data-block="2"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">При необходимости задавал уточняющие вопросы</div></div>
+    <div class="rating-btns" data-block="2"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Использовал техники активного слушания</div><div class="criterion-note">Парафраз, кивок, «расскажите подробнее», не перебивал</div></div>
+    <div class="rating-btns" data-block="2"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Суммировал потребность клиента и сделал переход к презентации</div><div class="criterion-note">«Если я правильно понимаю, вам важно… тогда давайте я покажу…»</div></div>
+    <div class="rating-btns" data-block="2"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="comments-area"><div class="comments-label">Комментарий тренера</div><textarea class="comments-input" placeholder="Глубина выявления, качество вопросов, слушание…"></textarea></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- БЛОК 4 — ПРЕЗЕНТАЦИЯ И ПРИМЕРКА -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="eval-block">
+  <div class="block-header">
+    <span class="block-num">4</span>
+    <span class="block-title">Презентация и примерка</span>
+    <div class="block-score-wrap"><div class="block-score-label">Блок</div><div class="block-score-val" id="bs3">—</div></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Рассказал о бренде / коллекции на языке потребностей клиента</div><div class="criterion-note">Не технические факты, а смыслы — под запрос этого человека</div></div>
+    <div class="rating-btns" data-block="3"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Использовал техники аргументации для клиентоориентированной презентации украшения</div><div class="criterion-note">Свойство → Связь с потребностью → Ценность для клиента</div></div>
+    <div class="rating-btns" data-block="3"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Дал украшение в руки, предложил посмотреть и примерить</div><div class="criterion-note">Правильно держал и передавал изделие; создал момент контакта с украшением</div></div>
+    <div class="rating-btns" data-block="3"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">При отказе от примерки продемонстрировал украшение на себе</div></div>
+    <div class="rating-btns" data-block="3"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Запросил обратную связь открытыми вопросами — получил согласие или выявил сомнения</div></div>
+    <div class="rating-btns" data-block="3"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">При необходимости предложил наличие в других магазинах сети или услугу заказа нужного размера / цвета</div></div>
+    <div class="rating-btns" data-block="3"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Предложил дополнительные украшения, расширяющие образ, или акционные предложения</div></div>
+    <div class="rating-btns" data-block="3"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="sub-header">Знание ассортимента</div>
+  <div class="criterion">
+    <div><div class="criterion-text">Правильно называл металл, пробу, бижутерный сплав изделия</div><div class="criterion-note">Золото 585 / 750, серебро 925, бижутерный сплав — без ошибок</div></div>
+    <div class="rating-btns" data-block="3"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Объяснял характеристики вставки: вид камня, цвет, огранка</div><div class="criterion-note">Уверенно отвечал на уточняющий вопрос клиента</div></div>
+    <div class="rating-btns" data-block="3"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Рассказывал историю и смысл коллекции / изделия</div><div class="criterion-note">Не просто факты — образ, идея, повод, ощущение</div></div>
+    <div class="rating-btns" data-block="3"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="comments-area"><div class="comments-label">Комментарий тренера</div><textarea class="comments-input" placeholder="Качество показа, знание товара, работа с примеркой…"></textarea></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- БЛОК 5 — РАБОТА С ВОЗРАЖЕНИЯМИ -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="eval-block">
+  <div class="block-header">
+    <span class="block-num">5</span>
+    <span class="block-title">Работа с возражениями и сомнениями</span>
+    <div class="block-score-wrap"><div class="block-score-label">Блок</div><div class="block-score-val" id="bs4">—</div></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Выслушал возражение клиента до конца, не перебивая</div></div>
+    <div class="rating-btns" data-block="4"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Использовал нейтральное присоединение для восстановления конструктивного тона</div><div class="criterion-note">«Понимаю вас», «Это важный вопрос» — без спора и без согласия с утверждением</div></div>
+    <div class="rating-btns" data-block="4"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Задал уточняющие вопросы для выявления причины возражения и проверки его истинности</div></div>
+    <div class="rating-btns" data-block="4"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Привёл аргументы, соответствующие ситуации и потребностям клиента</div></div>
+    <div class="rating-btns" data-block="4"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Получил согласие клиента с аргументом</div><div class="criterion-note">Проверил, что возражение снято — прямым вопросом или кивком клиента</div></div>
+    <div class="rating-btns" data-block="4"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="comments-area"><div class="comments-label">Комментарий тренера</div><textarea class="comments-input" placeholder="Насколько уверенно работал с возражениями, что упустил…"></textarea></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- БЛОК 6 — ЗАВЕРШЕНИЕ ПРОДАЖИ -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="eval-block">
+  <div class="block-header">
+    <span class="block-num">6</span>
+    <span class="block-title">Завершение продажи</span>
+    <div class="block-score-wrap"><div class="block-score-label">Блок</div><div class="block-score-val" id="bs5">—</div></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Дал корректные рекомендации по уходу за изделием</div><div class="criterion-note">Хранение, чистка, ограничения — под конкретный металл и вставку</div></div>
+    <div class="rating-btns" data-block="5"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Провёл церемонию упаковки покупки с вниманием к деталям</div><div class="criterion-note">Упаковка — часть ритуала, не формальность</div></div>
+    <div class="rating-btns" data-block="5"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Уточнил наличие карты лояльности, предложил оформить при отсутствии</div></div>
+    <div class="rating-btns" data-block="5"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Предложил и замотивировал клиента зарегистрироваться в боте</div><div class="criterion-note">Конкретная причина: новинки, акции, подбор к событию</div></div>
+    <div class="rating-btns" data-block="5"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Предложил клиенту оплатить через СБП / Предложил рассрочку</div></div>
+    <div class="rating-btns" data-block="5"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="criterion">
+    <div><div class="criterion-text">Поздравил с покупкой, тепло попрощался, пригласил посетить снова</div></div>
+    <div class="rating-btns" data-block="5"><button class="rb" data-val="0" onclick="rate(this)">0</button><button class="rb" data-val="1" onclick="rate(this)">1</button><button class="rb" data-val="2" onclick="rate(this)">2</button><button class="rb" data-val="3" onclick="rate(this)">3</button></div>
+  </div>
+  <div class="comments-area"><div class="comments-label">Комментарий тренера</div><textarea class="comments-input" placeholder="Качество завершения, что упущено, общее впечатление…"></textarea></div>
+</div>
+
+<!-- ── TOTAL ──────────────────────────────────────────────── -->
+<div class="section-sep"><span>Итого</span></div>
+
+<div class="total-block">
+  <div class="total-top">
+    <span class="total-label">Результат</span>
+    <span class="total-pct" id="totalPct">—</span>
+  </div>
+  <div class="total-raw" id="totalRaw"></div>
+  <div class="score-bar-track"><div class="score-bar-fill" id="scoreFill"></div></div>
+  <div class="verdict-row">
+    <div class="verdict-zone vz-red"   id="vz0">0–59% · Требует работы</div>
+    <div class="verdict-zone vz-amber" id="vz1">60–79% · Развивается</div>
+    <div class="verdict-zone vz-green" id="vz2">80–100% · Стилист готов</div>
+  </div>
+  <div class="verdict-text" id="verdictText">Выставьте оценки, чтобы увидеть результат</div>
+</div>
+
+<!-- ── SIGNATURE ───────────────────────────────────────────── -->
+<div class="sig-grid">
+  <div class="sig-field"><span class="sig-label">Подпись тренера</span><div class="sig-line"></div></div>
+  <div class="sig-field"><span class="sig-label">Подпись стилиста</span><div class="sig-line"></div></div>
+</div>
+
+<!-- ── ACTIONS ─────────────────────────────────────────────── -->
+<div class="actions no-print">
+  <button class="btn-primary" id="exportBtn" onclick="exportPDF()">Сохранить чек-лист</button>
+  <button class="btn-secondary" onclick="copyResult()">Скопировать итог</button>
+  <button class="btn-secondary" onclick="resetAll()">Сбросить</button>
+  <span class="copy-toast" id="copyToast">✓ Скопировано</span>
+</div>
+
+<script>
+const DRAFT_KEY = 'acad-checklist-draft-v1';
+
+const blockSizes = [4, 4, 6, 10, 5, 6]; // 35 criteria total, max = 105
+const TOTAL_MAX  = blockSizes.reduce((a, b) => a + b, 0) * 3; // 105
+const blockMaxes = blockSizes.map(s => s * 3); // [12,12,18,30,15,18]
+const blockNames = [
+  'Внешний вид', 'Приветствие', 'Выявление потребностей',
+  'Презентация', 'Возражения', 'Завершение'
+];
+
+// ─── State ───────────────────────────────────────────────────────────
+const scores = {};
+
+// ─── Add Н/П button to every rating group ────────────────────────────
+document.querySelectorAll('.rating-btns').forEach(g => {
+  if (!g.querySelector('[data-val="na"]')) {
+    const b = document.createElement('button');
+    b.className = 'rb rb-na'; b.type = 'button'; b.dataset.val = 'na';
+    b.title = 'Не применимо к этой ситуации'; b.textContent = 'Н/П';
+    b.onclick = function() { rate(this); };
+    g.appendChild(b);
+  }
+});
+
+// ─── Init & Draft Autosave ───────────────────────────────────────────
+document.getElementById('dateField').value =
+  new Date().toLocaleDateString('ru-RU');
+
+function saveDraft() {
+  try {
+    const metas = [...document.querySelectorAll('.meta-input')].map(i => i.value);
+    const comments = [...document.querySelectorAll('.comments-input')].map(t => t.value);
+    const fmt = document.querySelector('.fmt-btn.active');
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({
+      scores, metas, comments, fmt: fmt ? fmt.textContent : ''
+    }));
+  } catch (_) {}
+}
+function clearDraft() {
+  try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+}
+function restoreDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    if (!d) return;
+    if (Array.isArray(d.metas)) {
+      document.querySelectorAll('.meta-input').forEach((el, i) => {
+        if (d.metas[i] !== undefined && (el.id !== 'dateField' || d.metas[i])) el.value = d.metas[i];
+      });
+    }
+    if (Array.isArray(d.comments)) {
+      document.querySelectorAll('.comments-input').forEach((el, i) => {
+        if (d.comments[i] !== undefined) el.value = d.comments[i];
+      });
+    }
+    if (d.fmt) {
+      document.querySelectorAll('.fmt-btn').forEach(b => b.classList.toggle('active', b.textContent === d.fmt));
+    }
+    if (d.scores && typeof d.scores === 'object') {
+      Object.assign(scores, d.scores);
+      for (let b = 0; b < blockSizes.length; b++) {
+        const groups = document.querySelectorAll(`.rating-btns[data-block="${b}"]`);
+        groups.forEach((g, idx) => {
+          const val = scores[`${b}-${idx}`];
+          if (val !== undefined) {
+            g.querySelectorAll('.rb').forEach(btn => {
+              btn.classList.toggle(`sel-${val}`, String(btn.dataset.val) === String(val));
+            });
+          }
+        });
+      }
+    }
+  } catch (_) {}
+}
+
+document.querySelectorAll('.meta-input, .comments-input').forEach(el => {
+  el.addEventListener('input', saveDraft);
+  el.addEventListener('change', saveDraft);
+});
+
+// ─── UI helpers ──────────────────────────────────────────────────────
+function setFmt(btn) {
+  document.querySelectorAll('.fmt-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  saveDraft();
+}
+
+function rate(btn) {
+  const rawVal = btn.dataset.val;
+  const val    = rawVal === 'na' ? 'na' : +rawVal;
+  const group  = btn.closest('.rating-btns');
+  const block  = +group.dataset.block;
+  const allG   = [...document.querySelectorAll(`.rating-btns[data-block="${block}"]`)];
+  const idx    = allG.indexOf(group);
+  const key    = `${block}-${idx}`;
+
+  if (scores[key] === val) {
+    delete scores[key];
+    group.querySelectorAll('.rb').forEach(b => b.className = b.dataset.val === 'na' ? 'rb rb-na' : 'rb');
+  } else {
+    scores[key] = val;
+    group.querySelectorAll('.rb').forEach(b => {
+      b.className = b.dataset.val === 'na' ? 'rb rb-na' : 'rb';
+      if (String(b.dataset.val) === String(val)) b.classList.add(`sel-${val}`);
+    });
+  }
+  updateTotals();
+  saveDraft();
+}
+
+// ─── Score calculation ───────────────────────────────────────────────
+function blockScore(b) {
+  let sum = 0, count = 0, na = 0;
+  for (let i = 0; i < blockSizes[b]; i++) {
+    const k = `${b}-${i}`;
+    if (k in scores) {
+      if (scores[k] === 'na') na++;
+      else { sum += scores[k]; count++; }
+    }
+  }
+  return { sum, count, na, max: Math.max(0, (blockSizes[b] - na) * 3) };
+}
+
+function updateTotals() {
+  let totalSum = 0, totalCount = 0, totalMax = 0;
+
+  for (let b = 0; b < blockSizes.length; b++) {
+    const { sum, count, max } = blockScore(b);
+    const el = document.getElementById(`bs${b}`);
+    const ph = document.getElementById(`ph${b}`);
+    const pp = document.getElementById(`pp${b}`);
+
+    if (count === 0 || max === 0) {
+      el.textContent = '—';
+      ph.classList.remove('filled');
+      pp.textContent = '';
+    } else {
+      el.textContent = `${sum} / ${max}`;
+      ph.classList.add('filled');
+      pp.textContent = Math.round(sum / max * 100) + '%';
+    }
+    totalSum   += sum;
+    totalCount += count;
+    totalMax   += max;
+  }
+
+  const pctEl = document.getElementById('totalPct');
+  const rawEl = document.getElementById('totalRaw');
+  const fill  = document.getElementById('scoreFill');
+
+  if (totalCount === 0 || totalMax === 0) {
+    pctEl.textContent = '—';
+    rawEl.textContent = '';
+    fill.style.width  = '0%';
+    setVerdict(-1);
+  } else {
+    const pct = Math.round(totalSum / totalMax * 100);
+    pctEl.textContent = pct + '%';
+    rawEl.textContent = `${totalSum} / ${totalMax} баллов`;
+    fill.style.width  = pct + '%';
+    setVerdict(pct);
+  }
+}
+
+restoreDraft();
+updateTotals();
+
+function setVerdict(pct) {
+  ['vz0','vz1','vz2'].forEach(id => document.getElementById(id).classList.remove('active'));
+  const vt = document.getElementById('verdictText');
+  if (pct < 0) {
+    vt.textContent = 'Выставьте оценки, чтобы увидеть результат';
+    return;
+  }
+  if (pct < 60) {
+    document.getElementById('vz0').classList.add('active');
+    vt.textContent = 'Требуется дополнительная подготовка. Определите приоритетные зоны для работы и назначьте повторное наблюдение.';
+  } else if (pct < 80) {
+    document.getElementById('vz1').classList.add('active');
+    vt.textContent = 'Стилист освоил базовые навыки. Сфокусируйте коучинг на слабейших блоках и планируйте повторное наблюдение через 1–2 недели.';
+  } else {
+    document.getElementById('vz2').classList.add('active');
+    vt.textContent = 'Стилист уверенно проводит взаимодействие с клиентом. Направьте на сложные сценарии и наставничество.';
+  }
+}
+
+// ─── Reset ───────────────────────────────────────────────────────────
+function resetAll() {
+  for (const k in scores) delete scores[k];
+  document.querySelectorAll('.rb').forEach(b => b.className = b.dataset.val === 'na' ? 'rb rb-na' : 'rb');
+  document.querySelectorAll('.comments-input').forEach(t => t.value = '');
+  document.querySelectorAll('.meta-input').forEach(i => {
+    if (i.id !== 'dateField') i.value = '';
+  });
+  clearDraft();
+  updateTotals();
+}
+
+// ─── Copy to clipboard ───────────────────────────────────────────────
+function copyResult() {
+  const stylist = document.querySelectorAll('.meta-input')[0].value || '—';
+  const date    = document.getElementById('dateField').value;
+  const pct     = document.getElementById('totalPct').textContent;
+  const raw     = document.getElementById('totalRaw').textContent;
+
+  let lines = [
+    'Ювелирная академия · Чек-лист стилиста',
+    `Стилист: ${stylist} · Дата: ${date}`,
+    ''
+  ];
+  for (let b = 0; b < blockSizes.length; b++) {
+    const { sum, count, max } = blockScore(b);
+    lines.push(`${b+1}. ${blockNames[b]}: ${count > 0 && max > 0 ? sum + ' / ' + max + ' (' + Math.round(sum/max*100) + '%)' : '—'}`);
+  }
+  lines.push('', `Итого: ${pct} (${raw})`);
+  lines.push(document.getElementById('verdictText').textContent);
+
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    const t = document.getElementById('copyToast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = lines.join('\n');
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const t = document.getElementById('copyToast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  });
+}
+
+function clStatus(text, bad) {
+  let el = document.getElementById('clStatus');
+  if (!el) { el = document.createElement('p'); el.id = 'clStatus'; el.style.cssText = 'margin:12px 0 0;font-size:13px;line-height:1.45'; const a = document.getElementById('exportBtn'); (a && a.parentElement ? a.parentElement : document.body).after(el); }
+  el.textContent = text; el.style.color = bad ? '#B3261E' : '#2F7A4F';
+}
+function clEsc(t) { return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function buildReport() {
+  const metas = document.querySelectorAll('.meta-input');
+  const stylist = metas[0]?.value || '—', trainer = metas[1]?.value || '—', date = document.getElementById('dateField').value, loc = metas[3]?.value || '—';
+  const fmt = document.querySelector('.fmt-btn.active'); const comments = [...document.querySelectorAll('.comments-input')].map(t => t.value.trim());
+  const groups = [...document.querySelectorAll('.rating-btns')];
+  let body = '';
+  for (let b = 0; b < blockSizes.length; b++) {
+    const {sum, count, max} = blockScore(b);
+    const rows = groups.filter(g => +g.dataset.block === b).map((g, i) => {
+      const row = g.closest('.criterion'); const tEl = row && row.querySelector('.criterion-text');
+      const label = (tEl ? tEl.textContent : '').replace(/\s+/g, ' ').trim();
+      const v = scores[`${b}-${i}`]; return `<tr><td>${clEsc(label)}</td><td class="n">${v === undefined ? '—' : (v === 'na' ? 'Н/П' : v)}</td></tr>`;
+    }).join('');
+    body += `<h2>${b + 1}. ${clEsc(blockNames[b])} <span>${count && max ? sum + ' / ' + max + ' · ' + Math.round(sum / max * 100) + '%' : '—'}</span></h2><table>${rows}</table>${comments[b] ? `<p class="c"><b>Комментарий тренера:</b> ${clEsc(comments[b])}</p>` : ''}`;
+  }
+  const pct = document.getElementById('totalPct').textContent, raw = document.getElementById('totalRaw').textContent, verdict = document.getElementById('verdictText').textContent;
+  return `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Чек-лист наблюдения · ${clEsc(stylist)} · ${clEsc(date)}</title><style>body{font:14px/1.45 Arial,sans-serif;color:#180204;max-width:820px;margin:32px auto;padding:0 20px}h1{font:600 22px Georgia,serif;color:#833916;margin:0 0 4px}.meta{color:#555;margin:0 0 18px}h2{font-size:15px;margin:22px 0 6px;display:flex;justify-content:space-between;border-bottom:2px solid #EEAE52;padding-bottom:4px}h2 span{color:#833916}table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #eee;padding:6px 4px;vertical-align:top}td.n{width:40px;text-align:center;font-weight:600}.c{background:#FFF4E3;padding:8px 10px;border-radius:6px}.tot{margin-top:24px;padding:14px;border:1px solid #EEAE52;border-radius:8px;background:#FFF4E3}.tot b{font-size:20px;color:#833916}.sig{display:flex;gap:40px;margin-top:40px}.sig div{flex:1;border-top:1px solid #999;padding-top:4px;color:#777;font-size:12px}@media print{body{margin:0}}</style></head><body>
+<h1>Ювелирная академия · Чек-лист наблюдения</h1><p class="meta">Стилист: <b>${clEsc(stylist)}</b> · Наблюдатель: ${clEsc(trainer)} · Дата: ${clEsc(date)} · Точка: ${clEsc(loc)} · Формат: ${clEsc(fmt ? fmt.textContent : '—')}</p>
+<p class="meta">Шкала: 0 — не показано, 1 — частично, 2 — уверенно, 3 — эталонно.</p>${body}
+<div class="tot">Итого: <b>${clEsc(pct)}</b> ${clEsc(raw)}<br>${clEsc(verdict)}</div><div class="sig"><div>Подпись тренера</div><div>Подпись стилиста</div></div></body></html>`;
+}
+async function exportPDF() {
+  const metas = document.querySelectorAll('.meta-input');
+  const name = ('Чек-лист ' + (metas[0]?.value || 'стилиста') + ' ' + document.getElementById('dateField').value).replace(/[\\/:*?"<>|]+/g, '-').trim() + '.html';
+  const html = buildReport();
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], {type: 'text/html'})); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); clStatus('Файл сохранён: ' + name, false);
+  } catch (_) { window.print(); }
+}
+</script>
+</body>
+</html>

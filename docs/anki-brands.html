@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ювелирная академия · Карточки брендов (Anki)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand-amber: #EEAE52;
+    --brand-brown: #833916;
+    --brand-dark: #180204;
+    --brand-cream: #FFF4E3;
+    --brand-rust: #9D4C1C;
+    --gold: #833916;
+    --gold-dim: #6B2E12;
+    --ink: #180204;
+    --ink-mid: #361D1A;
+    --ink-soft: #6B3A2A;
+    --surface: #FAF5EE;
+    --surface-warm: #FFF4E3;
+    --surface-card: #FFFFFF;
+    --border: #E8D0B8;
+    --border-light: #F0DEC8;
+    --green: #4C7C60;
+    --green-bg: #EAF3ED;
+    --purple: #7D5EA3;
+    --purple-bg: #F2ECF9;
+    --grey: #9B8A80;
+    --grey-bg: #F4EFEA;
+    --bad: #A33A2A;
+    --bad-bg: #FBE6E1;
+    --amber-bg: #FDF1DA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100dvh;
+    overflow: hidden;
+    font-family: 'Montserrat', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  body { display: flex; flex-direction: column; }
+  button { font: inherit; cursor: pointer; border: none; background: none; }
+  [hidden] { display: none !important; }
+
+  /* COMPACT TOPBAR */
+  .topbar {
+    flex: none;
+    height: 52px;
+    background: linear-gradient(135deg, #180204 0%, #361D1A 70%, #4A2415 100%);
+    color: #FFFDF9;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  body.in-frame .topbar { height: 74px; padding-top: 26px; }
+  .logo-wrap { display: flex; align-items: baseline; gap: 8px; }
+  .logo {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--brand-amber);
+    line-height: 1;
+  }
+  .logo-tag { font-size: 10px; color: rgba(255,244,227,.62); letter-spacing: .08em; text-transform: uppercase; }
+  .top-actions { display: flex; gap: 7px; align-items: center; }
+  .pill-btn {
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(238,174,82,.35);
+    color: #FFF4E3;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background .15s, border-color .15s;
+  }
+  .pill-btn:hover { background: rgba(238,174,82,.2); border-color: var(--brand-amber); }
+
+  /* SLIM STATUS LINE */
+  .prog-track { flex: none; height: 3px; background: var(--border-light); }
+  .prog-fill { height: 100%; width: 0; background: var(--brand-amber); transition: width .35s ease; }
+  .status-row {
+    flex: none;
+    max-width: 440px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 8px 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+  .status-left { display: flex; align-items: center; gap: 8px; }
+  .mode-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .mode-dot.cram { background: var(--brand-amber); }
+
+  /* STAGE */
+  .stage-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+  }
+  .deck-stack {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    height: 100%;
+    max-height: 460px;
+    perspective: 1200px;
+  }
+  .stack-ghost {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    border: 1px solid var(--border-light);
+    border-radius: 20px;
+    pointer-events: none;
+  }
+  .stack-ghost.g1 { transform: translateY(8px) scale(.96); opacity: .75; z-index: 1; }
+  .stack-ghost.g2 { transform: translateY(15px) scale(.92); opacity: .45; z-index: 0; }
+
+  .card-shell {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    perspective: 1200px;
+    -webkit-perspective: 1200px;
+    transition: transform .26s ease-in, opacity .24s ease-in;
+  }
+  .card-shell.entering { animation: cardIn .26s cubic-bezier(.22,.8,.36,1); }
+  .card-shell.fly-good { transform: translate3d(120px, -24px, 0) rotate(8deg); opacity: 0; }
+  .card-shell.fly-again { transform: translate3d(-110px, 20px, 0) rotate(-7deg); opacity: 0; }
+  @keyframes cardIn {
+    from { opacity: .25; transform: translateY(14px) scale(.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform .5s cubic-bezier(.34, 1.22, .64, 1);
+    cursor: pointer;
+    user-select: none;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 10px 28px rgba(24,2,4,.09);
+    overflow: hidden;
+  }
+  .face.front { transform: rotateY(0deg); border-top: 4px solid var(--gold); }
+  .face.back { transform: rotateY(180deg); border-top: 4px solid var(--brand-amber); }
+  .face-inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .card:not(.flipped) .face.back { pointer-events: none; }
+  .card.flipped .face.front { pointer-events: none; }
+
+  /* CARD CONTENT */
+  .c-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex: none; }
+  .c-badge { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); background: var(--surface-warm); padding: 3px 9px; border-radius: 999px; }
+  .c-hint-tap { font-size: 10px; color: var(--grey); }
+
+  /* PHOTO FRONT */
+  .photo-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .photo-frame {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 220px;
+    background: #fff;
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    overflow: hidden;
+  }
+  .photo-frame img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; transition: opacity .18s ease; }
+  .ph-zoom {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(24,2,4,.52);
+    color: #fff;
+    font-size: 15px;
+    display: grid;
+    place-items: center;
+    backdrop-filter: blur(4px);
+    transition: background .15s, transform .15s;
+  }
+  .ph-zoom:hover { background: rgba(24,2,4,.78); transform: scale(1.06); }
+  .ph-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(24,2,4,.58);
+    color: #fff;
+    font-size: 17px;
+    display: grid;
+    place-items: center;
+  }
+  .ph-nav.prev { left: 8px; }
+  .ph-nav.next { right: 8px; }
+  .ph-dots { display: flex; gap: 6px; flex: none; }
+  .ph-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: background .15s, transform .15s; }
+  .ph-dot.on { background: var(--gold); transform: scale(1.25); }
+  .photo-q { font-size: 13px; color: var(--ink-soft); text-align: center; flex: none; }
+
+  /* DESC2BRAND FRONT */
+  .essence-list { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+  .ess-row { background: var(--surface-warm); border-left: 3px solid var(--brand-amber); border-radius: 0 10px 10px 0; padding: 9px 12px; }
+  .ess-row b { display: block; font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: 2px; }
+  .ess-row span { font-size: 13px; color: var(--ink-mid); line-height: 1.42; }
+
+  /* BRAND2DESC FRONT */
+  .brand-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px; }
+  .brand-big {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(32px, 8vw, 44px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.08;
+    margin-bottom: 14px;
+  }
+  .brand-line { width: 44px; height: 2px; background: var(--brand-amber); margin-bottom: 14px; border-radius: 2px; }
+  .brand-ask { font-size: 13px; color: var(--ink-soft); max-width: 280px; line-height: 1.5; }
+
+  /* BACK FACE */
+  .back-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex: none; }
+  .back-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    border: 1px solid var(--border-light);
+    background: #fff;
+    object-fit: contain;
+    padding: 3px;
+    flex: none;
+    cursor: zoom-in;
+    transition: border-color .15s, transform .15s;
+  }
+  .back-thumb:hover { border-color: var(--brand-amber); transform: scale(1.04); }
+  .more-gallery { display: flex; gap: 8px; flex-wrap: wrap; }
+  .more-gallery img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    background: #fff;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 3px;
+    cursor: zoom-in;
+  }
+  .more-gallery img:hover { border-color: var(--brand-amber); }
+  .back-name {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1.08;
+  }
+  .back-world { font-size: 11px; color: var(--grey); margin-top: 2px; }
+  .back-rows { display: flex; flex-direction: column; gap: 7px; flex: 1; justify-content: center; }
+  .back-row { background: var(--surface-warm); border-radius: 10px; padding: 8px 11px; font-size: 12.5px; color: var(--ink-mid); line-height: 1.4; }
+  .back-row b { display: block; font-size: 9px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; color: var(--gold); margin-bottom: 2px; }
+  .back-foot { flex: none; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .more-btn { font-size: 12px; font-weight: 600; color: var(--gold); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: #fff; }
+  .more-btn:hover { border-color: var(--brand-amber); }
+
+  /* BOTTOM DOCK */
+  .dock {
+    flex: none;
+    max-width: 440px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 6px 16px calc(14px + env(safe-area-inset-bottom));
+  }
+  .flip-cta {
+    width: 100%;
+    height: 50px;
+    border-radius: 14px;
+    background: var(--gold);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 14px rgba(131,57,22,.22);
+    transition: background .15s, transform .1s;
+  }
+  .flip-cta:active { transform: scale(.98); }
+  .flip-cta:hover { background: var(--brand-rust); }
+
+  .rate-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .r-btn {
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border: 1px solid var(--border);
+    transition: transform .1s;
+  }
+  .r-btn:active { transform: scale(.96); }
+  .r-btn strong { font-size: 12px; font-weight: 600; }
+  .r-btn span { font-size: 10px; opacity: .82; }
+  .r-1 { background: var(--bad-bg); border-color: #E7B9B1; color: var(--bad); }
+  .r-2 { background: var(--amber-bg); border-color: #EBC88B; color: var(--brand-rust); }
+  .r-3 { background: var(--green-bg); border-color: #B4D2BF; color: var(--green); }
+  .r-4 { background: var(--purple-bg); border-color: #CABBE0; color: var(--purple); }
+
+  /* DONE SCREEN */
+  .done-box {
+    width: 100%;
+    max-width: 400px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 10px 28px rgba(24,2,4,.07);
+  }
+  .done-box h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; color: var(--gold); margin-bottom: 8px; }
+  .done-box p { font-size: 13px; color: var(--ink-soft); margin-bottom: 18px; }
+  .done-actions { display: flex; flex-direction: column; gap: 8px; }
+  .btn-sec { height: 42px; border-radius: 12px; border: 1px solid var(--border); color: var(--gold); font-size: 12px; font-weight: 600; background: #fff; }
+
+  /* BOTTOM SHEETS / MODALS */
+  .sheet-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(24,2,4,.55);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s ease;
+  }
+  .sheet-bg.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 82dvh;
+    background: var(--surface);
+    border-radius: 22px 22px 0 0;
+    padding: 18px 20px calc(22px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transform: translateY(100%);
+    transition: transform .26s cubic-bezier(.22,.8,.36,1);
+    overflow-y: auto;
+  }
+  .sheet-bg.open .sheet { transform: translateY(0); }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--border-light); padding-bottom: 10px; }
+  .sheet-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; font-weight: 700; color: var(--gold); }
+  .close-x { width: 32px; height: 32px; border-radius: 50%; background: var(--grey-bg); color: var(--ink); font-size: 18px; display: grid; place-items: center; }
+
+  .opt-group { display: grid; gap: 8px; }
+  .opt-label { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+  .seg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seg-btn { padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 12px; font-weight: 500; color: var(--ink-mid); }
+  .seg-btn.on { background: var(--gold); color: #fff; border-color: var(--gold); font-weight: 600; }
+  .deck-select { width: 100%; font: inherit; font-size: 13px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #fff; color: var(--ink); }
+  .sheet-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .sheet-actions button { flex: 1; }
+
+  .search-box { width: 100%; font: inherit; font-size: 13px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+  .brand-list { display: grid; gap: 8px; }
+  .b-item { background: #fff; border: 1px solid var(--border-light); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .b-item-name { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .b-item-sub { font-size: 11px; color: var(--grey); }
+  .b-dots { display: flex; gap: 5px; align-items: center; }
+  .dot-st { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+  .dot-st.learned { background: var(--green); }
+  .dot-st.learning { background: var(--brand-amber); }
+  .dot-st.lapsed { background: var(--bad); }
+
+  .detail-block { background: #fff; border: 1px solid var(--border-light); border-radius: 12px; padding: 11px 13px; font-size: 13px; color: var(--ink-mid); }
+  .detail-block b { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--gold); margin-bottom: 3px; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .compare div { border-radius: 10px; padding: 9px 11px; font-size: 12.5px; }
+  .compare .no { background: var(--bad-bg); }
+  .compare .yes { background: var(--green-bg); }
+  .compare b { display: block; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 3px; }
+  .compare .no b { color: var(--bad); }
+  .compare .yes b { color: var(--green); }
+
+  /* FULLSCREEN LIGHTBOX */
+  .lb {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    background: rgba(24,2,4,.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+  }
+  .lb.open { opacity: 1; pointer-events: auto; }
+  .lb-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 94vw;
+    max-height: 88dvh;
+    transform: scale(.96);
+    transition: transform .22s ease;
+  }
+  .lb.open .lb-body { transform: scale(1); }
+  .lb-body img {
+    max-width: min(94vw, 760px);
+    max-height: 82dvh;
+    background: #fff;
+    border-radius: 16px;
+    padding: 10px;
+    object-fit: contain;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45);
+  }
+  .lb-cnt { color: rgba(255,244,227,.82); font-size: 12px; font-weight: 500; }
+  .lb-x, .lb-nav {
+    position: fixed;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.16);
+    color: #fff;
+    font-size: 22px;
+    display: grid;
+    place-items: center;
+    z-index: 410;
+    backdrop-filter: blur(4px);
+  }
+  .lb-x:hover, .lb-nav:hover { background: rgba(255,255,255,.28); }
+  .lb-x { top: 14px; right: 14px; }
+  .lb-nav { top: 50%; transform: translateY(-50%); }
+  .lb-nav.prev { left: 12px; }
+  .lb-nav.next { right: 12px; }
+
+  @media (min-width: 720px) {
+    .sheet-bg { align-items: center; padding: 20px; }
+    .sheet { border-radius: 20px; max-height: 78dvh; }
+    .deck-stack { max-height: 490px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo-wrap">
+    <span class="logo">АКАДЕМИЯ</span>
+    <span class="logo-tag">Anki</span>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn" id="btn-deck" type="button">Все 78 ▾</button>
+    <button class="pill-btn" id="btn-progress" type="button">Прогресс</button>
+  </div>
+</header>
+
+<div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+<div class="status-row">
+  <span class="status-left">
+    <span class="mode-dot" id="mode-dot"></span>
+    <span id="status-mode">Повторение</span>
+  </span>
+  <span id="status-count">0 / 0 · Выучено 0</span>
+</div>
+
+<main class="stage-wrap">
+  <div class="deck-stack" id="deck-stack">
+    <div class="stack-ghost g2" aria-hidden="true"></div>
+    <div class="stack-ghost g1" aria-hidden="true"></div>
+    <div id="card-host" style="position:relative;z-index:2;width:100%;height:100%"></div>
+  </div>
+  <div class="done-box" id="done-box" hidden>
+    <h2 id="done-title">Готово на сегодня</h2>
+    <p id="done-text">Все карточки в очереди пройдены.</p>
+    <div class="done-actions">
+      <button class="flip-cta" id="btn-cram-now" type="button">Пройти всё заново (Интенсив)</button>
+      <button class="btn-sec" id="btn-open-decks" type="button">Выбрать другую колоду</button>
+    </div>
+  </div>
+</main>
+
+<footer class="dock">
+  <button class="flip-cta" id="btn-show" type="button">Показать ответ</button>
+  <div class="rate-grid" id="rate-grid" hidden>
+    <button class="r-btn r-1" data-q="1" type="button"><strong>Снова</strong><span id="iv-1">10 мин</span></button>
+    <button class="r-btn r-2" data-q="2" type="button"><strong>Трудно</strong><span id="iv-2">12 ч</span></button>
+    <button class="r-btn r-3" data-q="3" type="button"><strong>Хорошо</strong><span id="iv-3">1 дн.</span></button>
+    <button class="r-btn r-4" data-q="4" type="button"><strong>Легко</strong><span id="iv-4">4 дн.</span></button>
+  </div>
+</footer>
+
+<!-- ШТОРКА: КОЛОДА И РЕЖИМ -->
+<div class="sheet-bg" id="sheet-deck">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">Колода и режим</span>
+      <button class="close-x" data-close="sheet-deck" type="button">×</button>
+    </div>
+    <div class="opt-group">
+      <span class="opt-label">Колода брендов</span>
+      <select class="deck-select" id="deck-select"></select>
+    </div>
+    <div class="opt-group">
+      <span class="opt-label">Режим тренировки</span>
+      <div class="seg-row" id="mode-seg">
+        <button class="seg-btn on" data-mode="anki" type="button">Повторение Anki</button>
+        <button class="seg-btn" data-mode="cram" type="button">Интенсив (все сразу)</button>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-sec" id="btn-shuffle" type="button">Перемешать</button>
+      <button class="btn-sec" id="btn-reset" type="button" style="color:var(--bad)">Сбросить прогресс</button>
+    </div>
+  </div>
+</div>
+
+<!-- ШТОРКА: ПРОГРЕСС ПО БРЕНДАМ -->
+<div class="sheet-bg" id="sheet-progress">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title" id="prog-sheet-title">Бренды (77)</span>
+      <button class="close-x" data-close="sheet-progress" type="button">×</button>
+    </div>
+    <input class="search-box" id="brand-search" type="text" placeholder="Поиск бренда…">
+    <div class="brand-list" id="brand-list"></div>
+  </div>
+</div>
+
+<!-- ШТОРКА: ПОДРОБНЕЕ О БРЕНДЕ -->
+<div class="sheet-bg" id="sheet-more">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title" id="more-title">Бренд</span>
+      <button class="close-x" data-close="sheet-more" type="button">×</button>
+    </div>
+    <div id="more-body" style="display:grid;gap:9px"></div>
+  </div>
+</div>
+
+<!-- ПОЛНОЭКРАННЫЙ ПРОСМОТР ФОТО -->
+<div id="lb" class="lb" aria-hidden="true">
+  <button class="lb-x" id="lb-close" type="button" aria-label="Закрыть">×</button>
+  <button class="lb-nav prev" id="lb-prev" type="button" aria-label="Предыдущее">‹</button>
+  <div class="lb-body">
+    <img id="lb-img" alt="Фото изделия">
+    <div class="lb-cnt" id="lb-cnt"></div>
+  </div>
+  <button class="lb-nav next" id="lb-next" type="button" aria-label="Следующее">›</button>
+</div>
+
+<script id="anki-data" type="application/json">{"brands": [{"id": "alkor", "name": "Алькор", "origin": "Россия, Кострома: Костромская ювелирная фабрика «Алькор», на рынке с 1997 года", "phil": "«Бриллианты России» и девиз «Знаю, чего хочу»: украшения для женщины, которая уверенно выбирает сама и ценит природные материалы.", "aes": "Современная классика с бриллиантами: от повседневных моделей до ярких дизайнерских украшений.", "course": "brdiam", "key": true, "worlds": ["diamond"], "worldNames": ["Бриллиантовая классика и драгоценные камни"], "photos": ["img/b_alkor_0.jpg", "img/b_alkor_1.jpg", "img/b_alkor_2.jpg", "img/b_alkor_3.jpg", "img/b_alkor_4.jpg", "img/b_alkor_5.jpg", "img/b_alkor_6.jpg", "img/b_alkor_7.jpg"], "hero": "Серьги или кольцо из золота 585 с бриллиантами: основа ассортимента бренда в галерее.", "materials": "Две фабрики полного цикла в Костроме, серебро выпускают с 2014 года. В составе компании геммологическая компания «Русский Бриллиант»; бриллианты якутские от «Алросы».", "client": "Женщина 35–55 лет, предпочитающая классику и выбирающая бриллианты для себя; покупатель подарка к значимой дате.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Алькор — костромская фабрика с почти тридцатилетней историей и девизом „Знаю, чего хочу“. Здесь большой выбор украшений с бриллиантами в золоте и аккуратная классика в серебре».", "pair": "С цепями Красцветмет, обручальными кольцами Primossa и Тимофеевъ, жемчугом Majorica.", "say": "«Костромская бриллиантовая классика: большой выбор украшений с бриллиантами в золоте 585».", "dontSay": "«Это наш самый популярный и ходовой вариант»."}, {"id": "arina", "name": "Арина", "origin": "Россия, Санкт-Петербург: ювелирно-производственная фирма, основана в 1993 году", "phil": "Классика с современным подходом: выразительность, изящество и женственность.", "aes": "Лаконичная женственная классика, от минималистичных моделей до более сложных форм.", "course": "brsilver", "key": true, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["img/b_arina_0.jpg", "img/b_arina_1.jpg", "img/b_arina_2.jpg", "img/b_arina_3.jpg", "img/b_arina_4.jpg", "img/b_arina_5.jpg", "img/b_arina_6.jpg", "img/b_arina_7.jpg"], "hero": "Серьги из серебра 925 с фианитами: самая представленная категория бренда в галерее.", "materials": "Собственная технология покрытия серебра: палладиевая подложка, сверху платина 999 и защитный слой с шелковисто-керамическим эффектом. Оборудование итальянских и немецких производителей.", "client": "Женщина, которая ищет изящное украшение на каждый день или подарок без переплаты.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Арина — петербургская классика с 1993 года: изящные серьги и кольца из серебра и золота, которые легко носить каждый день».", "pair": "С серебром Садко, FLY и Серебро России, с жемчугом Majorica.", "say": "«Изящная петербургская классика из серебра и золота, удобная на каждый день».", "dontSay": "«Обычные простенькие серёжки»."}, {"id": "dar", "name": "Дар", "origin": "Россия: производство в Красном-на-Волге (Костромская область), офис в Костроме, работает с 2012 года", "phil": "Продолжение ювелирных традиций Костромской области: элегантный дизайн и яркое звучание натуральных камней.", "aes": "Выразительные серебряные украшения, в которых главную роль играет цвет натурального камня.", "course": "brcolor", "key": true, "worlds": ["color"], "worldNames": ["Цвет и натуральные камни"], "photos": ["img/b_dar_0.jpg", "img/b_dar_1.jpg", "img/b_dar_2.jpg", "img/b_dar_3.jpg", "img/b_dar_4.jpg", "img/b_dar_5.jpg", "img/b_dar_6.jpg", "img/b_dar_7.jpg"], "hero": "Кольцо из серебра 925 с опалом или другим натуральным камнем.", "materials": "В галерее 80 моделей, все из серебра 925. Вставки: опалы (чаще всего), кварц, празиолит, раухтопаз, аквамарин, горный хрусталь, родолит, перламутр, агат, топаз, аметист, лунный и солнечный камень, гранат.", "client": "Женщина, которая любит цвет и натуральные камни и хочет заметное украшение в серебре.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Дар — серебро 925 с натуральными камнями из Красного-на-Волге. Опалы, аквамарины и празиолиты здесь главные герои украшения».", "pair": "С серебром Sarkissian и Mari Cush, лаконичным серебром Садко.", "say": "«Серебро 925 с натуральными камнями: опал, аквамарин, празиолит в выразительной оправе».", "dontSay": "«Дешёвое серебро с цветными стекляшками»."}, {"id": "imperial", "name": "Империал", "origin": "Россия", "phil": "Женственность, лёгкость и изящество, нежные мотивы.", "aes": "Нежная классика в золоте с бриллиантами.", "course": "extra", "key": false, "worlds": ["diamond"], "worldNames": ["Бриллиантовая классика и драгоценные камни"], "photos": ["brand-photos/imperial/01.jpg"], "hero": "Кольцо из золота 585 с бриллиантами (единственная модель бренда в галерее).", "materials": "Золото 585, бриллианты.", "client": "Женщина, которая ищет нежное кольцо с бриллиантами для себя или в подарок.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Империал — нежное кольцо из золота 585 с бриллиантами, лёгкое и изящное».", "pair": "С бриллиантовыми серьгами Алькор или Primo Prezioso.", "say": "«Лёгкое золотое кольцо с бриллиантами, очень женственное».", "dontSay": "«Ну, тут всего одно кольцо, больше ничего нет»."}, {"id": "karatov", "name": "Каратов", "origin": "Россия, Кострома: собственное производство полного цикла, около 30 лет на рынке", "phil": "Качество, классический стиль и вневременная элегантность для значимых событий жизни.", "aes": "Строгая классика из гладкого золота.", "course": "brgold", "key": true, "worlds": ["wedding"], "worldNames": ["Свадьба и обручальные кольца"], "photos": ["img/b_karatov_0.jpg", "img/b_karatov_1.jpg", "img/b_karatov_2.jpg", "img/b_karatov_3.jpg", "img/b_karatov_4.jpg", "img/b_karatov_5.jpg", "img/b_karatov_6.jpg", "img/b_karatov_7.jpg"], "hero": "Обручальное кольцо из золота 585 без вставок.", "materials": "В галерее 33 модели из золота (в основном 585, несколько моделей 375), все без вставок.", "client": "Пары, выбирающие обручальные кольца; покупатели золотой подвески или цепи в подарок.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Каратов — костромское золото полного цикла производства. У нас это обручальные кольца, подвески и цепи без вставок, классика на годы».", "pair": "С цепями Красцветмет, бриллиантовыми украшениями Алькор, золотом Delta.", "say": "«Золотая классика от костромского производителя полного цикла».", "dontSay": "«Обычное золото, ничего особенного»."}, {"id": "krastsvetmet", "name": "Красцветмет", "origin": "Россия, Красноярск: один из крупнейших в мире производителей драгоценных металлов", "phil": "Надёжность и качество от производителя драгоценных металлов. По данным компании, это бренд цепей №1 в России по объёму клеймёных золотых цепей…", "aes": "Цепи, геометричные формы и объёмные изделия.", "course": "brgold", "key": true, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["img/b_krastsvetmet_0.jpg", "img/b_krastsvetmet_1.jpg", "img/b_krastsvetmet_2.jpg", "img/b_krastsvetmet_3.jpg", "img/b_krastsvetmet_4.jpg", "img/b_krastsvetmet_5.jpg", "img/b_krastsvetmet_6.jpg", "img/b_krastsvetmet_7.jpg"], "hero": "Цепь из золота 585: главный продукт бренда.", "materials": "В галерее 22 модели: 14 из серебра 925, 8 из золота (в том числе 585). Все без вставок.", "client": "Покупатели цепи под подвеску или крест, самостоятельной цепи или колье; мужчины и женщины.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Красцветмет — цепи от одного из крупнейших производителей драгоценных металлов. Бренд цепей №1 в России по объёму выпуска».", "pair": "С подвесками Алькор, Delta и Ринго, крестами Каратов.", "say": "«Цепь от бренда №1 в России по выпуску золотых цепей».", "dontSay": "«Просто обычная стандартная цепочка»."}, {"id": "pervaya-brilliantovaya", "name": "Первая Бриллиантовая", "origin": "Россия", "phil": "Природные бриллианты превосходного качества в золоте, изящные и современные формы.", "aes": "Бриллиантовая классика: гарнитуры, обручальные и помолвочные кольца.", "course": "brdiam", "key": true, "worlds": ["diamond", "wedding"], "worldNames": ["Бриллиантовая классика и драгоценные камни", "Свадьба и обручальные кольца"], "photos": ["img/b_pervaya-brilliantovaya_0.jpg", "img/b_pervaya-brilliantovaya_1.jpg", "img/b_pervaya-brilliantovaya_2.jpg", "img/b_pervaya-brilliantovaya_3.jpg", "img/b_pervaya-brilliantovaya_4.jpg", "img/b_pervaya-brilliantovaya_5.jpg", "img/b_pervaya-brilliantovaya_6.jpg", "img/b_pervaya-brilliantovaya_7.jpg"], "hero": "Кольцо из золота 585 с бриллиантами.", "materials": "В галерее 35 моделей, все из золота 585 с бриллиантами.", "client": "Покупатели помолвочного или обручального кольца, классического гарнитура с бриллиантами к значимой дате.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Первая Бриллиантовая — природные бриллианты в золоте 585: кольца, серьги и колье для самых важных событий».", "pair": "С бриллиантами La Vivion и Primo Prezioso; к помолвочному кольцу — обручальные кольца Тимофеевъ.", "say": "«Природные бриллианты в золоте 585, классика для важных событий».", "dontSay": "«Очень солидная и дорогая вещь для авторитета»."}, {"id": "prima-eksklyuziv", "name": "Прима Эксклюзив", "origin": "Россия: производитель украшений с жемчугом, работает с 2002 года", "phil": "Жемчуг как признак аристократизма, изящества и утончённого вкуса.", "aes": "Классические украшения с жемчугом в золоте.", "course": "brcolor", "key": true, "worlds": ["nature"], "worldNames": ["Природа, жемчуг и скульптурная форма"], "photos": ["img/b_prima-eksklyuziv_0.jpg", "img/b_prima-eksklyuziv_1.jpg", "img/b_prima-eksklyuziv_2.jpg", "img/b_prima-eksklyuziv_3.jpg", "img/b_prima-eksklyuziv_4.jpg", "img/b_prima-eksklyuziv_5.jpg", "img/b_prima-eksklyuziv_6.jpg", "img/b_prima-eksklyuziv_7.jpg"], "hero": "Серьги из золота 585 с жемчугом.", "materials": "Только натуральный культивированный жемчуг, прямые поставки с ферм Китая и Японии; полный цикл производства и собственное дизайн-бюро. В галерее 23 модели из золота 585: почти все с жемчугом, одна с бриллиантами.", "client": "Женщина, которая любит жемчуг и классический стиль; покупатель подарка маме, дочери, невесте.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Прима Эксклюзив — жемчуг в золоте 585 от производителя, который работает с ним с 2002 года».", "pair": "С жемчугом Majorica в серебре, классикой Алькор, золотом с цветными камнями Magic Stones.", "say": "«Жемчуг в золоте 585 от специалиста по жемчужным украшениям».", "dontSay": "«Бабушкин жемчуг»."}, {"id": "ringo", "name": "Ринго", "origin": "Россия, Екатеринбург: ювелирный холдинг основан в 1993 году, производство полного цикла в Екатеринбурге и в Кусе…", "phil": "Сложные формы и геометрия: грани и углы делают дизайн выразительным. Бренд играет контрастом блеска бриллиантов и чёрных поверхностей металла…", "aes": "Графичная геометрия, выразительные грани, контраст бриллиантов и чернёного металла.", "course": "brdiam", "key": true, "worlds": ["diamond"], "worldNames": ["Бриллиантовая классика и драгоценные камни"], "photos": ["img/b_ringo_0.jpg", "img/b_ringo_1.jpg", "img/b_ringo_2.jpg", "img/b_ringo_3.jpg", "img/b_ringo_4.jpg", "img/b_ringo_5.jpg", "img/b_ringo_6.jpg", "img/b_ringo_7.jpg"], "hero": "Серьги или кольцо из золота 585 с бриллиантами в геометричном дизайне.", "materials": "В галерее 37 моделей, все из золота 585: в основном с бриллиантами, есть рубины и сапфир.", "client": "Человек, который ценит современный выразительный дизайн и бриллианты, но не хочет простой классики.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Ринго — екатеринбургский бренд с 1993 года: бриллианты в золоте 585, геометрия граней и контраст с чернёным металлом».", "pair": "С цепями Красцветмет, серебром Sarkissian, бриллиантами GRIGORIEV.", "say": "«Бриллианты в выразительной геометрии от уральского бренда с тридцатилетней историей».", "dontSay": "«Какие-то странные угловатые кольца»."}, {"id": "sadko", "name": "Садко", "origin": "Россия, Санкт-Петербург", "phil": "Качество, дизайн и справедливая цена: ставка на качество, а не на погоню за модой.", "aes": "Лаконичное серебро, в котором главное — форма металла.", "course": "brsilver", "key": true, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["img/b_sadko_0.jpg", "img/b_sadko_1.jpg", "img/b_sadko_2.jpg", "img/b_sadko_3.jpg", "img/b_sadko_4.jpg", "img/b_sadko_5.jpg", "img/b_sadko_6.jpg", "img/b_sadko_7.jpg"], "hero": "Кольцо или браслет из серебра 925 без вставок.", "materials": "В галерее 68 моделей, все из серебра 925. Большинство без вставок, есть модели с фианитами и ониксом.", "client": "Человек, который ценит лаконичный дизайн и хорошее серебро на каждый день.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Садко — петербургское серебро 925, где главное форма: кольца и браслеты, которые легко носить каждый день».", "pair": "С цепями OMUT, серебром FLY и Mari Cush.", "say": "«Лаконичное петербургское серебро, где главное — форма».", "dontSay": "«Простое серебро без камней»."}, {"id": "serebro-rossii", "name": "Серебро России", "origin": "Россия, Красное-на-Волге (Костромская область), более 15 лет на рынке", "phil": "Успевать за трендами: компания выпускает более 150 новых моделей в месяц. Украшения универсальны и удобны для ежедневной носки.", "aes": "Актуальное повседневное серебро.", "course": "brsilver", "key": false, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["img/b_serebro-rossii_0.jpg", "img/b_serebro-rossii_1.jpg", "img/b_serebro-rossii_2.jpg", "img/b_serebro-rossii_3.jpg", "img/b_serebro-rossii_4.jpg", "img/b_serebro-rossii_5.jpg", "img/b_serebro-rossii_6.jpg", "img/b_serebro-rossii_7.jpg"], "hero": "Серьги из серебра 925.", "materials": "В галерее 24 модели из серебра 925: около двух третей без вставок, остальные с фианитами.", "client": "Покупатель трендового серебра на каждый день или недорогого подарка.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Серебро России — актуальное серебро 925 из Красного-на-Волге, бренд выпускает больше 150 новинок в месяц».", "pair": "С серебром FLY, Садко и idioma.", "say": "«Актуальное серебро 925 на каждый день от производителя из Красного-на-Волге».", "dontSay": "«Дешёвое серебро для всех»."}, {"id": "sinika", "name": "Синика", "origin": "Россия, Нижний Новгород: авторский бренд дизайнерских гобеленовых сумок и аксессуаров", "phil": "Сумка не просто аксессуар, а часть образа: практичность, лаконичный дизайн и современный характер.", "aes": "Гобеленовые сумки с выразительным рисунком.", "course": "bravant", "key": false, "worlds": [], "worldNames": [], "photos": ["img/b_sinika_0.jpg", "img/b_sinika_1.jpg", "img/b_sinika_2.jpg", "img/b_sinika_3.jpg", "img/b_sinika_4.jpg", "img/b_sinika_5.jpg"], "hero": "Гобеленовая сумка.", "materials": "Гобелен.", "client": "Покупательница, которая ищет заметный аксессуар или подарок вне ювелирной категории.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Синика — гобеленовые сумки, которые завершают образ. Хороший подарок, если украшение уже есть».", "pair": "С крупными украшениями Anna Kopa, Caviar, Style Avenue.", "say": "«Гобеленовая сумка, которая завершает образ».", "dontSay": "«Сумка с ковриком»."}, {"id": "sinonim", "name": "Синоним", "origin": "Россия, Москва (шоурум бренда)", "phil": "Стиль, благородство и доступная ценность для повседневной носки: серебро с синтетическими алмазами.", "aes": "Современные украшения с крупным блеском алмаза, которые можно носить отдельно или вместе.", "course": "brsilver", "key": true, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["img/b_sinonim_0.jpg", "img/b_sinonim_1.jpg", "img/b_sinonim_2.jpg", "img/b_sinonim_3.jpg", "img/b_sinonim_4.jpg", "img/b_sinonim_5.jpg", "img/b_sinonim_6.jpg", "img/b_sinonim_7.jpg"], "hero": "Кольцо из серебра 925 с синтетическим алмазом.", "materials": "В галерее 26 моделей: серебро 925 с родиевым покрытием и ограненные синтетические алмазы во всех изделиях.", "client": "Покупатель, который хочет блеск алмаза каждый день по доступной цене; поклонники современных технологий.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Синоним — серебро 925 с ограненными синтетическими алмазами: настоящий алмазный блеск по доступной цене».", "pair": "С синтетическими ограненными алмазами Solare Mondo и Forever, серебром Садко.", "say": "«Серебро 925 с ограненными синтетическими алмазами — настоящий алмаз, созданный в лаборатории».", "dontSay": "«Искусственные камни и стекляшки под видом бриллиантов»."}, {"id": "timofeev", "name": "Тимофеевъ", "origin": "Россия: «мир обручальных колец», каталог из более чем 500 моделей", "phil": "Эксклюзивные обручальные кольца, сделанные по новой технологии, ручная алмазная обработка и эксперименты со вставками.", "aes": "Обручальные кольца с выразительной поверхностью: алмазная грань, ручная обработка.", "course": "extra", "key": false, "worlds": ["wedding"], "worldNames": ["Свадьба и обручальные кольца"], "photos": ["brand-photos/timofeev/01.jpg", "brand-photos/timofeev/02.jpg", "brand-photos/timofeev/03.jpg"], "hero": "Обручальное кольцо из золота 585 с алмазной обработкой.", "materials": "В галерее 7 обручальных колец из золота (585): 6 без вставок, 1 с фианитами.", "client": "Пары, которые хотят обручальные кольца интереснее гладкой классики.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Тимофеевъ — обручальные кольца с ручной алмазной обработкой. Золото играет бликами при каждом движении руки».", "pair": "С помолвочными кольцами Алькор, Diamant и Первой Бриллиантовой.", "say": "«Обручальные кольца с ручной алмазной обработкой от специалиста по обручальным кольцам».", "dontSay": "«Стандартные свадебные кольца»."}, {"id": "yuvelirnye-traditsii", "name": "Ювелирные традиции", "origin": "Россия, Кострома: один из ведущих производителей золотых украшений в России", "phil": "Традиции Костромы и культурное наследие России: природа, сказочные сюжеты и «русский характер» в сочетании камней.", "aes": "Классика с русскими мотивами в коллекциях бренда; в галерее представлены классические модели с бриллиантами.", "course": "extra", "key": false, "worlds": ["diamond", "wedding"], "worldNames": ["Бриллиантовая классика и драгоценные камни", "Свадьба и обручальные кольца"], "photos": ["brand-photos/yuvelirnye-traditsii/01.jpg", "brand-photos/yuvelirnye-traditsii/02.jpg", "brand-photos/yuvelirnye-traditsii/03.jpg"], "hero": "Серьги из золота 585 с бриллиантами.", "materials": "В галерее 5 моделей из золота 585, все с бриллиантами.", "client": "Покупатели классики с бриллиантами и обручальных колец.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Ювелирные традиции — костромское золото 585 с бриллиантами от одного из ведущих производителей страны».", "pair": "С бриллиантами Алькор и Primo Prezioso, обручальными кольцами Тимофеевъ.", "say": "«Костромская классика: золото 585 с бриллиантами от одного из ведущих производителей».", "dontSay": "«Обычное золото с бриллиантиками»."}, {"id": "10gran", "name": "10.GRAN", "origin": "Россия, Москва: основан в 2016 году Иваном Тенграном, производство в Москве и Костроме", "phil": "«Чувственный брутализм в ювелирной форме». Первые украшения выросли из любви основателя к архитектуре модернизма.", "aes": "Крупные тактильные объёмы, маленькие архитектурные объекты, которые хочется держать в руках и носить.", "course": "extra", "key": false, "worlds": ["minimal", "avant"], "worldNames": ["Минимализм и повседневное золото и серебро", "Дизайнерский авангард и смелая бижутерия"], "photos": ["brand-photos/10gran/01.webp", "brand-photos/10gran/02.webp", "brand-photos/10gran/03.webp", "brand-photos/10gran/04.webp", "brand-photos/10gran/05.webp", "brand-photos/10gran/06.webp", "brand-photos/10gran/07.webp", "brand-photos/10gran/08.webp", "brand-photos/10gran/09.webp", "brand-photos/10gran/10.webp", "brand-photos/10gran/11.webp", "brand-photos/10gran/12.webp", "brand-photos/10gran/13.webp"], "hero": "Подвеска-ключ из коллекции «Ключи» или кольцо из переплетённых массивных обручей.", "materials": "Серебро 925 с позолотой или защитным слоем родия. Отдельные модели по запросу делают в белом или жёлтом золоте у партнёра. Встречаются вставки из натуральных камней, например родохрозита.", "client": "Человек, который любит архитектуру и дизайн, ценит выразительную форму и качество металла.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«10.GRAN — московский бренд, вдохновлённый архитектурой модернизма. Вот кольцо из переплетённых обручей: крупный объём, серебро 925 с позолотой. Такое украшение ощущается как архитектура на вашей руке».", "pair": "С цепями OMUT, лаконичным серебром Садко, серебром со смыслом Jewlia.", "say": "«Архитектурное украшение-объект: крупный объём и характер».", "dontSay": "«Массивное грубое кольцо»."}, {"id": "anna-kopa", "name": "Anna Kopa", "origin": "Россия: авторский бренд стилиста и fashion-консультанта Анны Копа, украшения ручной работы", "phil": "Раскрыть потенциал природных камней и показать неповторимость каждой бусины. Цвета подобраны так…", "aes": "Этнические и бохо-мотивы, многоцветные бусы и колье.", "course": "brcolor", "key": false, "worlds": ["color"], "worldNames": ["Цвет и натуральные камни"], "photos": ["img/b_anna-kopa_0.jpg", "img/b_anna-kopa_1.jpg", "img/b_anna-kopa_2.jpg", "img/b_anna-kopa_3.jpg", "img/b_anna-kopa_4.jpg", "img/b_anna-kopa_5.jpg", "img/b_anna-kopa_6.jpg", "img/b_anna-kopa_7.jpg"], "hero": "Бусы или колье из стали с агатом или лазуритом.", "materials": "В галерее 25 моделей из стали с натуральными камнями: агат, лазурит, коралл, пренит, солнечный камень, яшма, нефрит, сердолик; встречаются керамика и кристаллы Swarovski.", "client": "Женщина, которая любит крупные этнические украшения и натуральные камни.", "pitchLabel": "", "pitch": "", "pair": "С серебром Sarkissian, сумками Синика, бижутерией UNOde50.", "say": "«Крупные бусы из натуральных камней — яркий акцент образа»", "dontSay": "«Пёстрая этническая бижутерия»."}, {"id": "arthur-toros", "name": "Arthur Toros", "origin": "Россия, Москва: бренд дизайнера Артура Торосяна, украшения делают на заказ", "phil": "Главная тема бренда — исследование футуризма в формах. Привычные образы превращаются в украшения…", "aes": "Футуристичная скульптурная форма, хищные изогнутые «когти», объёмные «стёганые» фактуры, матовый металл и контраст с блеском паве.", "course": "extra", "key": false, "worlds": ["avant", "diamond"], "worldNames": ["Дизайнерский авангард и смелая бижутерия", "Бриллиантовая классика и драгоценные камни"], "photos": ["brand-photos/arthur-toros/01.webp", "brand-photos/arthur-toros/02.webp", "brand-photos/arthur-toros/03.webp", "brand-photos/arthur-toros/04.webp", "brand-photos/arthur-toros/05.webp"], "hero": "Кольцо «Когти» — три изогнутых «когтя» вокруг пальца, гладкие или с паве.", "materials": "Серебро 925 и золото 585. Вставки — природные бриллианты, а также синтетические вставки как альтернатива, эфиопские опалы, топаз, кабошоны (опал, розовый и дымчатый кварц, малахит, аметист, лазурит, бирюза).", "client": "Смелый человек, который хочет заметное авторское украшение с характером. Ценит индивидуальный заказ и готов подождать изделие…", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Arthur Toros — авторский бренд из Москвы. Вот кольцо „Когти“: три изогнутых когтя обнимают палец, можно с паве. Это украшение с характером, его делают под заказ».", "pair": "С крупным серебром Sarkissian, цепями OMUT, смелыми формами Vertigo.", "say": "«Авторское футуристичное украшение, сделанное под вас».", "dontSay": "«Кольцо-коготь в готическом стиле»."}, {"id": "baikal", "name": "BAIKAL", "origin": "Россия, Иркутск: авторский бренд украшений из художественного ювелирного стекла", "phil": "Вдохновение природной чистотой, прозрачностью льда и оттенками озера Байкал: каждое украшение из цветного стекла ручной работы неповторимо.", "aes": "Скульптурные кольца и украшения из прозрачного и цветного художественного стекла с мягкими переливами.", "course": "extra", "key": false, "worlds": [], "worldNames": [], "photos": ["brand-photos/baikal/01.jpg", "brand-photos/baikal/02.jpg", "brand-photos/baikal/03.jpg"], "hero": "Объёмное кольцо из цветного художественного стекла ручной работы.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "Сочетать с лаконичным серебром Садко, FLY и минималистичными цепями — стеклянное украшение работает как главный цветовой акцент.", "say": "", "dontSay": ""}, {"id": "be-why-not", "name": "Be why not", "origin": "", "phil": "Бижутерный бренд, который продвигает смелость, веселье и свободу. Яркие «дофаминовые» модели для обычного дня без повода.", "aes": "Яркая бижутерия, которая легко сочетается между собой.", "course": "extra", "key": false, "worlds": ["avant"], "worldNames": ["Дизайнерский авангард и смелая бижутерия"], "photos": ["brand-photos/be-why-not/01.jpg", "brand-photos/be-why-not/02.jpg", "brand-photos/be-why-not/03.jpg"], "hero": "Колье из стали с кристаллом Swarovski или эмалью.", "materials": "В галерее 12 моделей из стали; вставки: ювелирное стекло, кристаллы Swarovski, эмаль, кварц, шпинель, бирюза.", "client": "Девушки и женщины, которые любят яркие недорогие украшения и меняют их под настроение.", "pitchLabel": "", "pitch": "", "pair": "С бижутерией Caviar и UNOde50, стальными цепями OMUT.", "say": "«Яркие «дофаминовые» украшения на каждый день»", "dontSay": "«Дешёвая бижутерия»."}, {"id": "berger", "name": "Berger", "origin": "Россия, Кострома: молодой бренд, связанный с костромскими ювелирными традициями", "phil": "Смелые формы и яркий дизайн при классическом подходе к созданию украшений.", "aes": "Современное золото: от гладких моделей до украшений с камнями.", "course": "brgold", "key": true, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["img/b_berger_0.jpg", "img/b_berger_1.jpg", "img/b_berger_2.jpg", "img/b_berger_3.jpg", "img/b_berger_4.jpg", "img/b_berger_5.jpg", "img/b_berger_6.jpg", "img/b_berger_7.jpg"], "hero": "Серьги из золота 585.", "materials": "В галерее 32 модели из золота 585: половина без вставок, остальные с фианитами, бриллиантами или ониксом.", "client": "Покупатели золота на каждый день, которым хочется современного дизайна.", "pitchLabel": "", "pitch": "", "pair": "С цепями Красцветмет, золотом Corona и Diamant.", "say": "«Современное костромское золото со смелым дизайном»", "dontSay": "«Лёгкое дешёвое золото»."}, {"id": "bublik", "name": "Bublik", "origin": "Россия, основан в 2016 году", "phil": "Современная классика и синтетические ограненные алмазы как доступная часть повседневности. Внимание к надёжной закрепке камней и прочности изделий.", "aes": "Современная классика с блеском крупного ограненного алмаза.", "course": "brdiam", "key": true, "worlds": ["diamond", "wedding"], "worldNames": ["Бриллиантовая классика и драгоценные камни", "Свадьба и обручальные кольца"], "photos": ["img/b_bublik_0.jpg", "img/b_bublik_1.jpg", "img/b_bublik_2.jpg", "img/b_bublik_3.jpg", "img/b_bublik_4.jpg", "img/b_bublik_5.jpg", "img/b_bublik_6.jpg", "img/b_bublik_7.jpg"], "hero": "Кольцо из золота 585 с синтетическим ограненным алмазом.", "materials": "В галерее 36 моделей: золото 585 с синтетическими ограненными алмазами во всех изделиях.", "client": "Покупатель, который хочет крупный сверкающий камень в золоте по более доступной цене; выбор помолвочного кольца.", "pitchLabel": "", "pitch": "", "pair": "С синтетическими ограненными алмазами Синоним и Forever, обручальными кольцами Тимофеевъ.", "say": "«Золото 585 с синтетическими ограненными алмазами — крупный камень по доступной цене»", "dontSay": "«Ненастоящие бриллианты»."}, {"id": "catena", "name": "Catena", "origin": "Россия: производство на одном из старейших ювелирных заводов России, дизайн итальянских и израильских дизайнеров", "phil": "Современные линии и выразительные силуэты, актуальные вне времени и повода. «Каждая деталь имеет значение».", "aes": "Выразительное серебро без камней.", "course": "extra", "key": false, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["brand-photos/catena/01.jpg", "brand-photos/catena/02.jpg", "brand-photos/catena/03.jpg"], "hero": "Колье из серебра без вставок.", "materials": "В галерее 10 моделей из серебра без вставок. Бренд известен полым серебром, которое снижает вес изделия.", "client": "Женщина, которая хочет заметное, но лёгкое серебряное колье.", "pitchLabel": "", "pitch": "", "pair": "С серебром Садко, цепями Красцветмет, бижутерией OMUT.", "say": "«Выразительное и лёгкое серебро по эскизам европейских дизайнеров»", "dontSay": "«Пустое внутри серебро»."}, {"id": "caviar", "name": "Caviar", "origin": "Россия, Санкт-Петербург: основан в 2012 году дизайнером Ольгой Базаровой (Аверьяновой)", "phil": "Украшение может «говорить» за владелицу. Дизайн и качество исполнения важнее материала, поэтому бренд работает с латунью…", "aes": "Эффектные формы и продуманная композиция, украшение как главный акцент образа.", "course": "bravant", "key": true, "worlds": ["avant"], "worldNames": ["Дизайнерский авангард и смелая бижутерия"], "photos": ["img/b_caviar_0.jpg", "img/b_caviar_1.jpg", "img/b_caviar_2.jpg", "img/b_caviar_3.jpg", "img/b_caviar_4.jpg", "img/b_caviar_5.jpg", "img/b_caviar_6.jpg", "img/b_caviar_7.jpg"], "hero": "Серьги из латуни эффектной формы.", "materials": "Бижутерия по технологиям ювелирного производства на собственном производстве в Санкт-Петербурге. Фирменный приём — каскады тонких цепочек. Покрытия: белый и чёрный родий, лимонная позолота, чёрный титан.", "client": "Женщина, которая выражает индивидуальность через крупные дизайнерские украшения.", "pitchLabel": "", "pitch": "", "pair": "С колье-цепями OMUT, бижутерией UNOde50, брошами Vertigo.", "say": "«Петербургский дизайн, в котором украшение становится главным акцентом»", "dontSay": "«Бижутерия из латуни»."}, {"id": "corona", "name": "Corona", "origin": "Россия, Костромская область (Кострома и Красное-на-Волге)", "phil": "Золотые украшения на каждый день.", "aes": "Классическое золото без лишних деталей.", "course": "brgold", "key": true, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["img/b_corona_0.jpg", "img/b_corona_1.jpg", "img/b_corona_2.jpg", "img/b_corona_3.jpg", "img/b_corona_4.jpg", "img/b_corona_5.jpg", "img/b_corona_6.jpg", "img/b_corona_7.jpg"], "hero": "Серьги из золота 585.", "materials": "В галерее 62 модели из золота 585: около двух третей без вставок, остальные с фианитами.", "client": "Покупатели повседневного золота и золотого подарка.", "pitchLabel": "", "pitch": "", "pair": "С цепями Красцветмет, золотом Berger и Delta.", "say": "«Золото 585 на каждый день, которое легко сочетать»", "dontSay": "«Обычное золото»."}, {"id": "delta", "name": "Delta", "origin": "Россия, Кострома: Костромской ювелирный завод «Дельта», более 10 лет на рынке", "phil": "Украшения разных стилей из золота и серебра с драгоценными и полудрагоценными вставками.", "aes": "Серьги или кольцо из золота 585 с фианитами.", "course": "brgold", "key": true, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["img/b_delta_0.jpg", "img/b_delta_1.jpg", "img/b_delta_2.jpg", "img/b_delta_3.jpg", "img/b_delta_4.jpg", "img/b_delta_5.jpg", "img/b_delta_6.jpg", "img/b_delta_7.jpg"], "hero": "Серьги или кольцо из золота 585 с фианитами.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С золотом Diamant, Magic Stones и Zlato.", "say": "", "dontSay": ""}, {"id": "diamant", "name": "Diamant", "origin": "Россия: украшения производятся на собственном заводе «Ювелит»", "phil": "Классика: сдержанные универсальные модели, проверенные временем технологии. В галерее 199 моделей из золота 585: кольца (в том числе обручальные)…", "aes": "Золотое кольцо или подвеска 585 с фианитами.", "course": "brgold", "key": true, "worlds": ["minimal", "wedding"], "worldNames": ["Минимализм и повседневное золото и серебро", "Свадьба и обручальные кольца"], "photos": ["img/b_diamant_0.jpg", "img/b_diamant_1.jpg", "img/b_diamant_2.jpg", "img/b_diamant_3.jpg", "img/b_diamant_4.jpg", "img/b_diamant_5.jpg", "img/b_diamant_6.jpg", "img/b_diamant_7.jpg"], "hero": "Золотое кольцо или подвеска 585 с фианитами.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С цветными камнями Magic Stones, украшениями Solare Mondo, жемчугом Majorica.", "say": "", "dontSay": ""}, {"id": "dilight", "name": "Dilight", "origin": "международная группа KGK Group, ведёт историю с 1905 года", "phil": "Технологичное производство и традиции ювелирного искусства, позиционирование «современная классика».", "aes": "Кольцо из серебра 925 с нанотопазом.", "course": "brsilver", "key": false, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["img/b_dilight_0.jpg"], "hero": "Кольцо из серебра 925 с нанотопазом.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С синтетическими ограненными алмазами Синоним и Solare Mondo.", "say": "", "dontSay": ""}, {"id": "element-47", "name": "Element 47", "origin": "Россия, Москва: создаёт коллекции более 16 лет", "phil": "Актуальные тренды и высокое качество для любого возраста. Название — это серебро в таблице Менделеева (47-й элемент)…", "aes": "Серьги из серебра 925 с жемчугом.", "course": "extra", "key": false, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["brand-photos/element-47/01.jpg", "brand-photos/element-47/02.jpg", "brand-photos/element-47/03.jpg"], "hero": "Серьги из серебра 925 с жемчугом.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С бижутерией Caviar, украшениями Solare Mondo, цепями Красцветмет.", "say": "", "dontSay": ""}, {"id": "era-jewellery", "name": "ERA JEWELLERY", "origin": "", "phil": "Внимание к женской красоте и призыв не подгонять себя под чужие стандарты. В коллекциях есть украшения и для нежного образа, и для яркого.", "aes": "Украшения с бриллиантами и цветными драгоценными камнями.", "course": "brdiam", "key": true, "worlds": ["diamond"], "worldNames": ["Бриллиантовая классика и драгоценные камни"], "photos": ["img/b_era-jewellery_0.jpg", "img/b_era-jewellery_1.jpg", "img/b_era-jewellery_2.jpg", "img/b_era-jewellery_3.jpg", "img/b_era-jewellery_4.jpg", "img/b_era-jewellery_5.jpg", "img/b_era-jewellery_6.jpg", "img/b_era-jewellery_7.jpg"], "hero": "Кольцо или серьги из золота 585 с бриллиантами.", "materials": "В галерее 34 модели из золота 585; вставки: бриллианты, сапфиры, рубины, агат.", "client": "Женщина, которая выбирает драгоценные камни для себя.", "pitchLabel": "", "pitch": "", "pair": "С бриллиантами Алькор, Primo Prezioso, цепями Красцветмет.", "say": "«Золото с бриллиантами и цветными драгоценными камнями для любого характера»", "dontSay": "«Дорогущие золотые серёжки с кучей камней»."}, {"id": "fidelis", "name": "Fidelis", "origin": "Россия: бренд компании «Бронницкий ювелир»", "phil": "Украшения для индивидуального стиля и подарка: серебро итальянских производителей и собственные изделия, в том числе с натуральным жемчугом.", "aes": "Серьги из серебра 925 с жемчугом или фианитами.", "course": "brsilver", "key": false, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["img/b_fidelis_0.jpg", "img/b_fidelis_1.jpg", "img/b_fidelis_2.jpg", "img/b_fidelis_3.jpg", "img/b_fidelis_4.jpg", "img/b_fidelis_5.jpg", "img/b_fidelis_6.jpg", "img/b_fidelis_7.jpg"], "hero": "Серьги из серебра 925 с жемчугом или фианитами.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С изящной классикой Арина, серебром Садко, золотом Diamant.", "say": "", "dontSay": ""}, {"id": "fly", "name": "FLY", "origin": "Россия: собственная фабрика полного цикла и дизайн-бюро", "phil": "«Украшения, которые окрыляют». Ценности бренда — Freedom (свобода самовыражения), Light (лёгкость), You (украшение как личная история).", "aes": "Серьги из серебра 925 без вставок.", "course": "brsilver", "key": true, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["img/b_fly_0.jpg", "img/b_fly_1.jpg", "img/b_fly_2.jpg", "img/b_fly_3.jpg", "img/b_fly_4.jpg", "img/b_fly_5.jpg", "img/b_fly_6.jpg", "img/b_fly_7.jpg"], "hero": "Серьги из серебра 925 без вставок.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С цепями OMUT, серебром Садко, бижутерией UNOde50.", "say": "", "dontSay": ""}, {"id": "forever", "name": "Forever", "origin": "", "phil": "Лаконичные формы и универсальный дизайн для ежедневной носки. В галерее 6 моделей из золота 585 с синтетическими ограненными алмазами: 5 колец…", "aes": "Кольцо из золота 585 с синтетическим ограненным алмазом.", "course": "extra", "key": false, "worlds": ["diamond"], "worldNames": ["Бриллиантовая классика и драгоценные камни"], "photos": ["brand-photos/forever/01.jpg", "brand-photos/forever/02.jpg", "brand-photos/forever/03.jpg"], "hero": "Кольцо из золота 585 с синтетическим ограненным алмазом.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С синтетическими ограненными алмазами Синоним и Solare Mondo; к помолвке — с классикой Алькор.", "say": "", "dontSay": ""}, {"id": "fresh-jewelry", "name": "Fresh Jewelry", "origin": "международная ювелирная компания, семейный бренд, основан в 1995 году; с 2009 года производство в Гуанчжоу, Бишкеке и Мумбаи", "phil": "Свежий взгляд на ювелирную моду: новаторство и технологичность (электроформинг, мультисеттинг, особые покрытия).", "aes": "Серьги из серебра 925 с жемчугом.", "course": "brcolor", "key": true, "worlds": ["nature"], "worldNames": ["Природа, жемчуг и скульптурная форма"], "photos": ["img/b_fresh-jewelry_0.jpg", "img/b_fresh-jewelry_1.jpg", "img/b_fresh-jewelry_2.jpg", "img/b_fresh-jewelry_3.jpg", "img/b_fresh-jewelry_4.jpg", "img/b_fresh-jewelry_5.jpg", "img/b_fresh-jewelry_6.jpg", "img/b_fresh-jewelry_7.jpg"], "hero": "Серьги из серебра 925 с жемчугом.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С серебром Sarkissian, украшениями Style Avenue и Solare Mondo.", "say": "", "dontSay": ""}, {"id": "grigoriev", "name": "GRIGORIEV", "origin": "Россия, Кострома: GRIGORIEV diamond house, история бренда началась в 2010 году…", "phil": "Каждое украшение начинается с идеи: современная форма и аккуратные пропорции. Фирменный приём бренда — «танцующий бриллиант» (линейка Disco)…", "aes": "Подвеска или серьги из золота 585 с бриллиантами.", "course": "brdiam", "key": true, "worlds": ["diamond"], "worldNames": ["Бриллиантовая классика и драгоценные камни"], "photos": ["img/b_grigoriev_0.jpg", "img/b_grigoriev_1.jpg", "img/b_grigoriev_2.jpg", "img/b_grigoriev_3.jpg", "img/b_grigoriev_4.jpg", "img/b_grigoriev_5.jpg", "img/b_grigoriev_6.jpg", "img/b_grigoriev_7.jpg"], "hero": "Подвеска или серьги из золота 585 с бриллиантами.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С геометрией Ринго, золотом Berger, бриллиантами Алькор.", "say": "", "dontSay": ""}, {"id": "idioma", "name": "idioma", "origin": "", "phil": "Минимализм и смысл в каждом украшении, трендовый бренд среднего ценового сегмента с моделями в духе «новой классики».", "aes": "Кольцо из серебра 925 без вставок.", "course": "brsilver", "key": false, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["img/b_idioma_0.jpg", "img/b_idioma_1.jpg", "img/b_idioma_2.jpg", "img/b_idioma_3.jpg", "img/b_idioma_4.jpg", "img/b_idioma_5.jpg", "img/b_idioma_6.jpg", "img/b_idioma_7.jpg"], "hero": "Кольцо из серебра 925 без вставок.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С серебром Садко и FLY, бижутерией UNOde50.", "say": "", "dontSay": ""}, {"id": "jewlia", "name": "Jewlia", "origin": "Россия, Екатеринбург: основан в 2018 году дизайнером Юлией Ременник, все изделия делают вручную", "phil": "Украшения на удачу. Юлия начала делать украшения, которые хотела носить сама: простые, чтобы надевать каждый день, но с собственным смыслом.", "aes": "Лаконичная геометрия со смыслом: медовые соты, кубики, полосы. В дизайнерской линии встречаются шипы…", "course": "extra", "key": false, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["brand-photos/jewlia/01.jpg", "brand-photos/jewlia/02.jpg", "brand-photos/jewlia/03.jpg"], "hero": "Кольцо из серебра 925 с символическим геометрическим мотивом — сотами, кубиками или полосами.", "materials": "В галерее 36 моделей из серебра 925, часть — под заказ. Есть модели без вставок, с фианитами, цирконами, празиолитами и синтетическим ограненным алмазом. Цены от 6 000 до 49 500 ₽.", "client": "Человек, который выбирает лаконичное серебро на каждый день, но хочет, чтобы у украшения был личный смысл: талисман, пожелание, напоминание о себе.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Jewlia — серебро ручной работы из Екатеринбурга. Простые формы, но у каждой свой смысл: соты — на благополучие, кубики — на исполнение желаний. Получается украшение-талисман на каждый день».", "pair": "С лаконичным серебром Садко, серебром со смыслом Mari Cush, цепями OMUT.", "say": "«Лаконичное серебро ручной работы с символом удачи».", "dontSay": "«Просто серебряное колечко с узором»."}, {"id": "jv", "name": "JV", "origin": "Россия: компания с 15-летней историей", "phil": "Украшения с сапфирами, бриллиантами, изумрудами, рубинами и более редкими камнями: танзанитами, опалами, турмалинами, цаворитами.", "aes": "Серьги из золота 585 с бриллиантами.", "course": "extra", "key": false, "worlds": ["diamond"], "worldNames": ["Бриллиантовая классика и драгоценные камни"], "photos": ["brand-photos/jv/01.jpg", "brand-photos/jv/02.jpg", "brand-photos/jv/03.jpg"], "hero": "Серьги из золота 585 с бриллиантами.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С классикой Алькор и Diamant.", "say": "", "dontSay": ""}, {"id": "kabarovsky", "name": "Kabarovsky", "origin": "Россия, Кострома: ювелирный дом основан Виктором Кабаровским в 1999 году", "phil": "Традиции и мода: бренд превращает металл в яркие украшения, которые дарят радость. Фирменные техники — ювелирная эмаль, гильош, филигрань…", "aes": "Серьги из серебра или золота с бриллиантами.", "course": "brcolor", "key": false, "worlds": ["color"], "worldNames": ["Цвет и натуральные камни"], "photos": ["img/b_kabarovsky_0.jpg", "img/b_kabarovsky_1.jpg", "img/b_kabarovsky_2.jpg", "img/b_kabarovsky_3.jpg", "img/b_kabarovsky_4.jpg", "img/b_kabarovsky_5.jpg", "img/b_kabarovsky_6.jpg", "img/b_kabarovsky_7.jpg"], "hero": "Серьги из серебра или золота с бриллиантами.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С бриллиантами GRIGORIEV и Ринго, золотом Berger.", "say": "", "dontSay": ""}, {"id": "klondike", "name": "Klondike", "origin": "Россия, Кострома: на рынке с 2010 года", "phil": "Качественные украшения из золота с драгоценными камнями, над которыми работает команда технологов и производственников.", "aes": "Подвеска из золота 585 с бриллиантом.", "course": "extra", "key": false, "worlds": ["diamond"], "worldNames": ["Бриллиантовая классика и драгоценные камни"], "photos": ["brand-photos/klondike/01.jpg", "brand-photos/klondike/02.jpg", "brand-photos/klondike/03.jpg"], "hero": "Подвеска из золота 585 с бриллиантом.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С золотом Delta и Zlato.", "say": "", "dontSay": ""}, {"id": "la-nordica", "name": "La Nordica", "origin": "Россия: «Ювелирный клуб La Nordica»", "phil": "Сдержанный лаконичный дизайн с плавными гармоничными линиями, который легко сочетать с разными образами.", "aes": "Кольцо из золота 585 с бриллиантами.", "course": "extra", "key": false, "worlds": ["diamond"], "worldNames": ["Бриллиантовая классика и драгоценные камни"], "photos": ["brand-photos/la-nordica/01.jpg", "brand-photos/la-nordica/02.jpg", "brand-photos/la-nordica/03.jpg"], "hero": "Кольцо из золота 585 с бриллиантами.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С бриллиантами Первой Бриллиантовой, жемчугом Majorica.", "say": "", "dontSay": ""}, {"id": "la-vivion", "name": "La Vivion", "origin": "Россия, Москва", "phil": "«Женственность раскрывается в деталях»: лёгкость, утончённые формы, украшения, которые передают настроение.", "aes": "Кольцо из золота с бриллиантами.", "course": "extra", "key": false, "worlds": ["diamond"], "worldNames": ["Бриллиантовая классика и драгоценные камни"], "photos": ["brand-photos/la-vivion/01.jpg", "brand-photos/la-vivion/02.jpg", "brand-photos/la-vivion/03.jpg"], "hero": "Кольцо из золота с бриллиантами.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С бриллиантами Первой Бриллиантовой, геометрией Ринго.", "say": "", "dontSay": ""}, {"id": "lhasa", "name": "Lhasa", "origin": "Россия, Москва: бренд основан в 2021 году Элизой Калининой, украшения собирают вручную в собственной мастерской", "phil": "Бренд-путешественник: каждое путешествие становится новой главой и новой коллекцией.", "aes": "Тишина Гималаев, японская природа, древние символы и ремесленные традиции разных культур.", "course": "extra", "key": false, "worlds": ["nature", "minimal"], "worldNames": ["Природа, жемчуг и скульптурная форма", "Минимализм и повседневное золото и серебро"], "photos": ["brand-photos/lhasa/01.webp", "brand-photos/lhasa/02.webp", "brand-photos/lhasa/03.webp", "brand-photos/lhasa/04.webp", "brand-photos/lhasa/05.webp", "brand-photos/lhasa/06.webp", "brand-photos/lhasa/07.webp", "brand-photos/lhasa/08.webp", "brand-photos/lhasa/09.webp", "brand-photos/lhasa/10.webp", "brand-photos/lhasa/11.webp", "brand-photos/lhasa/12.webp", "brand-photos/lhasa/13.webp", "brand-photos/lhasa/14.webp", "brand-photos/lhasa/15.webp", "brand-photos/lhasa/16.webp"], "hero": "Брошь-булавка в форме японского веера или браслет с головой лошади из коллекции Cheval Mystique.", "materials": "Серебро, ювелирная латунь и золото, натуральные камни, жемчуг, горячая эмаль. Все изделия собирают вручную, часть делают под заказ.", "client": "Человек, который любит путешествия и истории за вещами: выбирает украшение как талисман и напоминание о месте, символе, важном чувстве.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Lhasa — бренд-путешественник. Вот брошь-веер из японской коллекции: собрана вручную, мягкая форма, приятный вес. Такие украшения носят как талисман, который напоминает о важном».", "pair": "С жемчугом Majorica, лаконичным серебром Садко, натуральными камнями Mari Cush.", "say": "«Украшение-талисман ручной работы с историей путешествия».", "dontSay": "«Восточная бижутерия»."}, {"id": "little-black", "name": "Little Black", "origin": "Россия, Кострома", "phil": "Вдохновлено философией маленького чёрного платья Chanel: универсальные украшения, которые хочется носить постоянно.", "aes": "Графичный минимализм, матовое серебро.", "course": "extra", "key": false, "worlds": ["avant"], "worldNames": ["Дизайнерский авангард и смелая бижутерия"], "photos": ["brand-photos/little-black/01.jpg", "brand-photos/little-black/02.jpg", "brand-photos/little-black/03.jpg"], "hero": "Кольцо из серебра 925 со скрытым чёрным бриллиантом.", "materials": "Чистое серебро 925 без родиевого покрытия, матовый финиш. В каждом изделии спрятан маленький чёрный бриллиант. В галерее 30 моделей, все под заказ.", "client": "Женщина, которая ценит универсальные вещи и личные смыслы.", "pitchLabel": "", "pitch": "", "pair": "С серебром Синоним и Садко, цепями Catena.", "say": "«Универсальное серебро со скрытым чёрным бриллиантом — ваш личный знак»", "dontSay": "«Серебряное колечко с чёрной точкой»."}, {"id": "magic-stones", "name": "Magic Stones", "origin": "Россия, Кострома: бренд компании «Мастер Бриллиант»", "phil": "Природная красота камня: оттенки, игра света и характер натуральных минералов. Яркие украшения с необычными камнями и интересной огранкой…", "aes": "Кольцо из золота 585 с топазом.", "course": "brcolor", "key": true, "worlds": ["color"], "worldNames": ["Цвет и натуральные камни"], "photos": ["img/b_magic-stones_0.jpg", "img/b_magic-stones_1.jpg", "img/b_magic-stones_2.jpg", "img/b_magic-stones_3.jpg", "img/b_magic-stones_4.jpg", "img/b_magic-stones_5.jpg", "img/b_magic-stones_6.jpg", "img/b_magic-stones_7.jpg"], "hero": "Кольцо из золота 585 с топазом.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С золотом Diamant, серебром Садко и Арина.", "say": "", "dontSay": ""}, {"id": "majorica", "name": "Majorica", "origin": "Испания, Майорка: основан в 1890 году", "phil": "Искусственный жемчуг по запатентованной технологии, повторяющей природный процесс в раковине.", "aes": "Серьги из серебра 925 с искусственным жемчугом.", "course": "extra", "key": false, "worlds": ["nature"], "worldNames": ["Природа, жемчуг и скульптурная форма"], "photos": ["brand-photos/majorica/01.jpg", "brand-photos/majorica/02.jpg", "brand-photos/majorica/03.jpg"], "hero": "Серьги из серебра 925 с искусственным жемчугом.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С украшениями Solare Mondo, золотом Diamant и Delta.", "say": "", "dontSay": ""}, {"id": "mari-cush", "name": "Mari Cush", "origin": "Россия, Кострома: основан в 2019 году ювелиром Марией Якуниной", "phil": "Украшение как форма памяти: оно связано с моментом, эмоцией или человеком. Каждое изделие названо в честь культового музыканта или артиста.", "aes": "Кольцо из серебра 925.", "course": "bravant", "key": false, "worlds": ["avant", "color", "nature"], "worldNames": ["Дизайнерский авангард и смелая бижутерия", "Цвет и натуральные камни", "Природа, жемчуг и скульптурная форма"], "photos": ["img/b_mari-cush_0.jpg", "img/b_mari-cush_1.jpg", "img/b_mari-cush_2.jpg", "img/b_mari-cush_3.jpg", "img/b_mari-cush_4.jpg", "img/b_mari-cush_5.jpg", "img/b_mari-cush_6.jpg", "img/b_mari-cush_7.jpg"], "hero": "Кольцо из серебра 925.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С цепями OMUT, серебром Садко и Sarkissian.", "say": "", "dontSay": ""}, {"id": "master-brilliant", "name": "Master Brilliant", "origin": "Россия, Кострома: производство запущено в 1999 году, полный цикл на собственном заводе…", "phil": "«Неординарная классика»: дорогие современные украшения с бриллиантами, драгоценными и редкими камнями, в том числе эксклюзивные модели.", "aes": "Серьги из золота 585 с бриллиантами.", "course": "brdiam", "key": false, "worlds": ["diamond"], "worldNames": ["Бриллиантовая классика и драгоценные камни"], "photos": ["img/b_master-brilliant_0.jpg", "img/b_master-brilliant_1.jpg", "img/b_master-brilliant_2.jpg", "img/b_master-brilliant_3.jpg", "img/b_master-brilliant_4.jpg", "img/b_master-brilliant_5.jpg", "img/b_master-brilliant_6.jpg", "img/b_master-brilliant_7.jpg"], "hero": "Серьги из золота 585 с бриллиантами.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С цветными камнями Magic Stones, бриллиантами Primo Prezioso.", "say": "", "dontSay": ""}, {"id": "moonka", "name": "MOONKA", "origin": "Россия, Москва: основан в 2015 году Анной Письман", "phil": "Смелая игра с формами, натуральные камни, неожиданные сочетания и лёгкая ирония.", "aes": "От гротескных до тонких, изящных украшений; яркий цвет камня.", "course": "extra", "key": false, "worlds": ["color"], "worldNames": ["Цвет и натуральные камни"], "photos": ["brand-photos/moonka/01.jpg", "brand-photos/moonka/02.jpg", "brand-photos/moonka/03.jpg"], "hero": "Серьги из серебра или золота с цитрином или малахитом.", "materials": "В галерее 18 моделей: 9 из серебра 925 и 9 из золота 585. Камни: цитрин, малахит, топаз, изумруд, аквамарин, танзанит, кианит, бирюза, сапфир. Все модели под заказ.", "client": "Творческая женщина с чувством юмора, которая любит цветные камни и необычный дизайн.", "pitchLabel": "", "pitch": "", "pair": "С серебром Sarkissian, золотом с цитрином Berger и Magic Stones.", "say": "«Смелый дизайн с натуральными цветными камнями»", "dontSay": "«Странные вычурные дизайнерские кольца»."}, {"id": "musannelie", "name": "MusAnnelie", "origin": "Россия, Нижний Новгород: авторский бренд Игоря Миронова", "phil": "Авторские украшения, вдохновлённые любовью, искусством и природой. Драгоценные камни складываются в цветы, звёзды и сюжетные композиции.", "aes": "Авторский дизайн: сочетание матового и глянцевого металла, камней и горячей эмали.", "course": "extra", "key": false, "worlds": ["color"], "worldNames": ["Цвет и натуральные камни"], "photos": ["brand-photos/musannelie/01.jpg", "brand-photos/musannelie/02.jpg", "brand-photos/musannelie/03.jpg"], "hero": "Серьги из золота 585 с изумрудами.", "materials": "В галерее 3 модели из золота 585 с изумрудами, все под заказ. Для точности моделей бренд использует 3D-печать.", "client": "Коллекционер авторских украшений, ценитель изумрудов.", "pitchLabel": "", "pitch": "", "pair": "С серебром Sarkissian и Style Avenue, золотом с изумрудами La Nordica.", "say": "«Авторские украшения с изумрудами от нижегородского ювелира»", "dontSay": "«Дорогие кольца с зелёными камнями»."}, {"id": "omut", "name": "OMUT", "origin": "Россия: бренд основан в 2010 году, изделия делаются в собственной мастерской", "phil": "Смелые формы и выразительные силуэты без шаблонов. Бренд не работает с драгоценными металлами, его фирменная тема — массивные цепи.", "aes": "Колье-цепь из стали.", "course": "bravant", "key": true, "worlds": ["avant"], "worldNames": ["Дизайнерский авангард и смелая бижутерия"], "photos": ["img/b_omut_0.jpg", "img/b_omut_1.jpg", "img/b_omut_2.jpg", "img/b_omut_3.jpg", "img/b_omut_4.jpg", "img/b_omut_5.jpg", "img/b_omut_6.jpg", "img/b_omut_7.jpg"], "hero": "Колье-цепь из стали.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С серебром FLY, Садко и Mari Cush, бижутерией UNOde50.", "say": "", "dontSay": ""}, {"id": "oxioma", "name": "OXIOMA", "origin": "Россия, Москва: арт-ювелирный бренд, основан в 2018 году дизайнерами Оксаной Полуэктовой и Марией Лыковой-Луканченковой", "phil": "Арт-ювелирный бренд, где украшение — это символ и высказывание. Основательницы, выпускницы курса «Ювелирный дизайн» Британской высшей школы дизайна…", "aes": "Традиция встречается с авангардом, геометрия — с природной формой. Коллекции бренда: «Голубушка»…", "course": "extra", "key": false, "worlds": ["avant"], "worldNames": ["Дизайнерский авангард и смелая бижутерия"], "photos": ["brand-photos/oxioma/01.webp", "brand-photos/oxioma/02.webp", "brand-photos/oxioma/03.webp", "brand-photos/oxioma/04.webp", "brand-photos/oxioma/05.webp", "brand-photos/oxioma/06.webp", "brand-photos/oxioma/07.webp", "brand-photos/oxioma/08.webp", "brand-photos/oxioma/09.webp", "brand-photos/oxioma/10.webp", "brand-photos/oxioma/11.webp", "brand-photos/oxioma/12.webp", "brand-photos/oxioma/13.webp", "brand-photos/oxioma/14.webp", "brand-photos/oxioma/15.webp"], "hero": "Брошь «Голубушка» в форме кокошника — фарфор с росписью или каллиграфией в металлической оправе.", "materials": "Бренд экспериментирует с материалами: серебро, бронза, плексиглас, фарфор. Есть фарфоровые броши с ручной росписью и каллиграфией, ажурный металл золотистого и серебристого цвета, каскады цепочек.", "client": "Человек, которому важен культурный смысл украшения: он хочет, чтобы его поняли, а не просто увидели украшенным.", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«OXIOMA — московский арт-ювелирный бренд. Вот брошь „Голубушка“: это кокошник, но в современном прочтении — фарфор с росписью и лаконичная форма. Такое украшение замечают и о нём спрашивают».", "pair": "С авангардными цепями OMUT, фарфоровыми брошами Caviar, крупным серебром Mari Cush.", "say": "«Арт-украшение со смыслом: культурный код в современной форме».", "dontSay": "«Брошка в народном стиле»."}, {"id": "pianegonda", "name": "Pianegonda", "origin": "Италия: ювелирный дом с международной историей более 30 лет", "phil": "Художественный замысел и взгляд прет-а-порте: смелые формы, чистые скульптурные линии, авангард, удобный в жизни.", "aes": "Скульптурный браслет или кольцо из серебра 925.", "course": "extra", "key": false, "worlds": ["nature"], "worldNames": ["Природа, жемчуг и скульптурная форма"], "photos": ["brand-photos/pianegonda/01.jpg", "brand-photos/pianegonda/02.jpg", "brand-photos/pianegonda/03.jpg"], "hero": "Скульптурный браслет или кольцо из серебра 925.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С серебром Sarkissian, бижутерией UNOde50.", "say": "", "dontSay": ""}, {"id": "primo-prezioso", "name": "Primo Prezioso", "origin": "бренд основан в 2021 году, вдохновлён Италией", "phil": "Название переводится как «первая драгоценность»: главная драгоценность — сам человек.", "aes": "Кольцо из золота 585 с бриллиантами.", "course": "brdiam", "key": true, "worlds": ["diamond"], "worldNames": ["Бриллиантовая классика и драгоценные камни"], "photos": ["img/b_primo-prezioso_0.jpg", "img/b_primo-prezioso_1.jpg", "img/b_primo-prezioso_2.jpg", "img/b_primo-prezioso_3.jpg", "img/b_primo-prezioso_4.jpg", "img/b_primo-prezioso_5.jpg", "img/b_primo-prezioso_6.jpg", "img/b_primo-prezioso_7.jpg"], "hero": "Кольцо из золота 585 с бриллиантами.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С цветными камнями Magic Stones, золотом Berger, серебром Садко.", "say": "", "dontSay": ""}, {"id": "primossa", "name": "Primossa", "origin": "Россия, Санкт-Петербург: завод с чешскими корнями, история компании с 1908 года", "phil": "Элегантность простых решений: сбалансированные пропорции и лаконичные формы. Специализация завода — обручальные и помолвочные кольца.", "aes": "Обручальное кольцо из золота 585.", "course": "brgold", "key": true, "worlds": ["wedding"], "worldNames": ["Свадьба и обручальные кольца"], "photos": ["img/b_primossa_0.jpg", "img/b_primossa_1.jpg", "img/b_primossa_2.jpg", "img/b_primossa_3.jpg", "img/b_primossa_4.jpg", "img/b_primossa_5.jpg", "img/b_primossa_6.jpg", "img/b_primossa_7.jpg"], "hero": "Обручальное кольцо из золота 585.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С помолвочными кольцами Алькор, обручальными кольцами Тимофеевъ.", "say": "", "dontSay": ""}, {"id": "sargon", "name": "Sargon", "origin": "Россия: ювелирная компания, около 24 лет на рынке", "phil": "Качество исполнения и дизайн, вызывающий эмоции; классические, современные и эксклюзивные коллекции.", "aes": "Серьги из золота 585 с сапфирами.", "course": "extra", "key": false, "worlds": ["color"], "worldNames": ["Цвет и натуральные камни"], "photos": ["brand-photos/sargon/01.jpg", "brand-photos/sargon/02.jpg", "brand-photos/sargon/03.jpg"], "hero": "Серьги из золота 585 с сапфирами.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С цветными камнями Magic Stones, золотом Primo Prezioso и Berger.", "say": "", "dontSay": ""}, {"id": "sarkissian", "name": "Sarkissian", "origin": "Россия: ювелирный дом основан Забелой Саркисян в 1994 году", "phil": "Объединение искусства и ювелирных традиций. Основательница вдохновляется древней культурой Армении и искусством Урарту.", "aes": "Серьги из серебра 925 с лазуритом или бирюзой.", "course": "bravant", "key": true, "worlds": ["avant", "color"], "worldNames": ["Дизайнерский авангард и смелая бижутерия", "Цвет и натуральные камни"], "photos": ["img/b_sarkissian_0.jpg", "img/b_sarkissian_1.jpg", "img/b_sarkissian_2.jpg", "img/b_sarkissian_3.jpg", "img/b_sarkissian_4.jpg", "img/b_sarkissian_5.jpg", "img/b_sarkissian_6.jpg", "img/b_sarkissian_7.jpg"], "hero": "Серьги из серебра 925 с лазуритом или бирюзой.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С геометрией Ринго, серебром Садко, украшениями Solare Mondo.", "say": "", "dontSay": ""}, {"id": "shu-sha", "name": "SHU SHA", "origin": "Россия, Иваново: основан в 2019 году Анной Шуртухиной и Александрой Шаровой (название сложено из первых слогов их фамилий)", "phil": "Хрупкие и прекрасные моменты жизни в лаконичных формах со смыслом. Украшения вдохновлены садом, за каждым дизайном стоит история.", "aes": "Утончённый минимализм с живыми, неидеальными природными линиями.", "course": "extra", "key": false, "worlds": ["nature"], "worldNames": ["Природа, жемчуг и скульптурная форма"], "photos": ["brand-photos/shu-sha/01.jpg", "brand-photos/shu-sha/02.jpg", "brand-photos/shu-sha/03.jpg"], "hero": "Серьги из серебра 925, отлитые по форме живого растения.", "materials": "Серебро 925. Многие модели создаются вручную в модельном воске, часто по отпечаткам живых цветов и растений, поэтому сохраняются прожилки и форма.", "client": "Женщина, которая ценит природу, истории и интеллектуальный подход к украшениям.", "pitchLabel": "", "pitch": "", "pair": "С серебром Mari Cush, жемчугом Majorica, лаконичным серебром Садко.", "say": "«Серебро, хранящее форму живого растения»", "dontSay": "«Мятые серебряные цветочки»."}, {"id": "solare-mondo", "name": "Solare Mondo", "origin": "Российский ювелирный бренд", "phil": "Символизм: в основе дизайна четыре символа — круг (вечность и гармония), квадрат (постоянство и равновесие)…", "aes": "Объёмное кольцо из серебра 925 с кубическим цирконием.", "course": "brdiam", "key": true, "worlds": ["diamond"], "worldNames": ["Бриллиантовая классика и драгоценные камни"], "photos": ["img/b_solare-mondo_0.jpg", "img/b_solare-mondo_1.jpg", "img/b_solare-mondo_2.jpg", "img/b_solare-mondo_3.jpg", "img/b_solare-mondo_4.jpg", "img/b_solare-mondo_5.jpg", "img/b_solare-mondo_6.jpg", "img/b_solare-mondo_7.jpg"], "hero": "Объёмное кольцо из серебра 925 с кубическим цирконием.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С золотом Diamant, серебром Sarkissian, жемчугом Majorica.", "say": "", "dontSay": ""}, {"id": "style-avenue", "name": "Style Avenue", "origin": "европейский ювелирный дом, основан в Праге в 1999 году; в Праге находятся главный офис и собственное дизайн-бюро…", "phil": "Украшения разных стилей, созданные с учётом модных тенденций и классической элегантности.", "aes": "Серьги из серебра 925 с жемчугом.", "course": "brcolor", "key": true, "worlds": ["color"], "worldNames": ["Цвет и натуральные камни"], "photos": ["img/b_style-avenue_0.jpg", "img/b_style-avenue_1.jpg", "img/b_style-avenue_2.jpg", "img/b_style-avenue_3.jpg", "img/b_style-avenue_4.jpg", "img/b_style-avenue_5.jpg", "img/b_style-avenue_6.jpg", "img/b_style-avenue_7.jpg"], "hero": "Серьги из серебра 925 с жемчугом.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С серебром Sarkissian, украшениями Fresh Jewelry и Solare Mondo.", "say": "", "dontSay": ""}, {"id": "unode50", "name": "UNOde50", "origin": "Испания, Мадрид: бренд основан в конце 1990-х группой дизайнеров", "phil": "Название значит «один из пятидесяти»: первые модели выпускали тиражом 50 штук и нумеровали.", "aes": "Массивный браслет из сплава ZAMAK с серебряным покрытием.", "course": "bravant", "key": true, "worlds": ["avant"], "worldNames": ["Дизайнерский авангард и смелая бижутерия"], "photos": ["img/b_unode50_0.jpg", "img/b_unode50_1.jpg", "img/b_unode50_2.jpg", "img/b_unode50_3.jpg", "img/b_unode50_4.jpg", "img/b_unode50_5.jpg", "img/b_unode50_6.jpg", "img/b_unode50_7.jpg"], "hero": "Массивный браслет из сплава ZAMAK с серебряным покрытием.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С цепями OMUT, серебром Садко и FLY.", "say": "", "dontSay": ""}, {"id": "vertigo", "name": "Vertigo", "origin": "Россия: ювелирная лаборатория VERTIGO основана в июле 2017 года архитектором и дизайнером Викторией Стрижак", "phil": "Синтез архитектуры и ювелирного искусства на основе компьютерных алгоритмов: параметрическое проектирование, кинетика…", "aes": "Архитектурный авангард на стыке науки, живой природы и арт-объекта: от энтомологических скульптур и ажурных биомиметических решёток…", "course": "bravant", "key": false, "worlds": ["avant"], "worldNames": ["Дизайнерский авангард и смелая бижутерия"], "photos": ["img/b_vertigo_0.jpg", "img/b_vertigo_1.jpg", "img/b_vertigo_2.jpg", "img/b_vertigo_3.jpg"], "hero": "Фарфоровая брошь-жук из коллекции BUG (№1 жук-олень, №2 скарабей или №3 голиаф) — знаковый арт-объект Vertigo Jewellery Lab с ручной шлифовкой граней и золотой…", "materials": "В коллекции BUG — английский костяной фарфор Bone China (белый и глубокий синий Mykonos Blue — лёгкий и полупрозрачный на просвет), матовый английский фарфоровый бисквит Parian для чёрных брошей, прозрачная глазурь…", "client": "Ценитель современного дизайна, архитектуры и музейного уровня концептуальных вещей — человек…", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Vertigo — это петербургско-московская ювелирная лаборатория архитектора Виктории Стрижак: их украшения выставлялись в Третьяковке и Историческом музее. Каждая брошь-жук BUG имеет реального природного прототипа и сделана из английского фарфора Bone China или матового Parian с ручной шлифовкой граней».", "pair": "По подборке авангарда и арт-дизайна: носите броши-жуки по одной или соберите целый «рой» разного размера и цвета на лацкане жакета или воротнике пальто.", "say": "«Архитектурное ювелирное искусство: английский фарфор с ручной шлифовкой и золотой росписью на уровне музейной скульптуры».", "dontSay": "«Пластиковые жучки» или «обычная бижутерия на булавке» (и не называть фианиты в серебряной версии кольца Vernatio бриллиантами)."}, {"id": "veronika", "name": "Veronika", "origin": "Россия, Кострома: семейное предприятие, основанное в 2014 году", "phil": "Семейное ювелирное предприятие, основанное в 2014 году. Бренд ведёт полный цикл создания украшений: от 3D-разработки до выпуска готового изделия.", "aes": "Драгоценные металлы: золото и серебро.", "course": "extra", "key": false, "worlds": [], "worldNames": [], "photos": ["brand-photos/veronika/01.jpg"], "hero": "", "materials": "Драгоценные металлы: золото и серебро.", "client": "Покупатель золотых и серебряных украшений, в том числе детских.", "pitchLabel": "", "pitch": "", "pair": "Подбирать по металлу, вставке и задаче клиента.", "say": "", "dontSay": ""}, {"id": "vesna", "name": "VESNA", "origin": "Россия, Кострома: ювелирный бренд с собственным производством, более 10 лет на рынке.", "phil": "Украшения как способ выразить женственность, уверенность и внутреннюю гармонию. Слоган бренда: «Раскрой себя истинную через украшения Vesna».", "aes": "Женственное золото с бриллиантами: от молодёжных моделей до статусной классики и эксклюзивных украшений.", "course": "brdiam", "key": false, "worlds": ["diamond"], "worldNames": ["Бриллиантовая классика и драгоценные камни"], "photos": ["brand-photos/vesna/01.jpg", "brand-photos/vesna/02.jpg", "brand-photos/vesna/03.jpg"], "hero": "Кольцо из золота 585 с бриллиантами: помолвочное кольцо или кольцо-дорожка.", "materials": "Золото 585 красного, белого, лимонного и комбинированного цвета. Вставки: бриллианты (в том числе коньячные и чёрные), сапфиры, изумруды, рубины, танзаниты.", "client": "Женщина, которая отмечает украшением важный момент: помолвку, свадьбу, рождение ребёнка; покупатель подарка.", "pitchLabel": "Формула", "pitch": "ФАКТ (костромское производство, золото 585 с бриллиантами) → ХАРАКТЕР (женственная классика) → ЭМОЦИЯ (радость) → ОБРАЗ (женщина, которая отмечает важный момент).", "pair": "С обручальными кольцами Тимофеевъ, цепями Красцветмет.", "say": "«Костромское золото с бриллиантами для самых радостных моментов»", "dontSay": "«Ещё одно золото с бриллиантиками»."}, {"id": "zlato", "name": "Zlato", "origin": "Россия: традиции костромского ювелирного мастерства", "phil": "Костромское мастерство в современном дизайне; в ассортименте бренда золото и серебро с бриллиантами, жемчугом, самоцветами и фианитами…", "aes": "Серьги из серебра 925 с фианитами.", "course": "brsilver", "key": false, "worlds": ["minimal"], "worldNames": ["Минимализм и повседневное золото и серебро"], "photos": ["img/b_zlato_0.jpg", "img/b_zlato_1.jpg", "img/b_zlato_2.jpg", "img/b_zlato_3.jpg", "img/b_zlato_4.jpg", "img/b_zlato_5.jpg", "img/b_zlato_6.jpg", "img/b_zlato_7.jpg"], "hero": "Серьги из серебра 925 с фианитами.", "materials": "", "client": "", "pitchLabel": "", "pitch": "", "pair": "С золотом Delta и Diamant, классикой Арина.", "say": "", "dontSay": ""}, {"id": "arkhip-shchepin", "name": "Архип Щепин", "origin": "Россия, Москва: авторский ювелирный проект Архипа Щепина", "phil": "Архитектура московского метро в ювелирной миниатюре: узнаваемые своды станций и образы поездов превращаются в кольца и кольца-спиннеры с ощущением…", "aes": "Архитектура · город · движение", "course": "extra", "key": false, "worlds": [], "worldNames": [], "photos": ["brand-photos/arkhip-shchepin/01.webp", "brand-photos/arkhip-shchepin/02.webp", "brand-photos/arkhip-shchepin/03.webp", "brand-photos/arkhip-shchepin/04.webp", "brand-photos/arkhip-shchepin/05.webp"], "hero": "", "materials": "", "client": "", "pitchLabel": "5 предложений", "pitch": "Украшения Архипа Щепина переносят узнаваемую архитектуру московского метро на палец — станции и поезда становятся выразительной городской миниатюрой.", "pair": "", "say": "«Это кольцо Архипа Щепина, вдохновлённое московским метро. Вам знакома эта станция? Возможно, она связана с каким-то вашим маршрутом».", "dontSay": ""}, {"id": "dzhanelli", "name": "Dzhanelli Jewellery", "origin": "Россия, Москва: авторский ювелирный бренд, основанный в 2010 году художником-ювелиром и геммологом Дианой Джанелли", "phil": "Российский бренд интеллектуальных украшений с большой любовью к искусству — от эротических триллеров 80-х до творчества художников-бруталистов.", "aes": "Смелые арт-объекты, в которых культурные коды, память и предметы становятся ювелирными историями.", "course": "extra", "key": false, "worlds": ["avant", "color"], "worldNames": ["Дизайнерский авангард и смелая бижутерия", "Цвет и натуральные камни"], "photos": ["brand-photos/dzhanelli/01.webp", "brand-photos/dzhanelli/02.webp", "brand-photos/dzhanelli/03.webp", "brand-photos/dzhanelli/04.webp", "brand-photos/dzhanelli/05.webp", "brand-photos/dzhanelli/06.webp", "brand-photos/dzhanelli/07.webp", "brand-photos/dzhanelli/08.webp", "brand-photos/dzhanelli/09.webp", "brand-photos/dzhanelli/10.webp", "brand-photos/dzhanelli/11.webp"], "hero": "Брошь «Ложка с икрой» из коллекции «Гедонизм» (перламутр и морион) или кольцо/колье «Сердце в когтях» из серии ROCK — мгновенно считываемый ироничный…", "materials": "В наших позициях основа — серебро 925 пробы (с чернением, родированием и золочением) в сочетании как с природными камнями и органикой…", "client": "Коллекционер и ценитель современного искусства, кино и иронии в образе — человек с сильной харизмой…", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Dzhanelli Jewellery — бренд художника и геммолога Дианы Джанелли: она сама привозит редкие камни из Африки и Шри-Ланки, а вдохновляется искусством, кино и культурными кодами. Её украшения — ироничные, дерзкие, иногда чуть хулиганские арт-объекты со своей историей, например брошь „Ложка с икрой“ или „Сердце в когтях“».", "pair": "По подборке смелого арт-авангарда: броши и кольца Dzhanelli отлично перекликаются с энтомологическими брошами Vertigo и урбанистической скульптурой Arthur Toros.", "say": "«В этой работе Диана Джанелли берёт узнаваемый образ и превращает его в ироничное арт-украшение со своим характером. Что вы увидели в нём первым?»", "dontSay": "«Просто эпатажная бижутерия» или «сувенир» — и не называть фианиты в кольцах ROCK и звёздах бриллиантами или рубинами."}, {"id": "ekaterina-tolstaya", "name": "Ekaterina Tolstaya", "origin": "Россия, Санкт-Петербург: авторский ювелирный бренд Екатерины Толстой (основан в 2018 году)", "phil": "Сдержанный, интеллигентный петербургский стиль, в котором украшение не спорит с человеком…", "aes": "Европейский минимализм с живой рукотворной фактурой: «битое» серебро с мягкими гранями, шелковистая «подтаявшая» пластика…", "course": "extra", "key": false, "worlds": ["minimal", "nature"], "worldNames": ["Минимализм и повседневное золото и серебро", "Природа, жемчуг и скульптурная форма"], "photos": ["brand-photos/ekaterina-tolstaya/01.webp", "brand-photos/ekaterina-tolstaya/02.webp", "brand-photos/ekaterina-tolstaya/03.webp", "brand-photos/ekaterina-tolstaya/04.webp", "brand-photos/ekaterina-tolstaya/05.webp", "brand-photos/ekaterina-tolstaya/06.webp", "brand-photos/ekaterina-tolstaya/07.webp", "brand-photos/ekaterina-tolstaya/08.webp", "brand-photos/ekaterina-tolstaya/09.webp", "brand-photos/ekaterina-tolstaya/10.webp", "brand-photos/ekaterina-tolstaya/11.webp", "brand-photos/ekaterina-tolstaya/12.webp", "brand-photos/ekaterina-tolstaya/13.webp", "brand-photos/ekaterina-tolstaya/14.webp", "brand-photos/ekaterina-tolstaya/15.webp", "brand-photos/ekaterina-tolstaya/16.webp", "brand-photos/ekaterina-tolstaya/17.webp", "brand-photos/ekaterina-tolstaya/18.webp"], "hero": "Кольцо «Конфетти» из фактурных серебряных октагонов с фрагментами позолоты и природным турмалином или аквамарином — узнаваемый авторский баланс живой фактуры…", "materials": "В галерее 30 моделей от 3 950 до 34 000 ₽: кольца (17), серьги (10) и колье (3). Основной материал — серебро 925 пробы (белое, с чернением, полной или фрагментарной позолотой, а также биколор с латунными акцентами)…", "client": "Клиент с тонким вкусом, который ищет комфортное авторское украшение на каждый день без пафоса и жёсткой геометрии — вещь «с теплом рук»…", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Ekaterina Tolstaya — авторский бренд из Петербурга: сдержанный минимализм, но с очень живой фактурой — „битое“ серебро, кружево и мозаика „Конфетти“. Украшения лёгкие, уютно сидят и работают как тонкая оправа для внешности, а не кричащий акцент».", "pair": "По подборке «Минимализм и повседневное серебро»: кольца «Конфетти» и модели из «битого» серебра созданы для стекинга — собирайте сеты с гладким серебром Садко…", "say": "«Петербургское авторское серебро с живой фактурой — ощущается уютным и комфортным с первой примерки».", "dontSay": "«Обычная штамповка» или «те же бриллианты» (в серии «Тепло» с прозрачным камнем стоит фианит, природные вставки бренда — турмалин, аквамарин, хризолит и гранат)."}, {"id": "ilun", "name": "ILUN", "origin": "Россия: авторский бренд художника и дизайнера Наиры Овсепян", "phil": "Равновесие между искусством, архитектурой и функцией: работа с металлом как с динамичной, живой структурой.", "aes": "Архитектура · пружина · форма", "course": "extra", "key": false, "worlds": [], "worldNames": [], "photos": ["brand-photos/ilun/01.webp", "brand-photos/ilun/02.webp", "brand-photos/ilun/03.webp", "brand-photos/ilun/04.webp"], "hero": "", "materials": "", "client": "", "pitchLabel": "5 предложений", "pitch": "Бренд художника и дизайнера Наиры Овсепян исследует равновесие между искусством и функцией. Коллекция «Спира» превращает знакомую форму резинки-пружинки в ювелирный объект.", "pair": "", "say": "«В этой коллекции привычная резинка-пружинка превратилась в украшение. Вам ближе выразительный браслет или более лаконичная деталь?»", "dontSay": ""}, {"id": "jl", "name": "JULIA LIFITS (JL)", "origin": "Россия: авторский ювелирный бренд Юлии Лифиц (JL Jewelry Art&Design), постоянный участник Российского Антикварного Салона", "phil": "Смелое соединение античных мотивов, исторических артефактов и винтажа с современным городским стилем (casual jewelry).", "aes": "Выразительное фактурное («мятое» и состаренное) серебро с контрастами тёмного чернения и тёплой позолоты, крупный цвет…", "course": "extra", "key": false, "worlds": ["color", "avant"], "worldNames": ["Цвет и натуральные камни", "Дизайнерский авангард и смелая бижутерия"], "photos": ["brand-photos/jl/01.webp", "brand-photos/jl/02.webp", "brand-photos/jl/03.webp", "brand-photos/jl/04.webp", "brand-photos/jl/05.webp", "brand-photos/jl/06.webp", "brand-photos/jl/07.webp", "brand-photos/jl/08.webp", "brand-photos/jl/09.webp", "brand-photos/jl/10.webp", "brand-photos/jl/11.webp", "brand-photos/jl/12.webp", "brand-photos/jl/13.webp", "brand-photos/jl/14.webp", "brand-photos/jl/15.webp", "brand-photos/jl/16.webp", "brand-photos/jl/17.webp"], "hero": "Авторское кольцо «камень в камне» (PR2002), кольцо с горячей эмалью (PR2001) или серьги-трансформеры с тонированным кварцем цвета Параиба (ER2003) — вещи…", "materials": "Основа — серебро 925 пробы (фактурное, чернёное и с позолотой). Широкая палитра вставок и техник в конкретных позициях: горячая авторская эмаль, редкая мозаика «камень в камне» (рубин, хромдиопсид, чёрный агат)…", "client": "Уверенная женщина (или коллекционер авторской ювелирики), которая ценит вещи «не как у всех», любит винтажную подачу…", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«JULIA LIFITS (JL) — авторская марка Юлии Лифиц: почти каждое изделие делается вручную в единственном экземпляре. Здесь винтажная фактура чернёного серебра с позолотой соединяется с горячей эмалью, техникой „камень в камне“ и крупными цветными вставками — чтобы носить искусство каждый день».", "pair": "По подборке яркого цвета и авторского арт-дизайна: перстни и пусеты с белым и чёрным муассанитом отлично складываются в сеты на двух руках и сочетаются с чернёным…", "say": "«Авторское фактурное серебро в единственном экземпляре: винтажный характер, который легко носить каждый день — у серёг-трансформеров и чокера можно менять настроение за секунду».", "dontSay": "«Турмалин Параиба» (для бирюзовых моделей JL это тонированный кварц цвета Параиба) и «бриллиант» (в позициях PR2004–PR2006, ER2001–ER2002 и NC2003 стоит муассанит — самостоятельный синтетический камень). Точную вставку всегда проверяем по бирке."}, {"id": "luv-jwl", "name": "LUV JWL", "origin": "Россия: авторский ювелирный проект ювелира Любови Кливиткиной", "phil": "Украшения как маленькие носители личных смыслов: в визуальном языке бренда соединяются образы традиционной татуировки old school, сказок и мифологии…", "aes": "Символы · игра · личная история", "course": "extra", "key": false, "worlds": [], "worldNames": [], "photos": ["brand-photos/luv-jwl/01.webp", "brand-photos/luv-jwl/02.webp", "brand-photos/luv-jwl/03.webp", "brand-photos/luv-jwl/04.webp", "brand-photos/luv-jwl/05.webp", "brand-photos/luv-jwl/06.webp", "brand-photos/luv-jwl/07.webp"], "hero": "", "materials": "", "client": "", "pitchLabel": "5 предложений", "pitch": "Авторский проект ювелира Любови Кливиткиной, в котором украшения становятся маленькими носителями смыслов. В визуальном языке проекта встречаются образы традиционной татуировки, сказок и мифологии.", "pair": "", "say": "«У Любови Кливиткиной украшения часто начинаются с образа или символа, а закончить историю предлагает сам владелец. Какой из этих образов вам ближе?»", "dontSay": ""}, {"id": "nastya-buryan", "name": "Nastya Buryan", "origin": "Россия: именной ювелирный бренд художника кино и ТВ Анастасии Бурьян (выпускница ВГИК)", "phil": "Поэтичное наблюдение за природой и садом: дизайнер сравнивает свой подход с образом бурьяна — живого растения…", "aes": "Цветы · сад · наблюдение", "course": "extra", "key": false, "worlds": [], "worldNames": [], "photos": ["brand-photos/nastya-buryan/01.webp", "brand-photos/nastya-buryan/02.webp", "brand-photos/nastya-buryan/03.webp", "brand-photos/nastya-buryan/04.webp", "brand-photos/nastya-buryan/05.webp"], "hero": "", "materials": "", "client": "", "pitchLabel": "5 предложений", "pitch": "Авторский мир Насти Бурьян строится вокруг растений и природных деталей. В украшениях цветок, ветка и маленькое насекомое становятся частью выразительной композиции.", "pair": "", "say": "«Здесь цветок — не просто орнамент: если присмотреться, можно заметить маленькую гусеницу. А вам ближе садовые или более строгие формы?»", "dontSay": ""}, {"id": "nedoigrali", "name": "Недоиграли", "origin": "Россия: авторский бренд украшений-игрушек, основанный Марусей Вдовиченко", "phil": "Украшения-игрушки о способности взрослых сохранять игру и тёплые воспоминания: знакомые с детства образы становятся частью личной истории и живого…", "aes": "Игра · воспоминания · воображение", "course": "extra", "key": false, "worlds": [], "worldNames": [], "photos": ["brand-photos/nedoigrali/01.webp", "brand-photos/nedoigrali/02.webp", "brand-photos/nedoigrali/03.webp"], "hero": "", "materials": "", "client": "", "pitchLabel": "5 предложений", "pitch": "Украшения-игрушки, обращённые к воспоминаниям и способности взрослых играть. Проект строится вокруг идеи, что знакомый образ может стать частью личной истории.", "pair": "", "say": "«Эти украшения словно предлагают ненадолго вернуться к знакомой игре. А у вас с этим образом связано какое-нибудь воспоминание?»", "dontSay": ""}, {"id": "nikolay-dudin", "name": "Николай Дудин", "origin": "Россия: авторские ювелирные украшения художника Николая Дудина", "phil": "Миниатюрные ювелирные картины в технике каменной мозаики: натуральные оттенки яшмы, родонита…", "aes": "Каменная мозаика · цвет · образ", "course": "extra", "key": false, "worlds": [], "worldNames": [], "photos": ["brand-photos/nikolay-dudin/01.webp", "brand-photos/nikolay-dudin/02.webp", "brand-photos/nikolay-dudin/03.webp", "brand-photos/nikolay-dudin/04.webp"], "hero": "", "materials": "", "client": "", "pitchLabel": "5 предложений", "pitch": "Авторские подвески Николая Дудина выполнены в технике каменной мозаики — каждый образ собран вручную из цветных натуральных камней, как маленькая картина.", "pair": "", "say": "«Эту подвеску интересно рассматривать как маленькую картину: посмотрите, как разные оттенки камня складываются в единый образ».", "dontSay": ""}, {"id": "soshalskaya-lab", "name": "Soshalskaya Lab", "origin": "Россия: авторский бренд художника по костюму и дизайнера украшений Александры Феодосьевой-Сошальской", "phil": "Смелый эксперимент с цветом и формой: полиуретан выступает основным выразительным материалом…", "aes": "Цвет · полиуретан · эксперимент", "course": "extra", "key": false, "worlds": [], "worldNames": [], "photos": ["brand-photos/soshalskaya-lab/01.webp", "brand-photos/soshalskaya-lab/02.webp", "brand-photos/soshalskaya-lab/03.webp", "brand-photos/soshalskaya-lab/04.webp"], "hero": "", "materials": "", "client": "", "pitchLabel": "5 предложений", "pitch": "Александра Феодосьева-Сошальская — художник по костюму и дизайнер украшений. Её проект исследует цвет, форму и возможности полиуретана в сочетании с другими материалами.", "pair": "", "say": "«Александра работает с полиуретаном как с материалом для цвета и формы. Вам ближе этот яркий оттенок или более спокойный?»", "dontSay": ""}, {"id": "statements", "name": "Statements", "origin": "Россия, Санкт-Петербург / Москва: дизайнерский ювелирный бренд…", "phil": "«Есть сотни способов сказать своё слово — и украшения один из них». Украшения STATEMENTS — это ювелирные высказывания (statement pieces) о смелости…", "aes": "Скульптурный максимализм, живая неровная фактура и выразительные арт-силуэты.", "course": "extra", "key": false, "worlds": ["avant", "nature"], "worldNames": ["Дизайнерский авангард и смелая бижутерия", "Природа, жемчуг и скульптурная форма"], "photos": ["brand-photos/statements/01.webp", "brand-photos/statements/02.webp", "brand-photos/statements/03.webp", "brand-photos/statements/04.webp", "brand-photos/statements/05.webp", "brand-photos/statements/06.webp", "brand-photos/statements/07.webp", "brand-photos/statements/08.webp", "brand-photos/statements/09.webp", "brand-photos/statements/10.webp"], "hero": "Серьги или колье из коллекций LAVA, JABOT или АШАНТИ («Сеть») — самодостаточный арт-объект…", "materials": "Ювелирное серебро 925 пробы ручной работы, премиальное покрытие золотом (позолота), цветная нанокерамика и чёрная шпинель (в лимитированной коллекции LAVA).", "client": "Яркий, уверенный человек с сильным характером и любовью к моде, архитектуре и современному искусству — клиент, который выбирает не фоновое украшение…", "pitchLabel": "Экспресс-питч (30 секунд)", "pitch": "«Statements — это смелые дизайнерские украшения ручной работы из серебра 925 и позолоты. Название переводится как „высказывания“: крупная скульптурная форма сразу притягивает взгляд, а у каждой коллекции — свой сюжет, от эмоций в серии Lava до архитектуры дворца Пена в Португалии».", "pair": "По подборке смелого скульптурного авангарда: главное правило для Statements — давать украшению воздух и не перегружать образ мелкими деталями вокруг него.", "say": "«Это самодостаточное statement-украшение ручной работы из серебра — одной такой пары серёг или кольца достаточно, чтобы весь образ зазвучал».", "dontSay": "«Тяжёлая бижутерия на один раз» или «просто массивное колечко» — важно подчёркивать ручную работу в серебре 925 и идею каждой коллекции."}, {"id": "voitko", "name": "Voitko Jewelry", "origin": "Россия: ювелирный бренд Елены Войтко", "phil": "Сочетание комфорта, многофункциональности, современных технологий и классических форм: украшения-трансформеры со сменными элементами легко…", "aes": "Функциональность · форма · современная классика", "course": "extra", "key": false, "worlds": [], "worldNames": [], "photos": ["brand-photos/voitko/01.jpg", "brand-photos/voitko/02.jpg", "brand-photos/voitko/03.jpg"], "hero": "", "materials": "", "client": "", "pitchLabel": "5 предложений", "pitch": "Российский ювелирный бренд Елены Войтко. В основе его концепции — сочетание комфорта, функциональности, классических форм и современных дизайнерских решений.", "pair": "", "say": "«У бренда есть украшения со сменными элементами: одна основа может выглядеть по-разному. Вам интереснее украшение на каждый день или возможность менять его под настроение?»", "dontSay": ""}], "cards": [{"id": "alkor__photo", "bid": "alkor", "type": "photo"}, {"id": "alkor__desc2brand", "bid": "alkor", "type": "desc2brand", "originM": "Россия, Кострома: Костромская ювелирная фабрика «•••», на рынке с 1997 года", "philM": "«Бриллианты России» и девиз «Знаю, чего хочу»: украшения для женщины, которая уверенно выбирает сама и ценит природные материалы.", "aesM": "Современная классика с бриллиантами: от повседневных моделей до ярких дизайнерских украшений."}, {"id": "alkor__brand2desc", "bid": "alkor", "type": "brand2desc"}, {"id": "arina__photo", "bid": "arina", "type": "photo"}, {"id": "arina__desc2brand", "bid": "arina", "type": "desc2brand", "originM": "Россия, Санкт-Петербург: ювелирно-производственная фирма, основана в 1993 году", "philM": "Классика с современным подходом: выразительность, изящество и женственность.", "aesM": "Лаконичная женственная классика, от минималистичных моделей до более сложных форм."}, {"id": "arina__brand2desc", "bid": "arina", "type": "brand2desc"}, {"id": "dar__photo", "bid": "dar", "type": "photo"}, {"id": "dar__desc2brand", "bid": "dar", "type": "desc2brand", "originM": "Россия: производство в Красном-на-Волге (Костромская область), офис в Костроме, работает с 2012 года", "philM": "Продолжение ювелирных традиций Костромской области: элегантный дизайн и яркое звучание натуральных камней.", "aesM": "Выразительные серебряные украшения, в которых главную роль играет цвет натурального камня."}, {"id": "dar__brand2desc", "bid": "dar", "type": "brand2desc"}, {"id": "imperial__photo", "bid": "imperial", "type": "photo"}, {"id": "imperial__desc2brand", "bid": "imperial", "type": "desc2brand", "originM": "Россия", "philM": "Женственность, лёгкость и изящество, нежные мотивы.", "aesM": "Нежная классика в золоте с бриллиантами."}, {"id": "imperial__brand2desc", "bid": "imperial", "type": "brand2desc"}, {"id": "karatov__photo", "bid": "karatov", "type": "photo"}, {"id": "karatov__desc2brand", "bid": "karatov", "type": "desc2brand", "originM": "Россия, Кострома: собственное производство полного цикла, около 30 лет на рынке", "philM": "Качество, классический стиль и вневременная элегантность для значимых событий жизни.", "aesM": "Строгая классика из гладкого золота."}, {"id": "karatov__brand2desc", "bid": "karatov", "type": "brand2desc"}, {"id": "krastsvetmet__photo", "bid": "krastsvetmet", "type": "photo"}, {"id": "krastsvetmet__desc2brand", "bid": "krastsvetmet", "type": "desc2brand", "originM": "Россия, Красноярск: один из крупнейших в мире производителей драгоценных металлов", "philM": "Надёжность и качество от производителя драгоценных металлов. По данным компании…", "aesM": "Цепи, геометричные формы и объёмные изделия."}, {"id": "krastsvetmet__brand2desc", "bid": "krastsvetmet", "type": "brand2desc"}, {"id": "pervaya-brilliantovaya__photo", "bid": "pervaya-brilliantovaya", "type": "photo"}, {"id": "pervaya-brilliantovaya__desc2brand", "bid": "pervaya-brilliantovaya", "type": "desc2brand", "originM": "Россия", "philM": "Природные бриллианты превосходного качества в золоте, изящные и современные формы.", "aesM": "Бриллиантовая классика: гарнитуры, обручальные и помолвочные кольца."}, {"id": "pervaya-brilliantovaya__brand2desc", "bid": "pervaya-brilliantovaya", "type": "brand2desc"}, {"id": "prima-eksklyuziv__photo", "bid": "prima-eksklyuziv", "type": "photo"}, {"id": "prima-eksklyuziv__desc2brand", "bid": "prima-eksklyuziv", "type": "desc2brand", "originM": "Россия: производитель украшений с жемчугом, работает с 2002 года", "philM": "Жемчуг как признак аристократизма, изящества и утончённого вкуса.", "aesM": "Классические украшения с жемчугом в золоте."}, {"id": "prima-eksklyuziv__brand2desc", "bid": "prima-eksklyuziv", "type": "brand2desc"}, {"id": "ringo__photo", "bid": "ringo", "type": "photo"}, {"id": "ringo__desc2brand", "bid": "ringo", "type": "desc2brand", "originM": "Россия, Екатеринбург: ювелирный холдинг основан в 1993 году, производство полного цикла в Екатеринбурге и в Кусе…", "philM": "Сложные формы и геометрия: грани и углы делают дизайн выразительным. Бренд играет контрастом блеска бриллиантов и чёрных поверхностей…", "aesM": "Графичная геометрия, выразительные грани, контраст бриллиантов и чернёного металла."}, {"id": "ringo__brand2desc", "bid": "ringo", "type": "brand2desc"}, {"id": "sadko__photo", "bid": "sadko", "type": "photo"}, {"id": "sadko__desc2brand", "bid": "sadko", "type": "desc2brand", "originM": "Россия, Санкт-Петербург", "philM": "Качество, дизайн и справедливая цена: ставка на качество, а не на погоню за модой.", "aesM": "Лаконичное серебро, в котором главное — форма металла."}, {"id": "sadko__brand2desc", "bid": "sadko", "type": "brand2desc"}, {"id": "serebro-rossii__photo", "bid": "serebro-rossii", "type": "photo"}, {"id": "serebro-rossii__desc2brand", "bid": "serebro-rossii", "type": "desc2brand", "originM": "Россия, Красное-на-Волге (Костромская область), более 15 лет на рынке", "philM": "Успевать за трендами: компания выпускает более 150 новых моделей в месяц. Украшения универсальны и удобны для ежедневной носки.", "aesM": "Актуальное повседневное серебро."}, {"id": "serebro-rossii__brand2desc", "bid": "serebro-rossii", "type": "brand2desc"}, {"id": "sinika__photo", "bid": "sinika", "type": "photo"}, {"id": "sinika__desc2brand", "bid": "sinika", "type": "desc2brand", "originM": "Россия, Нижний Новгород: авторский бренд дизайнерских гобеленовых сумок и аксессуаров", "philM": "Сумка не просто аксессуар, а часть образа: практичность, лаконичный дизайн и современный характер.", "aesM": "Гобеленовые сумки с выразительным рисунком."}, {"id": "sinika__brand2desc", "bid": "sinika", "type": "brand2desc"}, {"id": "sinonim__photo", "bid": "sinonim", "type": "photo"}, {"id": "sinonim__desc2brand", "bid": "sinonim", "type": "desc2brand", "originM": "Россия, Москва (шоурум бренда)", "philM": "Стиль, благородство и доступная ценность для повседневной носки: серебро с синтетическими алмазами.", "aesM": "Современные украшения с крупным блеском алмаза, которые можно носить отдельно или вместе."}, {"id": "sinonim__brand2desc", "bid": "sinonim", "type": "brand2desc"}, {"id": "timofeev__photo", "bid": "timofeev", "type": "photo"}, {"id": "timofeev__desc2brand", "bid": "timofeev", "type": "desc2brand", "originM": "Россия: «мир обручальных колец», каталог из более чем 500 моделей", "philM": "Эксклюзивные обручальные кольца, сделанные по новой технологии, ручная алмазная обработка и эксперименты со вставками.", "aesM": "Обручальные кольца с выразительной поверхностью: алмазная грань, ручная обработка."}, {"id": "timofeev__brand2desc", "bid": "timofeev", "type": "brand2desc"}, {"id": "yuvelirnye-traditsii__photo", "bid": "yuvelirnye-traditsii", "type": "photo"}, {"id": "yuvelirnye-traditsii__desc2brand", "bid": "yuvelirnye-traditsii", "type": "desc2brand", "originM": "Россия, Кострома: один из ведущих производителей золотых украшений в России", "philM": "Традиции Костромы и культурное наследие России: природа, сказочные сюжеты и «русский характер» в сочетании камней.", "aesM": "Классика с русскими мотивами в коллекциях бренда; в галерее представлены классические модели с бриллиантами."}, {"id": "yuvelirnye-traditsii__brand2desc", "bid": "yuvelirnye-traditsii", "type": "brand2desc"}, {"id": "10gran__photo", "bid": "10gran", "type": "photo"}, {"id": "10gran__desc2brand", "bid": "10gran", "type": "desc2brand", "originM": "Россия, Москва: основан российскими авторами, производство в Москве и Костроме", "philM": "«Чувственный брутализм в ювелирной форме». Первые украшения выросли из любви основателя к архитектуре модернизма.", "aesM": "Крупные тактильные объёмы, маленькие архитектурные объекты, которые хочется держать в руках и носить."}, {"id": "10gran__brand2desc", "bid": "10gran", "type": "brand2desc"}, {"id": "anna-kopa__photo", "bid": "anna-kopa", "type": "photo"}, {"id": "anna-kopa__desc2brand", "bid": "anna-kopa", "type": "desc2brand", "originM": "Россия: авторский бренд стилиста и fashion-консультанта, украшения ручной работы", "philM": "Раскрыть потенциал природных камней и показать неповторимость каждой бусины. Цвета подобраны так…", "aesM": "Этнические и бохо-мотивы, многоцветные бусы и колье."}, {"id": "anna-kopa__brand2desc", "bid": "anna-kopa", "type": "brand2desc"}, {"id": "arthur-toros__photo", "bid": "arthur-toros", "type": "photo"}, {"id": "arthur-toros__desc2brand", "bid": "arthur-toros", "type": "desc2brand", "originM": "Россия, Москва: бренд дизайнера, украшения делают на заказ", "philM": "Главная тема бренда — исследование футуризма в формах. Привычные образы превращаются в украшения…", "aesM": "Футуристичная скульптурная форма, хищные изогнутые «когти», объёмные «стёганые» фактуры…"}, {"id": "arthur-toros__brand2desc", "bid": "arthur-toros", "type": "brand2desc"}, {"id": "baikal__photo", "bid": "baikal", "type": "photo"}, {"id": "baikal__desc2brand", "bid": "baikal", "type": "desc2brand", "originM": "Россия, Иркутск: авторский бренд украшений из художественного ювелирного стекла", "philM": "Вдохновение природной чистотой, прозрачностью льда и оттенками озера «•••»: каждое украшение из цветного стекла ручной работы неповторимо.", "aesM": "Скульптурные кольца и украшения из прозрачного и цветного художественного стекла с мягкими переливами."}, {"id": "baikal__brand2desc", "bid": "baikal", "type": "brand2desc"}, {"id": "be-why-not__photo", "bid": "be-why-not", "type": "photo"}, {"id": "be-why-not__desc2brand", "bid": "be-why-not", "type": "desc2brand", "originM": "", "philM": "Бижутерный бренд, который продвигает смелость, веселье и свободу. Яркие «дофаминовые» модели для обычного дня без повода.", "aesM": "Яркая бижутерия, которая легко сочетается между собой."}, {"id": "be-why-not__brand2desc", "bid": "be-why-not", "type": "brand2desc"}, {"id": "berger__photo", "bid": "berger", "type": "photo"}, {"id": "berger__desc2brand", "bid": "berger", "type": "desc2brand", "originM": "Россия, Кострома: молодой бренд, связанный с костромскими ювелирными традициями", "philM": "Смелые формы и яркий дизайн при классическом подходе к созданию украшений.", "aesM": "Современное золото: от гладких моделей до украшений с камнями."}, {"id": "berger__brand2desc", "bid": "berger", "type": "brand2desc"}, {"id": "bublik__photo", "bid": "bublik", "type": "photo"}, {"id": "bublik__desc2brand", "bid": "bublik", "type": "desc2brand", "originM": "Россия, основан в 2016 году", "philM": "Современная классика и синтетические ограненные алмазы как доступная часть повседневности.", "aesM": "Современная классика с блеском крупного ограненного алмаза."}, {"id": "bublik__brand2desc", "bid": "bublik", "type": "brand2desc"}, {"id": "catena__photo", "bid": "catena", "type": "photo"}, {"id": "catena__desc2brand", "bid": "catena", "type": "desc2brand", "originM": "Россия: производство на одном из старейших ювелирных заводов России, дизайн итальянских и израильских дизайнеров", "philM": "Современные линии и выразительные силуэты, актуальные вне времени и повода. «Каждая деталь имеет значение».", "aesM": "Выразительное серебро без камней."}, {"id": "catena__brand2desc", "bid": "catena", "type": "brand2desc"}, {"id": "caviar__photo", "bid": "caviar", "type": "photo"}, {"id": "caviar__desc2brand", "bid": "caviar", "type": "desc2brand", "originM": "Россия, Санкт-Петербург: основан в 2012 году дизайнером Ольгой Базаровой (Аверьяновой)", "philM": "Украшение может «говорить» за владелицу. Дизайн и качество исполнения важнее материала, поэтому бренд работает с латунью…", "aesM": "Эффектные формы и продуманная композиция, украшение как главный акцент образа."}, {"id": "caviar__brand2desc", "bid": "caviar", "type": "brand2desc"}, {"id": "corona__photo", "bid": "corona", "type": "photo"}, {"id": "corona__desc2brand", "bid": "corona", "type": "desc2brand", "originM": "Россия, Костромская область (Кострома и Красное-на-Волге)", "philM": "Золотые украшения на каждый день.", "aesM": "Классическое золото без лишних деталей."}, {"id": "corona__brand2desc", "bid": "corona", "type": "brand2desc"}, {"id": "delta__photo", "bid": "delta", "type": "photo"}, {"id": "delta__desc2brand", "bid": "delta", "type": "desc2brand", "originM": "Россия, Кострома: Костромской ювелирный завод «•••», более 10 лет на рынке", "philM": "Украшения разных стилей из золота и серебра с драгоценными и полудрагоценными вставками.", "aesM": "Серьги или кольцо из золота 585 с фианитами."}, {"id": "delta__brand2desc", "bid": "delta", "type": "brand2desc"}, {"id": "diamant__photo", "bid": "diamant", "type": "photo"}, {"id": "diamant__desc2brand", "bid": "diamant", "type": "desc2brand", "originM": "Россия: украшения производятся на собственном заводе «Ювелит»", "philM": "Классика: сдержанные универсальные модели, проверенные временем технологии. В галерее 199 моделей из золота 585: кольца…", "aesM": "Золотое кольцо или подвеска 585 с фианитами."}, {"id": "diamant__brand2desc", "bid": "diamant", "type": "brand2desc"}, {"id": "dilight__photo", "bid": "dilight", "type": "photo"}, {"id": "dilight__desc2brand", "bid": "dilight", "type": "desc2brand", "originM": "Международная группа KGK Group, ведёт историю с 1905 года", "philM": "Технологичное производство и традиции ювелирного искусства, позиционирование «современная классика».", "aesM": "Кольцо из серебра 925 с нанотопазом."}, {"id": "dilight__brand2desc", "bid": "dilight", "type": "brand2desc"}, {"id": "element-47__photo", "bid": "element-47", "type": "photo"}, {"id": "element-47__desc2brand", "bid": "element-47", "type": "desc2brand", "originM": "Россия, Москва: создаёт коллекции более 16 лет", "philM": "Актуальные тренды и высокое качество для любого возраста. Название — это серебро в таблице Менделеева (47-й элемент)…", "aesM": "Серьги из серебра 925 с жемчугом."}, {"id": "element-47__brand2desc", "bid": "element-47", "type": "brand2desc"}, {"id": "era-jewellery__photo", "bid": "era-jewellery", "type": "photo"}, {"id": "era-jewellery__desc2brand", "bid": "era-jewellery", "type": "desc2brand", "originM": "", "philM": "Внимание к женской красоте и призыв не подгонять себя под чужие стандарты. В коллекциях есть украшения и для нежного образа, и для яркого.", "aesM": "Украшения с бриллиантами и цветными драгоценными камнями."}, {"id": "era-jewellery__brand2desc", "bid": "era-jewellery", "type": "brand2desc"}, {"id": "fidelis__photo", "bid": "fidelis", "type": "photo"}, {"id": "fidelis__desc2brand", "bid": "fidelis", "type": "desc2brand", "originM": "Россия: бренд компании «Бронницкий ювелир»", "philM": "Украшения для индивидуального стиля и подарка: серебро итальянских производителей и собственные изделия…", "aesM": "Серьги из серебра 925 с жемчугом или фианитами."}, {"id": "fidelis__brand2desc", "bid": "fidelis", "type": "brand2desc"}, {"id": "fly__photo", "bid": "fly", "type": "photo"}, {"id": "fly__desc2brand", "bid": "fly", "type": "desc2brand", "originM": "Россия: собственная фабрика полного цикла и дизайн-бюро", "philM": "«Украшения, которые окрыляют». Ценности бренда — Freedom (свобода самовыражения), Light (лёгкость), You (украшение как личная история).", "aesM": "Серьги из серебра 925 без вставок."}, {"id": "fly__brand2desc", "bid": "fly", "type": "brand2desc"}, {"id": "forever__photo", "bid": "forever", "type": "photo"}, {"id": "forever__desc2brand", "bid": "forever", "type": "desc2brand", "originM": "", "philM": "Лаконичные формы и универсальный дизайн для ежедневной носки. В галерее 6 моделей из золота 585 с синтетическими ограненными алмазами: 5…", "aesM": "Кольцо из золота 585 с синтетическим ограненным алмазом."}, {"id": "forever__brand2desc", "bid": "forever", "type": "brand2desc"}, {"id": "fresh-jewelry__photo", "bid": "fresh-jewelry", "type": "photo"}, {"id": "fresh-jewelry__desc2brand", "bid": "fresh-jewelry", "type": "desc2brand", "originM": "Международная ювелирная компания, семейный бренд, основан в 1995 году…", "philM": "Свежий взгляд на ювелирную моду: новаторство и технологичность (электроформинг, мультисеттинг, особые покрытия).", "aesM": "Серьги из серебра 925 с жемчугом."}, {"id": "fresh-jewelry__brand2desc", "bid": "fresh-jewelry", "type": "brand2desc"}, {"id": "grigoriev__photo", "bid": "grigoriev", "type": "photo"}, {"id": "grigoriev__desc2brand", "bid": "grigoriev", "type": "desc2brand", "originM": "Россия, Кострома: «•••» diamond house, история бренда началась в 2010 году…", "philM": "Каждое украшение начинается с идеи: современная форма и аккуратные пропорции. Фирменный приём бренда — «танцующий бриллиант»…", "aesM": "Подвеска или серьги из золота 585 с бриллиантами."}, {"id": "grigoriev__brand2desc", "bid": "grigoriev", "type": "brand2desc"}, {"id": "idioma__photo", "bid": "idioma", "type": "photo"}, {"id": "idioma__desc2brand", "bid": "idioma", "type": "desc2brand", "originM": "", "philM": "Минимализм и смысл в каждом украшении, трендовый бренд среднего ценового сегмента с моделями в духе «новой классики».", "aesM": "Кольцо из серебра 925 без вставок."}, {"id": "idioma__brand2desc", "bid": "idioma", "type": "brand2desc"}, {"id": "jewlia__photo", "bid": "jewlia", "type": "photo"}, {"id": "jewlia__desc2brand", "bid": "jewlia", "type": "desc2brand", "originM": "Россия, Екатеринбург: основан в 2018 году дизайнером Юлией Ременник, все изделия делают вручную", "philM": "Украшения на удачу. Юлия начала делать украшения, которые хотела носить сама: простые, чтобы надевать каждый день…", "aesM": "Лаконичная геометрия со смыслом: медовые соты, кубики, полосы. В дизайнерской линии встречаются шипы…"}, {"id": "jewlia__brand2desc", "bid": "jewlia", "type": "brand2desc"}, {"id": "jv__photo", "bid": "jv", "type": "photo"}, {"id": "jv__desc2brand", "bid": "jv", "type": "desc2brand", "originM": "Россия: компания с 15-летней историей", "philM": "Украшения с сапфирами, бриллиантами, изумрудами, рубинами и более редкими камнями: танзанитами, опалами, турмалинами, цаворитами.", "aesM": "Серьги из золота 585 с бриллиантами."}, {"id": "jv__brand2desc", "bid": "jv", "type": "brand2desc"}, {"id": "kabarovsky__photo", "bid": "kabarovsky", "type": "photo"}, {"id": "kabarovsky__desc2brand", "bid": "kabarovsky", "type": "desc2brand", "originM": "Россия, Кострома: ювелирный дом основан российскими авторами в 1999 году", "philM": "Традиции и мода: бренд превращает металл в яркие украшения, которые дарят радость.", "aesM": "Серьги из серебра или золота с бриллиантами."}, {"id": "kabarovsky__brand2desc", "bid": "kabarovsky", "type": "brand2desc"}, {"id": "klondike__photo", "bid": "klondike", "type": "photo"}, {"id": "klondike__desc2brand", "bid": "klondike", "type": "desc2brand", "originM": "Россия, Кострома: на рынке с 2010 года", "philM": "Качественные украшения из золота с драгоценными камнями, над которыми работает команда технологов и производственников.", "aesM": "Подвеска из золота 585 с бриллиантом."}, {"id": "klondike__brand2desc", "bid": "klondike", "type": "brand2desc"}, {"id": "la-nordica__photo", "bid": "la-nordica", "type": "photo"}, {"id": "la-nordica__desc2brand", "bid": "la-nordica", "type": "desc2brand", "originM": "Россия", "philM": "Сдержанный лаконичный дизайн с плавными гармоничными линиями, который легко сочетать с разными образами.", "aesM": "Кольцо из золота 585 с бриллиантами."}, {"id": "la-nordica__brand2desc", "bid": "la-nordica", "type": "brand2desc"}, {"id": "la-vivion__photo", "bid": "la-vivion", "type": "photo"}, {"id": "la-vivion__desc2brand", "bid": "la-vivion", "type": "desc2brand", "originM": "Россия, Москва", "philM": "«Женственность раскрывается в деталях»: лёгкость, утончённые формы, украшения, которые передают настроение.", "aesM": "Кольцо из золота с бриллиантами."}, {"id": "la-vivion__brand2desc", "bid": "la-vivion", "type": "brand2desc"}, {"id": "lhasa__photo", "bid": "lhasa", "type": "photo"}, {"id": "lhasa__desc2brand", "bid": "lhasa", "type": "desc2brand", "originM": "Россия, Москва: бренд основан в 2021 году Элизой Калининой, украшения собирают вручную в собственной мастерской", "philM": "Бренд-путешественник: каждое путешествие становится новой главой и новой коллекцией.", "aesM": "Тишина Гималаев, японская природа, древние символы и ремесленные традиции разных культур."}, {"id": "lhasa__brand2desc", "bid": "lhasa", "type": "brand2desc"}, {"id": "little-black__photo", "bid": "little-black", "type": "photo"}, {"id": "little-black__desc2brand", "bid": "little-black", "type": "desc2brand", "originM": "Россия, Кострома", "philM": "Вдохновлено философией маленького чёрного платья Chanel: универсальные украшения, которые хочется носить постоянно.", "aesM": "Графичный минимализм, матовое серебро."}, {"id": "little-black__brand2desc", "bid": "little-black", "type": "brand2desc"}, {"id": "magic-stones__photo", "bid": "magic-stones", "type": "photo"}, {"id": "magic-stones__desc2brand", "bid": "magic-stones", "type": "desc2brand", "originM": "Россия, Кострома: бренд компании «Мастер Бриллиант»", "philM": "Природная красота камня: оттенки, игра света и характер натуральных минералов. Яркие украшения с необычными камнями и интересной огранкой…", "aesM": "Кольцо из золота 585 с топазом."}, {"id": "magic-stones__brand2desc", "bid": "magic-stones", "type": "brand2desc"}, {"id": "majorica__photo", "bid": "majorica", "type": "photo"}, {"id": "majorica__desc2brand", "bid": "majorica", "type": "desc2brand", "originM": "Испания: основан в 1890 году", "philM": "Искусственный жемчуг по запатентованной технологии, повторяющей природный процесс в раковине.", "aesM": "Серьги из серебра 925 с искусственным жемчугом."}, {"id": "majorica__brand2desc", "bid": "majorica", "type": "brand2desc"}, {"id": "mari-cush__photo", "bid": "mari-cush", "type": "photo"}, {"id": "mari-cush__desc2brand", "bid": "mari-cush", "type": "desc2brand", "originM": "Россия, Кострома: основан в 2019 году ювелиром Марией Якуниной", "philM": "Украшение как форма памяти: оно связано с моментом, эмоцией или человеком. Каждое изделие названо в честь культового музыканта или артиста.", "aesM": "Кольцо из серебра 925."}, {"id": "mari-cush__brand2desc", "bid": "mari-cush", "type": "brand2desc"}, {"id": "master-brilliant__photo", "bid": "master-brilliant", "type": "photo"}, {"id": "master-brilliant__desc2brand", "bid": "master-brilliant", "type": "desc2brand", "originM": "Россия, Кострома: производство запущено в 1999 году, полный цикл на собственном заводе…", "philM": "«Неординарная классика»: дорогие современные украшения с бриллиантами, драгоценными и редкими камнями, в том числе эксклюзивные модели.", "aesM": "Серьги из золота 585 с бриллиантами."}, {"id": "master-brilliant__brand2desc", "bid": "master-brilliant", "type": "brand2desc"}, {"id": "moonka__photo", "bid": "moonka", "type": "photo"}, {"id": "moonka__desc2brand", "bid": "moonka", "type": "desc2brand", "originM": "Россия, Москва: основан в 2015 году Анной Письман", "philM": "Смелая игра с формами, натуральные камни, неожиданные сочетания и лёгкая ирония.", "aesM": "От гротескных до тонких, изящных украшений; яркий цвет камня."}, {"id": "moonka__brand2desc", "bid": "moonka", "type": "brand2desc"}, {"id": "musannelie__photo", "bid": "musannelie", "type": "photo"}, {"id": "musannelie__desc2brand", "bid": "musannelie", "type": "desc2brand", "originM": "Россия, Нижний Новгород: авторский бренд Игоря Миронова", "philM": "Авторские украшения, вдохновлённые любовью, искусством и природой. Драгоценные камни складываются в цветы, звёзды и сюжетные композиции.", "aesM": "Авторский дизайн: сочетание матового и глянцевого металла, камней и горячей эмали."}, {"id": "musannelie__brand2desc", "bid": "musannelie", "type": "brand2desc"}, {"id": "omut__photo", "bid": "omut", "type": "photo"}, {"id": "omut__desc2brand", "bid": "omut", "type": "desc2brand", "originM": "Россия: бренд основан в 2010 году, изделия делаются в собственной мастерской", "philM": "Смелые формы и выразительные силуэты без шаблонов. Бренд не работает с драгоценными металлами, его фирменная тема — массивные цепи.", "aesM": "Колье-цепь из стали."}, {"id": "omut__brand2desc", "bid": "omut", "type": "brand2desc"}, {"id": "oxioma__photo", "bid": "oxioma", "type": "photo"}, {"id": "oxioma__desc2brand", "bid": "oxioma", "type": "desc2brand", "originM": "Россия, Москва: арт-ювелирный бренд, основан в 2018 году дизайнерами Оксаной Полуэктовой и Марией Лыковой-Луканченковой", "philM": "Арт-ювелирный бренд, где украшение — это символ и высказывание. Основательницы…", "aesM": "Традиция встречается с авангардом, геометрия — с природной формой. Коллекции бренда: «Голубушка»…"}, {"id": "oxioma__brand2desc", "bid": "oxioma", "type": "brand2desc"}, {"id": "pianegonda__photo", "bid": "pianegonda", "type": "photo"}, {"id": "pianegonda__desc2brand", "bid": "pianegonda", "type": "desc2brand", "originM": "Италия: ювелирный дом с международной историей более 30 лет", "philM": "Художественный замысел и взгляд прет-а-порте: смелые формы, чистые скульптурные линии, авангард, удобный в жизни.", "aesM": "Скульптурный браслет или кольцо из серебра 925."}, {"id": "pianegonda__brand2desc", "bid": "pianegonda", "type": "brand2desc"}, {"id": "primo-prezioso__photo", "bid": "primo-prezioso", "type": "photo"}, {"id": "primo-prezioso__desc2brand", "bid": "primo-prezioso", "type": "desc2brand", "originM": "Бренд основан в 2021 году, вдохновлён Италией", "philM": "Название переводится как «первая драгоценность»: главная драгоценность — сам человек.", "aesM": "Кольцо из золота 585 с бриллиантами."}, {"id": "primo-prezioso__brand2desc", "bid": "primo-prezioso", "type": "brand2desc"}, {"id": "primossa__photo", "bid": "primossa", "type": "photo"}, {"id": "primossa__desc2brand", "bid": "primossa", "type": "desc2brand", "originM": "Россия, Санкт-Петербург: завод с чешскими корнями, история компании с 1908 года", "philM": "Элегантность простых решений: сбалансированные пропорции и лаконичные формы. Специализация завода — обручальные и помолвочные кольца.", "aesM": "Обручальное кольцо из золота 585."}, {"id": "primossa__brand2desc", "bid": "primossa", "type": "brand2desc"}, {"id": "sargon__photo", "bid": "sargon", "type": "photo"}, {"id": "sargon__desc2brand", "bid": "sargon", "type": "desc2brand", "originM": "Россия: ювелирная компания, около 24 лет на рынке", "philM": "Качество исполнения и дизайн, вызывающий эмоции; классические, современные и эксклюзивные коллекции.", "aesM": "Серьги из золота 585 с сапфирами."}, {"id": "sargon__brand2desc", "bid": "sargon", "type": "brand2desc"}, {"id": "sarkissian__photo", "bid": "sarkissian", "type": "photo"}, {"id": "sarkissian__desc2brand", "bid": "sarkissian", "type": "desc2brand", "originM": "Россия: ювелирный дом основан российскими авторами в 1994 году", "philM": "Объединение искусства и ювелирных традиций. Основательница вдохновляется древней культурой Армении и искусством Урарту.", "aesM": "Серьги из серебра 925 с лазуритом или бирюзой."}, {"id": "sarkissian__brand2desc", "bid": "sarkissian", "type": "brand2desc"}, {"id": "shu-sha__photo", "bid": "shu-sha", "type": "photo"}, {"id": "shu-sha__desc2brand", "bid": "shu-sha", "type": "desc2brand", "originM": "Россия, Иваново: основан российскими авторами", "philM": "Хрупкие и прекрасные моменты жизни в лаконичных формах со смыслом. Украшения вдохновлены садом, за каждым дизайном стоит история.", "aesM": "Утончённый минимализм с живыми, неидеальными природными линиями."}, {"id": "shu-sha__brand2desc", "bid": "shu-sha", "type": "brand2desc"}, {"id": "solare-mondo__photo", "bid": "solare-mondo", "type": "photo"}, {"id": "solare-mondo__desc2brand", "bid": "solare-mondo", "type": "desc2brand", "originM": "Российский ювелирный бренд", "philM": "Символизм: в основе дизайна четыре символа — круг (вечность и гармония), квадрат (постоянство и равновесие)…", "aesM": "Объёмное кольцо из серебра 925 с кубическим цирконием."}, {"id": "solare-mondo__brand2desc", "bid": "solare-mondo", "type": "brand2desc"}, {"id": "style-avenue__photo", "bid": "style-avenue", "type": "photo"}, {"id": "style-avenue__desc2brand", "bid": "style-avenue", "type": "desc2brand", "originM": "Европейский ювелирный дом, основан в Праге в 1999 году; в Праге находятся главный офис и собственное дизайн-бюро…", "philM": "Украшения разных стилей, созданные с учётом модных тенденций и классической элегантности.", "aesM": "Серьги из серебра 925 с жемчугом."}, {"id": "style-avenue__brand2desc", "bid": "style-avenue", "type": "brand2desc"}, {"id": "unode50__photo", "bid": "unode50", "type": "photo"}, {"id": "unode50__desc2brand", "bid": "unode50", "type": "desc2brand", "originM": "Испания, Мадрид: бренд основан в конце 1990-х группой дизайнеров", "philM": "Название значит «один из пятидесяти»: первые модели выпускали тиражом 50 штук и нумеровали.", "aesM": "Массивный браслет из сплава ZAMAK с серебряным покрытием."}, {"id": "unode50__brand2desc", "bid": "unode50", "type": "brand2desc"}, {"id": "vertigo__photo", "bid": "vertigo", "type": "photo"}, {"id": "vertigo__desc2brand", "bid": "vertigo", "type": "desc2brand", "originM": "Россия: ювелирная лаборатория «•••» основана в июле 2017 года архитектором и дизайнером Викторией Стрижак", "philM": "Синтез архитектуры и ювелирного искусства на основе компьютерных алгоритмов: параметрическое проектирование, кинетика…", "aesM": "Архитектурный авангард на стыке науки, живой природы и арт-объекта: от энтомологических скульптур и ажурных биомиметических…"}, {"id": "vertigo__brand2desc", "bid": "vertigo", "type": "brand2desc"}, {"id": "veronika__photo", "bid": "veronika", "type": "photo"}, {"id": "veronika__desc2brand", "bid": "veronika", "type": "desc2brand", "originM": "Россия, Кострома: семейное предприятие, основанное в 2014 году", "philM": "Семейное ювелирное предприятие, основанное в 2014 году. Бренд ведёт полный цикл создания украшений: от 3D-разработки до выпуска готового…", "aesM": "Драгоценные металлы: золото и серебро."}, {"id": "veronika__brand2desc", "bid": "veronika", "type": "brand2desc"}, {"id": "vesna__photo", "bid": "vesna", "type": "photo"}, {"id": "vesna__desc2brand", "bid": "vesna", "type": "desc2brand", "originM": "Россия, Кострома: ювелирный бренд с собственным производством, более 10 лет на рынке.", "philM": "Украшения как способ выразить женственность, уверенность и внутреннюю гармонию.", "aesM": "Женственное золото с бриллиантами: от молодёжных моделей до статусной классики и эксклюзивных украшений."}, {"id": "vesna__brand2desc", "bid": "vesna", "type": "brand2desc"}, {"id": "zlato__photo", "bid": "zlato", "type": "photo"}, {"id": "zlato__desc2brand", "bid": "zlato", "type": "desc2brand", "originM": "Россия: традиции костромского ювелирного мастерства", "philM": "Костромское мастерство в современном дизайне; в ассортименте бренда золото и серебро с бриллиантами, жемчугом, самоцветами и фианитами…", "aesM": "Серьги из серебра 925 с фианитами."}, {"id": "zlato__brand2desc", "bid": "zlato", "type": "brand2desc"}, {"id": "arkhip-shchepin__photo", "bid": "arkhip-shchepin", "type": "photo"}, {"id": "arkhip-shchepin__desc2brand", "bid": "arkhip-shchepin", "type": "desc2brand", "originM": "Россия, Москва: авторский ювелирный проект «•••»", "philM": "Архитектура московского метро в ювелирной миниатюре: узнаваемые своды станций и образы поездов превращаются в кольца и кольца-спиннеры…", "aesM": "Архитектура · город · движение"}, {"id": "arkhip-shchepin__brand2desc", "bid": "arkhip-shchepin", "type": "brand2desc"}, {"id": "dzhanelli__photo", "bid": "dzhanelli", "type": "photo"}, {"id": "dzhanelli__desc2brand", "bid": "dzhanelli", "type": "desc2brand", "originM": "Россия, Москва: авторский ювелирный бренд, основан российскими авторами", "philM": "Российский бренд интеллектуальных украшений с большой любовью к искусству — от эротических триллеров 80-х до творчества…", "aesM": "Смелые арт-объекты, в которых культурные коды, память и предметы становятся ювелирными историями."}, {"id": "dzhanelli__brand2desc", "bid": "dzhanelli", "type": "brand2desc"}, {"id": "ekaterina-tolstaya__photo", "bid": "ekaterina-tolstaya", "type": "photo"}, {"id": "ekaterina-tolstaya__desc2brand", "bid": "ekaterina-tolstaya", "type": "desc2brand", "originM": "Россия, Санкт-Петербург: авторский ювелирный бренд «•••» (основан в 2018 году)", "philM": "Сдержанный, интеллигентный петербургский стиль, в котором украшение не спорит с человеком…", "aesM": "Европейский минимализм с живой рукотворной фактурой: «битое» серебро с мягкими гранями, шелковистая «подтаявшая» пластика…"}, {"id": "ekaterina-tolstaya__brand2desc", "bid": "ekaterina-tolstaya", "type": "brand2desc"}, {"id": "ilun__photo", "bid": "ilun", "type": "photo"}, {"id": "ilun__desc2brand", "bid": "ilun", "type": "desc2brand", "originM": "Россия: авторский бренд художника и дизайнера Наиры Овсепян", "philM": "Равновесие между искусством, архитектурой и функцией: работа с металлом как с динамичной, живой структурой.", "aesM": "Архитектура · пружина · форма"}, {"id": "ilun__brand2desc", "bid": "ilun", "type": "brand2desc"}, {"id": "jl__photo", "bid": "jl", "type": "photo"}, {"id": "jl__desc2brand", "bid": "jl", "type": "desc2brand", "originM": "Россия: авторский ювелирный бренд «•••», постоянный участник Российского Антикварного Салона", "philM": "Смелое соединение античных мотивов, исторических артефактов и винтажа с современным городским стилем (casual jewelry).", "aesM": "Выразительное фактурное («мятое» и состаренное) серебро с контрастами тёмного чернения и тёплой позолоты, крупный цвет…"}, {"id": "jl__brand2desc", "bid": "jl", "type": "brand2desc"}, {"id": "luv-jwl__photo", "bid": "luv-jwl", "type": "photo"}, {"id": "luv-jwl__desc2brand", "bid": "luv-jwl", "type": "desc2brand", "originM": "Россия: авторский ювелирный проект ювелира", "philM": "Украшения как маленькие носители личных смыслов: в визуальном языке бренда соединяются образы традиционной татуировки old school…", "aesM": "Символы · игра · личная история"}, {"id": "luv-jwl__brand2desc", "bid": "luv-jwl", "type": "brand2desc"}, {"id": "nastya-buryan__photo", "bid": "nastya-buryan", "type": "photo"}, {"id": "nastya-buryan__desc2brand", "bid": "nastya-buryan", "type": "desc2brand", "originM": "Россия: именной ювелирный бренд художника кино и ТВ Анастасии «•••» (выпускница ВГИК)", "philM": "Поэтичное наблюдение за природой и садом: дизайнер сравнивает свой подход с образом «•••» — живого растения…", "aesM": "Цветы · сад · наблюдение"}, {"id": "nastya-buryan__brand2desc", "bid": "nastya-buryan", "type": "brand2desc"}, {"id": "nedoigrali__photo", "bid": "nedoigrali", "type": "photo"}, {"id": "nedoigrali__desc2brand", "bid": "nedoigrali", "type": "desc2brand", "originM": "Россия: авторский бренд украшений-игрушек, основан российскими авторами", "philM": "Украшения-игрушки о способности взрослых сохранять игру и тёплые воспоминания: знакомые с детства образы становятся частью личной истории…", "aesM": "Игра · воспоминания · воображение"}, {"id": "nedoigrali__brand2desc", "bid": "nedoigrali", "type": "brand2desc"}, {"id": "nikolay-dudin__photo", "bid": "nikolay-dudin", "type": "photo"}, {"id": "nikolay-dudin__desc2brand", "bid": "nikolay-dudin", "type": "desc2brand", "originM": "Россия: авторские ювелирные украшения художника", "philM": "Миниатюрные ювелирные картины в технике каменной мозаики: натуральные оттенки яшмы, родонита…", "aesM": "Каменная мозаика · цвет · образ"}, {"id": "nikolay-dudin__brand2desc", "bid": "nikolay-dudin", "type": "brand2desc"}, {"id": "soshalskaya-lab__photo", "bid": "soshalskaya-lab", "type": "photo"}, {"id": "soshalskaya-lab__desc2brand", "bid": "soshalskaya-lab", "type": "desc2brand", "originM": "Россия: авторский бренд художника по костюму и дизайнера украшений «•••»", "philM": "Смелый эксперимент с цветом и формой: полиуретан выступает основным выразительным материалом…", "aesM": "Цвет · полиуретан · эксперимент"}, {"id": "soshalskaya-lab__brand2desc", "bid": "soshalskaya-lab", "type": "brand2desc"}, {"id": "statements__photo", "bid": "statements", "type": "photo"}, {"id": "statements__desc2brand", "bid": "statements", "type": "desc2brand", "originM": "Россия, Санкт-Петербург / Москва: дизайнерский ювелирный бренд…", "philM": "«Есть сотни способов сказать своё слово — и украшения один из них». Украшения «•••» — это ювелирные высказывания (statement pieces)…", "aesM": "Скульптурный максимализм, живая неровная фактура и выразительные арт-силуэты."}, {"id": "statements__brand2desc", "bid": "statements", "type": "brand2desc"}, {"id": "voitko__photo", "bid": "voitko", "type": "photo"}, {"id": "voitko__desc2brand", "bid": "voitko", "type": "desc2brand", "originM": "Россия: ювелирный бренд «•••»", "philM": "Сочетание комфорта, многофункциональности, современных технологий и классических форм: украшения-трансформеры со сменными элементами легко…", "aesM": "Функциональность · форма · современная классика"}, {"id": "voitko__brand2desc", "bid": "voitko", "type": "brand2desc"}], "courses": {"brdiam": "Бриллиантовая классика", "brgold": "Золото и свадьба", "brcolor": "Цвет, камни и жемчуг", "bravant": "Смелый дизайн и авангард", "brsilver": "Серебро и минимализм", "extra": "Новые и авторские бренды"}, "worlds": {"avant": "Дизайнерский авангард и смелая бижутерия", "diamond": "Бриллиантовая классика и драгоценные камни", "color": "Цвет и натуральные камни", "minimal": "Минимализм и повседневное золото и серебро", "nature": "Природа, жемчуг и скульптурная форма", "wedding": "Свадьба и обручальные кольца"}}</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById('anki-data').textContent);
+  const BRANDS = Object.fromEntries(DATA.brands.map(b => [b.id, b]));
+  const CARDS = DATA.cards;
+  const STORE_KEY = 'acad-anki-brands-v1';
+  const DAILY_NEW_LIMIT = 20;
+  const DAY_MS = 86400000;
+
+  if (window.self !== window.top) document.body.classList.add('in-frame');
+
+  let store = (() => {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; }
+    catch (_) { return {}; }
+  })();
+  if (!store.srs) store.srs = {};
+  if (!store.daily) store.daily = {};
+
+  const save = () => {
+    const learned = Object.values(store.srs).filter(s => s && s.interval >= 3).length;
+    store._totalCards = CARDS.length;
+    store._totalBrands = DATA.brands.length;
+    store._learnedCards = learned;
+    store._pct = CARDS.length ? Math.round((learned / CARDS.length) * 100) : 0;
+    store._updated = Date.now();
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (_) {}
+    try {
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: 'acad-anki-save', data: store }, '*');
+      }
+    } catch (_) {}
+  };
+  const todayKey = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  };
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const ui = {
+    deck: 'all',
+    mode: 'anki',
+    brandOnly: null,
+    queue: [],
+    done: 0,
+    total: 0,
+    flipped: false,
+    photoIdx: 0,
+    busy: false
+  };
+
+  function smartShuffle(list) {
+    const arr = [...list];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    // Разводим карточки одного бренда, чтобы не шли подряд
+    for (let i = 1; i < arr.length; i++) {
+      if (arr[i].card.bid === arr[i - 1].card.bid) {
+        const k = arr.findIndex((x, idx) => idx > i && x.card.bid !== arr[i - 1].card.bid);
+        if (k !== -1) [arr[i], arr[k]] = [arr[k], arr[i]];
+      }
+    }
+    return arr;
+  }
+
+  function matchesDeck(b) {
+    if (ui.brandOnly) return b.id === ui.brandOnly;
+    if (ui.deck === 'all') return true;
+    if (ui.deck === 'key') return b.key;
+    if (ui.deck === 'academy41') return b.course !== 'extra';
+    if (ui.deck.startsWith('course:')) return b.course === ui.deck.slice(7);
+    if (ui.deck.startsWith('world:')) return (b.worlds || []).includes(ui.deck.slice(6));
+    return true;
+  }
+
+  function computeSM2(prev, q) {
+    const now = Date.now();
+    const s = prev ? { ...prev } : { reps: 0, interval: 0, ease: 2.5, due: now, lapses: 0 };
+    let iv = 0, reinsert = false;
+    if (q === 1) {
+      s.reps = 0;
+      s.lapses = (s.lapses || 0) + 1;
+      s.ease = Math.max(1.3, (s.ease || 2.5) - 0.2);
+      s.interval = 0;
+      s.due = now + 10 * 60 * 1000;
+      reinsert = true;
+    } else if (q === 2) {
+      iv = s.reps === 0 ? 0.5 : (s.reps === 1 ? 1 : Math.max(1, Math.round(s.interval * 1.2)));
+      s.ease = Math.max(1.3, (s.ease || 2.5) - 0.15);
+      s.reps += 1; s.interval = iv; s.due = now + iv * DAY_MS;
+    } else if (q === 3) {
+      iv = s.reps === 0 ? 1 : (s.reps === 1 ? 3 : Math.max(2, Math.round(s.interval * (s.ease || 2.5))));
+      s.reps += 1; s.interval = iv; s.due = now + iv * DAY_MS;
+    } else {
+      iv = s.reps === 0 ? 4 : (s.reps === 1 ? 6 : Math.max(4, Math.round(s.interval * (s.ease || 2.5) * 1.3)));
+      s.ease = (s.ease || 2.5) + 0.15;
+      s.reps += 1; s.interval = iv; s.due = now + iv * DAY_MS;
+    }
+    s.u = now;
+    return { state: s, reinsert };
+  }
+
+  const fmtIv = (days, q) => q === 1 ? '10 мин' : (days < 1 ? '12 ч' : (days < 30 ? `${days} дн.` : `${Math.round(days/30)} мес.`));
+
+  function deckLabel() {
+    if (ui.brandOnly && BRANDS[ui.brandOnly]) return BRANDS[ui.brandOnly].name;
+    if (ui.deck === 'all') return `Все ${DATA.brands.length}`;
+    if (ui.deck === 'key') return '★ Ключевые';
+    if (ui.deck === 'academy41') return 'Академия 41';
+    if (ui.deck.startsWith('course:')) return DATA.courses[ui.deck.slice(7)] || 'Курс';
+    if (ui.deck.startsWith('world:')) return (DATA.worlds[ui.deck.slice(6)] || 'Мир').split(' ')[0];
+    return 'Колода';
+  }
+
+  function populateDecks() {
+    const sel = document.getElementById('deck-select');
+    const cnt = fn => DATA.brands.filter(fn).length;
+    const rows = [
+      { v: 'all', t: `Все бренды галереи (${DATA.brands.length})` },
+      { v: 'key', t: `★ Ключевые для аттестации (${cnt(b => b.key)})` },
+      { v: 'academy41', t: `Бренды Модуля 6 (${cnt(b => b.course !== 'extra')})` },
+      { g: 'По курсам Академии' },
+      ...Object.entries(DATA.courses).map(([id, title]) => ({ v: `course:${id}`, t: `${title} (${cnt(b => b.course === id)})` })),
+      { g: 'По шести мирам' },
+      ...Object.entries(DATA.worlds).map(([id, title]) => ({ v: `world:${id}`, t: `${title} (${cnt(b => (b.worlds||[]).includes(id))})` }))
+    ];
+    let html = '', open = false;
+    for (const r of rows) {
+      if (r.g) { if (open) html += '</optgroup>'; html += `<optgroup label="${esc(r.g)}">`; open = true; }
+      else html += `<option value="${esc(r.v)}">${esc(r.t)}</option>`;
+    }
+    if (open) html += '</optgroup>';
+    sel.innerHTML = html;
+    sel.value = ui.deck;
+  }
+
+  function rebuildQueue() {
+    const now = Date.now();
+    const cards = CARDS.filter(c => matchesDeck(BRANDS[c.bid]));
+    const budget = Math.max(0, DAILY_NEW_LIMIT - (store.daily[todayKey()] || 0));
+
+    let q = [];
+    if (ui.mode === 'cram' || ui.brandOnly) {
+      q = smartShuffle(cards.map(c => ({ card: c })));
+    } else {
+      const due = [], fresh = [];
+      for (const c of cards) {
+        const s = store.srs[c.id];
+        if (!s) fresh.push({ card: c });
+        else if (s.due <= now) due.push({ card: c, due: s.due });
+      }
+      const mixedFresh = smartShuffle(fresh).slice(0, budget);
+      q = smartShuffle([...due, ...mixedFresh]);
+    }
+
+    ui.queue = q;
+    ui.done = 0;
+    ui.total = q.length;
+    ui.flipped = false;
+    ui.photoIdx = 0;
+    render();
+  }
+
+  function renderStatus() {
+    const cards = CARDS.filter(c => matchesDeck(BRANDS[c.bid]));
+    const learned = cards.filter(c => store.srs[c.id] && store.srs[c.id].interval >= 3).length;
+    document.getElementById('btn-deck').textContent = `${deckLabel()} ▾`;
+    document.getElementById('mode-dot').classList.toggle('cram', ui.mode === 'cram' || !!ui.brandOnly);
+    document.getElementById('status-mode').textContent = ui.brandOnly ? 'Один бренд' : (ui.mode === 'cram' ? 'Интенсив' : 'Повторение Anki');
+    const step = ui.queue.length ? Math.min(ui.done + 1, ui.done + ui.queue.length) : ui.done;
+    const denom = ui.done + ui.queue.length;
+    document.getElementById('status-count').textContent = `${step} / ${denom} · Выучено ${learned}/${cards.length}`;
+    const pct = denom ? Math.round((ui.done / denom) * 100) : 100;
+    document.getElementById('prog-fill').style.width = `${pct}%`;
+  }
+
+  function render(animateIn = true) {
+    renderStatus();
+    const stack = document.getElementById('deck-stack');
+    const host = document.getElementById('card-host');
+    const doneBox = document.getElementById('done-box');
+    const btnShow = document.getElementById('btn-show');
+    const rateGrid = document.getElementById('rate-grid');
+
+    if (!ui.queue.length) {
+      stack.hidden = true;
+      doneBox.hidden = false;
+      btnShow.hidden = true;
+      rateGrid.hidden = true;
+      document.getElementById('done-title').textContent = ui.mode === 'anki' ? 'Готово на сегодня' : 'Колода пройдена';
+      document.getElementById('done-text').textContent = ui.mode === 'anki'
+        ? 'На сегодня карточки повторены по расписанию. Хотите прогнать все карточки без ожидания?'
+        : 'Все карточки выбранной колоды пройдены.';
+      document.getElementById('btn-cram-now').hidden = ui.mode === 'cram' && !ui.brandOnly;
+      return;
+    }
+
+    stack.hidden = false;
+    doneBox.hidden = true;
+
+    const card = ui.queue[0].card;
+    const b = BRANDS[card.bid];
+    const photos = b.photos || [];
+    if (ui.photoIdx >= photos.length) ui.photoIdx = 0;
+
+    let frontHtml = '';
+    if (card.type === 'photo') {
+      const hasMulti = photos.length > 1;
+      frontHtml = `
+        <div class="c-head"><span class="c-badge">По фото</span><span class="c-hint-tap">Нажмите на фото для увеличения</span></div>
+        <div class="photo-stage">
+          <div class="photo-frame">
+            <img id="ph-img" src="${esc(photos[ui.photoIdx])}" alt="Украшение бренда" data-zoom="1">
+            <button class="ph-zoom" data-zoom="1" type="button" aria-label="Увеличить фото">⤢</button>
+            ${hasMulti ? '<button class="ph-nav prev" data-ph="-1" type="button">‹</button><button class="ph-nav next" data-ph="1" type="button">›</button>' : ''}
+          </div>
+          ${hasMulti ? `<div class="ph-dots">${photos.slice(0, 6).map((_, i) => `<button class="ph-dot ${i === ui.photoIdx ? 'on' : ''}" data-dot="${i}" type="button"></button>`).join('')}</div>` : ''}
+          <p class="photo-q">Какой это бренд и в чём его суть?</p>
+        </div>`;
+    } else if (card.type === 'desc2brand') {
+      frontHtml = `
+        <div class="c-head"><span class="c-badge">По сути бренда</span><span class="c-hint-tap">Нажмите на карточку</span></div>
+        <div class="essence-list">
+          ${card.originM ? `<div class="ess-row"><b>Откуда</b><span>${esc(card.originM)}</span></div>` : ''}
+          ${card.philM ? `<div class="ess-row"><b>Философия и девиз</b><span>${esc(card.philM)}</span></div>` : ''}
+          ${card.aesM ? `<div class="ess-row"><b>Эстетика</b><span>${esc(card.aesM)}</span></div>` : ''}
+        </div>`;
+    } else {
+      frontHtml = `
+        <div class="c-head"><span class="c-badge">По названию</span><span class="c-hint-tap">Нажмите на карточку</span></div>
+        <div class="brand-center">
+          <div class="brand-big">${esc(b.name)}</div>
+          <div class="brand-line"></div>
+          <p class="brand-ask">Откуда этот бренд, в чём его философия, девиз и эстетика?</p>
+        </div>`;
+    }
+
+    const thumbHtml = photos.length ? `<img class="back-thumb" src="${esc(photos[0])}" alt="${esc(b.name)}" data-zoom="1" title="Увеличить фото">` : '';
+    const backHtml = `
+      <div class="c-head"><span class="c-badge">Ответ</span><span class="c-hint-tap">${esc(DATA.courses[b.course] || 'Галерея')}</span></div>
+      <div class="back-top">
+        ${thumbHtml}
+        <div>
+          <div class="back-name">${esc(b.name)}</div>
+          ${b.worldNames.length ? `<div class="back-world">${esc(b.worldNames[0])}</div>` : ''}
+        </div>
+      </div>
+      <div class="back-rows">
+        ${b.origin ? `<div class="back-row"><b>Откуда</b>${esc(b.origin)}</div>` : ''}
+        ${b.phil ? `<div class="back-row"><b>Философия и девиз</b>${esc(b.phil)}</div>` : ''}
+        ${b.aes ? `<div class="back-row"><b>Эстетика</b>${esc(b.aes)}</div>` : ''}
+      </div>
+      <div class="back-foot">
+        <button class="more-btn" id="btn-more" type="button">Подробнее ↗</button>
+        <span class="c-hint-tap">Оцените ↓</span>
+      </div>`;
+
+    host.innerHTML = `
+      <div class="card-shell ${animateIn ? 'entering' : ''}" id="card-shell">
+        <div class="card ${ui.flipped ? 'flipped' : ''}" id="active-card">
+          <div class="face front"><div class="face-inner">${frontHtml}</div></div>
+          <div class="face back"><div class="face-inner">${backHtml}</div></div>
+        </div>
+      </div>`;
+
+    const shellEl = document.getElementById('card-shell');
+    if (shellEl && animateIn) {
+      shellEl.addEventListener('animationend', () => shellEl.classList.remove('entering'), { once: true });
+    }
+
+    // Интервалы для кнопок оценки
+    const prev = store.srs[card.id];
+    for (const q of [1, 2, 3, 4]) {
+      const sim = computeSM2(prev, q);
+      document.getElementById(`iv-${q}`).textContent = fmtIv(sim.state.interval, q);
+    }
+
+    btnShow.hidden = ui.flipped;
+    rateGrid.hidden = !ui.flipped;
+  }
+
+  function flip(force) {
+    if (ui.busy || !ui.queue.length) return;
+    ui.flipped = typeof force === 'boolean' ? force : !ui.flipped;
+    const el = document.getElementById('active-card');
+    if (el) el.classList.toggle('flipped', ui.flipped);
+    document.getElementById('btn-show').hidden = ui.flipped;
+    document.getElementById('rate-grid').hidden = !ui.flipped;
+  }
+
+  function rate(q) {
+    if (ui.busy || !ui.flipped || !ui.queue.length) return;
+    ui.busy = true;
+    const shellEl = document.getElementById('card-shell');
+    if (shellEl) {
+      shellEl.classList.remove('entering');
+      shellEl.classList.add(q === 1 ? 'fly-again' : 'fly-good');
+    }
+
+    setTimeout(() => {
+      const cur = ui.queue.shift();
+      const cid = cur.card.id;
+      const isNew = !store.srs[cid];
+      const { state, reinsert } = computeSM2(store.srs[cid], q);
+      store.srs[cid] = state;
+      if (isNew) {
+        const tk = todayKey();
+        store.daily[tk] = (store.daily[tk] || 0) + 1;
+      }
+      if (reinsert) {
+        ui.queue.splice(Math.min(2, ui.queue.length), 0, { card: cur.card });
+      } else {
+        ui.done += 1;
+      }
+      save();
+      ui.flipped = false;
+      ui.photoIdx = Math.floor(Math.random() * 6);
+      ui.busy = false;
+      render(true);
+    }, 240);
+  }
+
+  function openSheet(id) { document.getElementById(id).classList.add('open'); }
+  function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+
+  function renderProgressSheet() {
+    const q = document.getElementById('brand-search').value.trim().toLowerCase();
+    const list = document.getElementById('brand-list');
+    const byBrand = {};
+    for (const c of CARDS) (byBrand[c.bid] = byBrand[c.bid] || []).push(c);
+
+    const brands = DATA.brands.filter(b => {
+      if (ui.deck === 'key' && !b.key) return false;
+      if (ui.deck === 'academy41' && b.course === 'extra') return false;
+      if (ui.deck.startsWith('course:') && b.course !== ui.deck.slice(7)) return false;
+      if (ui.deck.startsWith('world:') && !(b.worlds||[]).includes(ui.deck.slice(6))) return false;
+      return !q || b.name.toLowerCase().includes(q) || b.origin.toLowerCase().includes(q);
+    });
+    document.getElementById('prog-sheet-title').textContent = `Бренды (${brands.length})`;
+
+    list.innerHTML = brands.map(b => {
+      const bc = byBrand[b.id] || [];
+      const dots = bc.map(c => {
+        const s = store.srs[c.id];
+        let cls = '';
+        if (s) cls = (s.lapses > 0 && s.interval < 1) ? 'lapsed' : (s.interval >= 3 ? 'learned' : 'learning');
+        return `<span class="dot-st ${cls}" title="${c.type}"></span>`;
+      }).join('');
+      return `<div class="b-item">
+        <div>
+          <div class="b-item-name">${b.key ? '★ ' : ''}${esc(b.name)}</div>
+          <div class="b-item-sub">${esc(b.origin || DATA.courses[b.course] || '')}</div>
+        </div>
+        <div class="b-dots">
+          ${dots}
+          <button class="more-btn" data-train="${esc(b.id)}" type="button" style="margin-left:6px">Учить</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // LIGHTBOX
+  const lb = {
+    el: document.getElementById('lb'),
+    img: document.getElementById('lb-img'),
+    cnt: document.getElementById('lb-cnt'),
+    prev: document.getElementById('lb-prev'),
+    next: document.getElementById('lb-next'),
+    photos: [],
+    idx: 0,
+    syncCard: false,
+    touchX: 0
+  };
+
+  function renderLightbox() {
+    if (!lb.photos.length) return;
+    lb.img.src = lb.photos[lb.idx];
+    const multi = lb.photos.length > 1;
+    lb.prev.hidden = !multi;
+    lb.next.hidden = !multi;
+    lb.cnt.textContent = multi ? `${lb.idx + 1} / ${lb.photos.length}` : '';
+  }
+
+  function openLightbox(photos, startIdx = 0, syncCard = false) {
+    if (!photos || !photos.length) return;
+    lb.photos = photos;
+    lb.idx = ((startIdx % photos.length) + photos.length) % photos.length;
+    lb.syncCard = syncCard;
+    renderLightbox();
+    lb.el.classList.add('open');
+    lb.el.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeLightbox() {
+    lb.el.classList.remove('open');
+    lb.el.setAttribute('aria-hidden', 'true');
+  }
+
+  function stepLightbox(delta) {
+    if (lb.photos.length <= 1) return;
+    lb.idx = (lb.idx + delta + lb.photos.length) % lb.photos.length;
+    renderLightbox();
+    if (lb.syncCard && ui.queue.length && ui.queue[0].card.type === 'photo') {
+      ui.photoIdx = lb.idx;
+      const img = document.getElementById('ph-img');
+      if (img) img.src = lb.photos[lb.idx];
+      document.querySelectorAll('.ph-dot').forEach((d, i) => d.classList.toggle('on', i === ui.photoIdx));
+    }
+  }
+
+  document.getElementById('lb-close').onclick = closeLightbox;
+  lb.prev.onclick = e => { e.stopPropagation(); stepLightbox(-1); };
+  lb.next.onclick = e => { e.stopPropagation(); stepLightbox(1); };
+  lb.el.addEventListener('click', e => {
+    if (e.target === lb.el) closeLightbox();
+  });
+  lb.el.addEventListener('touchstart', e => { lb.touchX = e.touches[0].clientX; }, { passive: true });
+  lb.el.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - lb.touchX;
+    if (Math.abs(dx) > 40) stepLightbox(dx < 0 ? 1 : -1);
+  });
+
+  function openMoreSheet(bid) {
+    const b = BRANDS[bid];
+    if (!b) return;
+    document.getElementById('more-title').textContent = b.name;
+    let html = '';
+    if (b.photos && b.photos.length) {
+      html += `<div class="more-gallery">${b.photos.slice(0, 6).map((p, i) => `<img src="${esc(p)}" alt="${esc(b.name)}" data-more-ph="${i}" data-more-bid="${esc(b.id)}">`).join('')}</div>`;
+    }
+    if (b.pitch) html += `<div class="detail-block"><b>${esc(b.pitchLabel || 'Презентация')}</b>${esc(b.pitch)}</div>`;
+    if (b.hero) html += `<div class="detail-block"><b>Герой бренда</b>${esc(b.hero)}</div>`;
+    if (b.materials) html += `<div class="detail-block"><b>Материалы и факты</b>${esc(b.materials)}</div>`;
+    if (b.client) html += `<div class="detail-block"><b>Клиент</b>${esc(b.client)}</div>`;
+    if (b.pair) html += `<div class="detail-block"><b>С чем сочетать</b>${esc(b.pair)}</div>`;
+    if (b.dontSay || b.say) {
+      html += `<div class="compare">
+        <div class="no"><b>Как не говорить</b>${esc(b.dontSay || '—')}</div>
+        <div class="yes"><b>Как говорить</b>${esc(b.say || '—')}</div>
+      </div>`;
+    }
+    document.getElementById('more-body').innerHTML = html || '<div class="detail-block">Подробности собраны на обороте карточки.</div>';
+    openSheet('sheet-more');
+  }
+
+  document.getElementById('more-body').addEventListener('click', e => {
+    const img = e.target.closest('[data-more-ph]');
+    if (!img) return;
+    const b = BRANDS[img.dataset.moreBid];
+    if (b && b.photos) openLightbox(b.photos, +img.dataset.morePh, false);
+  });
+
+  // CLICK HANDLERS
+  document.getElementById('card-host').addEventListener('click', e => {
+    const zoom = e.target.closest('[data-zoom]');
+    if (zoom) {
+      e.stopPropagation();
+      const card = ui.queue[0].card;
+      const photos = BRANDS[card.bid].photos || [];
+      const isBackThumb = zoom.classList.contains('back-thumb');
+      openLightbox(photos, isBackThumb ? 0 : ui.photoIdx, !isBackThumb);
+      return;
+    }
+    const nav = e.target.closest('[data-ph]');
+    if (nav) {
+      e.stopPropagation();
+      const card = ui.queue[0].card;
+      const len = Math.min((BRANDS[card.bid].photos || []).length, 6);
+      ui.photoIdx = (ui.photoIdx + (+nav.dataset.ph) + len) % len;
+      const img = document.getElementById('ph-img');
+      if (img) img.src = BRANDS[card.bid].photos[ui.photoIdx];
+      document.querySelectorAll('.ph-dot').forEach((d, i) => d.classList.toggle('on', i === ui.photoIdx));
+      return;
+    }
+    const dot = e.target.closest('[data-dot]');
+    if (dot) {
+      e.stopPropagation();
+      const card = ui.queue[0].card;
+      ui.photoIdx = +dot.dataset.dot;
+      const img = document.getElementById('ph-img');
+      if (img) img.src = BRANDS[card.bid].photos[ui.photoIdx];
+      document.querySelectorAll('.ph-dot').forEach((d, i) => d.classList.toggle('on', i === ui.photoIdx));
+      return;
+    }
+    const more = e.target.closest('#btn-more');
+    if (more) {
+      e.stopPropagation();
+      openMoreSheet(ui.queue[0].card.bid);
+      return;
+    }
+    if (e.target.closest('.card')) flip();
+  });
+
+  document.getElementById('btn-show').onclick = () => flip(true);
+  document.getElementById('rate-grid').onclick = e => {
+    const btn = e.target.closest('[data-q]');
+    if (btn) rate(+btn.dataset.q);
+  };
+
+  document.getElementById('btn-deck').onclick = () => openSheet('sheet-deck');
+  document.getElementById('btn-open-decks').onclick = () => openSheet('sheet-deck');
+  document.getElementById('btn-progress').onclick = () => { renderProgressSheet(); openSheet('sheet-progress'); };
+  document.getElementById('brand-search').oninput = renderProgressSheet;
+
+  document.getElementById('deck-select').onchange = e => {
+    ui.deck = e.target.value;
+    ui.brandOnly = null;
+    rebuildQueue();
+    closeSheet('sheet-deck');
+  };
+
+  document.getElementById('mode-seg').onclick = e => {
+    const btn = e.target.closest('[data-mode]');
+    if (!btn) return;
+    ui.mode = btn.dataset.mode;
+    ui.brandOnly = null;
+    document.querySelectorAll('#mode-seg .seg-btn').forEach(b => b.classList.toggle('on', b === btn));
+    rebuildQueue();
+    closeSheet('sheet-deck');
+  };
+
+  document.getElementById('btn-cram-now').onclick = () => {
+    ui.mode = 'cram';
+    ui.brandOnly = null;
+    document.querySelectorAll('#mode-seg .seg-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === 'cram'));
+    rebuildQueue();
+  };
+
+  document.getElementById('btn-shuffle').onclick = () => { rebuildQueue(); closeSheet('sheet-deck'); };
+  document.getElementById('btn-reset').onclick = () => {
+    if (!confirm('Сбросить весь прогресс повторения?')) return;
+    store = { srs: {}, daily: {} };
+    save();
+    ui.brandOnly = null;
+    rebuildQueue();
+    closeSheet('sheet-deck');
+  };
+
+  document.getElementById('brand-list').onclick = e => {
+    const btn = e.target.closest('[data-train]');
+    if (!btn) return;
+    ui.brandOnly = btn.dataset.train;
+    rebuildQueue();
+    closeSheet('sheet-progress');
+  };
+
+  document.querySelectorAll('.sheet-bg').forEach(bg => {
+    bg.addEventListener('click', e => {
+      if (e.target === bg || e.target.closest('[data-close]')) closeSheet(bg.id);
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (lb.el.classList.contains('open')) {
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') stepLightbox(-1);
+      else if (e.key === 'ArrowRight') stepLightbox(1);
+      return;
+    }
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.sheet-bg.open').forEach(s => s.classList.remove('open'));
+      return;
+    }
+    if (document.querySelector('.sheet-bg.open')) return;
+    if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); flip(); }
+    else if (ui.flipped && ['1','2','3','4'].includes(e.key)) rate(+e.key);
+  });
+
+  function applyHashDeck() {
+    const m = location.hash.match(/deck=([^&]+)/);
+    if (!m) return;
+    const val = decodeURIComponent(m[1]);
+    const sel = document.getElementById('deck-select');
+    if (sel && [...sel.options].some(o => o.value === val)) {
+      ui.deck = val;
+      sel.value = val;
+    }
+  }
+
+  populateDecks();
+  applyHashDeck();
+  window.addEventListener('hashchange', () => { applyHashDeck(); rebuildQueue(); });
+  rebuildQueue();
+})();
+</script>
+</body>
+</html>

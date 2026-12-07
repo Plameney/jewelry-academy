@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Работа в 1С для салона</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,200;0,300;0,400;0,500;0,600;1,300;1,400&family=Cormorant+Garamond:wght@700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CiAgPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSI5NiIgZmlsbD0iIzE4MDIwNCIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0VFQUU1MiIgc3Ryb2tlLXdpZHRoPSIxNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxwb2x5Z29uIHBvaW50cz0iMTUyLDEzNiAzNjAsMTM2IDQyOCwyMjQgMjU2LDQwNCA4NCwyMjQiLz4KICAgIDxsaW5lIHgxPSI4NCIgeTE9IjIyNCIgeDI9IjQyOCIgeTI9IjIyNCIvPgogICAgPHBvbHlsaW5lIHBvaW50cz0iMTUyLDEzNiAxODgsMjI0IDI1Niw0MDQgMzI0LDIyNCAzNjAsMTM2Ii8+CiAgICA8bGluZSB4MT0iMTg4IiB5MT0iMjI0IiB4Mj0iMjU2IiB5Mj0iMTM2Ii8+CiAgICA8bGluZSB4MT0iMzI0IiB5MT0iMjI0IiB4Mj0iMjU2IiB5Mj0iMTM2Ii8+CiAgPC9nPgo8L3N2Zz4=">
+<style>/* Оформление «Ювелирной академии» (portal/template.html): тёмная шапка курса, боковое меню уроков, карточка урока. Окна 1С — отдельный мир по скриншотам. */
+:root{
+  --brand-amber:#EEAE52; --brand-brown:#833916; --brand-dark:#180204; --brand-cream:#FFF4E3; --brand-rust:#9D4C1C;
+  --gold:#833916; --gold-light:#EEAE52; --gold-pale:#FFF4E3; --gold-dim:#6B2E12;
+  --ink:#180204; --ink-mid:#361D1A; --ink-soft:#6B3A2A;
+  --surface:#FFFDF9; --surface-warm:#FFF4E3; --surface-card:#FFFFFF;
+  --border:#E8D0B8; --border-light:#F0DEC8;
+  --green:#5B8A6E; --green-bg:#EEF5F1; --purple:#8A6BAE; --purple-bg:#F3EFF8;
+  --grey:#9B8A80; --grey-bg:#F5F0EC; --bad:#A33A2A; --bad-bg:#F8E3DD;
+  --font-body:'Montserrat',system-ui,sans-serif; --font-logo:'Cormorant Garamond',Georgia,serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:var(--font-body);background:var(--surface);color:var(--ink);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+a{color:var(--gold)}
+:focus-visible{outline:2px solid var(--brand-amber);outline-offset:2px}
+
+/* ── шапка курса ── */
+.ctop{background:linear-gradient(135deg,#180204 0%,#361D1A 70%,#4A2415 100%);color:#FFFDF9;position:sticky;top:0;z-index:50}
+.ctop-in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:12px 20px}
+.logo-s{font-family:var(--font-logo);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--brand-amber);font-size:20px;text-decoration:none;line-height:1}
+.cname{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(253,250,245,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spacer{flex:1}
+.cprog{display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(253,250,245,.7);white-space:nowrap}
+.cbar{width:140px;height:3px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}
+.cbar i{display:block;height:100%;background:var(--brand-amber);width:0;transition:width .4s}
+.menu-btn{display:none;border:1px solid rgba(255,255,255,.25);background:none;color:#FFFDF9;border-radius:10px;padding:5px 12px;font-size:12px}
+
+/* ── герой на стартовой ── */
+.hero{background:linear-gradient(135deg,#180204 0%,#361D1A 60%,#4A2415 100%);color:#FFFDF9;border-radius:14px;padding:40px 44px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(238,174,82,.20) 0%,transparent 70%)}
+.hero img{position:absolute;top:22px;right:26px;width:56px;height:56px;opacity:.92}
+.hero .mark{font-size:11px;font-weight:500;letter-spacing:.25em;text-transform:uppercase;color:var(--brand-amber);margin-bottom:14px;opacity:.85}
+.hero h1{font-size:clamp(24px,3.5vw,34px);font-weight:300;line-height:1.25;color:#FFFDF9;margin-bottom:12px;position:relative}
+.hero h1 em{font-style:italic;color:var(--brand-amber)}
+.hero p{font-size:14px;color:rgba(253,250,245,.7);font-weight:300;max-width:640px;position:relative}
+.stats{display:flex;gap:32px;flex-wrap:wrap;margin-top:26px;position:relative}
+.stats div{display:flex;flex-direction:column;gap:3px;font-size:11px;color:rgba(253,250,245,.5);letter-spacing:.06em;text-transform:uppercase}
+.stats b{font-size:28px;font-weight:300;color:var(--brand-amber);line-height:1;letter-spacing:0}
+
+/* ── раскладка ── */
+.cwrap{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:270px 1fr;gap:36px;padding:32px 20px 80px;font-size:16px}
+nav.side{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 100px);overflow:auto}
+.side h4{margin:0 0 12px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--grey);font-weight:600}
+.side ol{list-style:none}
+.side li a{display:flex;gap:12px;align-items:flex-start;padding:9px 10px;border-radius:10px;text-decoration:none;color:var(--ink-mid);font-size:14px;line-height:1.35}
+.side li a:hover{background:var(--surface-warm)}
+.side li a.cur{background:var(--surface-warm);box-shadow:inset 3px 0 0 var(--gold);color:var(--ink);font-weight:500}
+.side .num{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;font-size:11px;color:var(--grey);background:var(--surface-card)}
+.side .part .num{background:var(--gold-pale);border-color:var(--brand-amber);color:var(--gold)}
+.side .done .num{background:var(--green);border-color:var(--green);color:#fff}
+.side .sep{height:1px;background:var(--border);margin:10px 0}
+.side .note{font-size:12px;color:var(--grey);margin-top:16px;line-height:1.5}
+
+.ccard{background:var(--surface-card);border:1px solid var(--border-light);border-radius:14px;padding:40px 44px}
+.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--brand-rust);font-weight:600;margin:0 0 10px}
+.ccard h1{font-weight:300;font-size:32px;line-height:1.2;margin:0 0 18px;color:var(--ink);text-wrap:balance}
+.ccard h1 em{font-style:italic;color:var(--gold)}
+.ccard h2{font-weight:600;font-size:18px;margin:38px 0 12px;color:var(--gold);text-wrap:balance}
+.ccard p{margin:0 0 14px;color:var(--ink-mid);max-width:72ch}
+.ccard .lead{font-size:19px;line-height:1.55;font-weight:300;color:var(--ink);margin-bottom:16px}
+.src{font-size:13px;color:var(--grey);margin:0 0 6px}
+.src a{color:var(--ink-soft)}
+.hint-txt{font-size:14px;color:var(--grey);margin:-4px 0 14px}
+.goal{background:linear-gradient(135deg,var(--gold-pale) 0%,#FDF6E3 100%);border-left:3px solid var(--gold);padding:16px 20px;border-radius:0 10px 10px 0;margin:22px 0 6px}
+.goal strong{display:block;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.points{list-style:none;display:grid;gap:10px;counter-reset:p}
+.points li{display:grid;grid-template-columns:28px 1fr;gap:10px;font-size:15px;color:var(--ink-mid);counter-increment:p;line-height:1.5}
+.points li::before{content:counter(p);font-size:11px;font-weight:600;line-height:24px;text-align:center;width:24px;height:24px;border-radius:50%;background:var(--surface-card);border:1px solid var(--border);color:var(--gold)}
+.points li.warn::before{content:"!";background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin:22px 0 4px;padding:18px 0;border-top:1px solid var(--border-light);border-bottom:1px solid var(--border-light)}
+.facts div{font-size:11px;color:var(--grey);letter-spacing:.06em;text-transform:uppercase}
+.facts b{display:block;font-size:28px;color:var(--gold);font-weight:300;letter-spacing:0}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.mod{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border:1px solid var(--border-light);border-left:3px solid var(--gold);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--surface-card);transition:box-shadow .2s}
+.mod:hover{box-shadow:0 4px 16px rgba(26,20,16,.07)}
+.mod .lbl{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-dim);background:var(--gold-pale);padding:2px 7px;border-radius:10px;align-self:flex-start}
+.mod b{font-size:15px;line-height:1.35}
+.mod span.d{font-size:13px;color:var(--ink-soft);line-height:1.55}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.how div{border:1px solid var(--border-light);border-radius:10px;padding:16px 18px;background:var(--surface-warm)}
+.how b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.how span{font-size:14px;color:var(--ink-mid)}
+
+.pill{border:none;border-radius:999px;padding:11px 22px;font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--gold);color:#fff;transition:background .2s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.pill:hover{background:var(--brand-rust)}
+.pill.ghost{background:none;color:var(--gold);border:1px solid var(--border)}
+.pill.ghost:hover{border-color:var(--brand-amber);background:var(--surface-warm)}
+.pill[disabled]{opacity:.4;cursor:default}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:40px;padding-top:24px;border-top:1px solid var(--border-light);flex-wrap:wrap}
+
+/* ── тренажёр ── */
+.block{margin-top:30px}
+.sim{display:flex;flex-direction:column;gap:12px}
+.sim-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--surface-warm);border:1px solid var(--border-light);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 16px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.seg button.on{background:var(--gold);color:#fff}
+.sim-step{font-size:12px;color:var(--grey);letter-spacing:.06em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.sim-stage{position:relative;width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:#d9dde2;box-shadow:0 6px 24px rgba(26,20,16,.08)}
+.screen{position:absolute;left:0;top:0;width:1200px;height:720px;transform-origin:0 0;overflow:hidden}
+.scr{position:absolute;inset:0}
+.cursor{position:absolute;left:0;top:0;width:28px;height:28px;pointer-events:none;z-index:60;transition:transform .7s cubic-bezier(.5,.05,.2,1);filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.cursor.off{opacity:0}
+.ripple{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:3px solid var(--brand-amber);pointer-events:none;z-index:59;opacity:0}
+.ripple.go{animation:rip .45s ease-out}
+@keyframes rip{from{opacity:.95;transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}
+.miss{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:rgba(163,58,42,.4);pointer-events:none;z-index:59;animation:miss .5s ease-out forwards}
+@keyframes miss{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+.sim-cap{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--surface-warm);border-left:3px solid var(--brand-amber);border-radius:0 10px 10px 0;padding:12px 16px;min-height:52px}
+.sim-cap .tag{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:10px;background:var(--surface-card);color:var(--gold);white-space:nowrap;margin-top:3px}
+.sim-cap.ok{border-left-color:var(--green);background:var(--green-bg)}
+.sim-cap.ok .tag{color:var(--green)}
+.sim-cap p{margin:0;font-size:15px;color:var(--ink-mid);max-width:none}
+.sim-cap .err{color:var(--bad);font-size:13px;margin-top:4px}
+.sim-ctrls{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ── упражнения и тесты (как .check/.opt в Академии) ── */
+.order{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.order h3{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);font-weight:600;margin-bottom:8px}
+.olist{display:flex;flex-direction:column;gap:8px}
+.olist button,.opt{text-align:left;border:1px solid var(--border);background:var(--surface-card);border-radius:10px;padding:11px 14px;font-size:15px;color:var(--ink-mid);transition:border-color .2s,background .2s;line-height:1.4}
+.olist button:hover,.opt:hover:not([disabled]){border-color:var(--brand-amber)}
+.olist button.shake{animation:shake .35s;border-color:var(--bad);background:var(--bad-bg)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.done-list{display:flex;flex-direction:column;gap:8px;list-style:none;counter-reset:d}
+.done-list li{counter-increment:d;display:grid;grid-template-columns:24px 1fr;gap:10px;font-size:15px;line-height:1.4;padding:11px 14px;border-radius:10px;background:var(--green-bg);color:var(--ink-mid)}
+.done-list li::before{content:counter(d);font-weight:600;color:var(--green)}
+.msg{margin-top:12px;font-size:14px;padding:12px 16px;border-radius:10px;background:var(--green-bg);color:var(--ink-mid)}
+.check{margin:14px 0 0;border:1px solid var(--border-light);border-left:3px solid var(--purple);border-radius:10px;padding:20px 22px;background:var(--surface-card)}
+.check .q{font-weight:600;margin-bottom:12px;color:var(--ink);font-size:15px}
+.check .tag{display:inline-block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--purple);background:var(--purple-bg);padding:2px 7px;border-radius:10px;font-weight:600;margin-bottom:8px}
+.case{border-left-color:var(--green)}
+.case .tag{color:var(--green);background:var(--green-bg)}
+.opts{display:grid;gap:8px}
+.opt.sel{border-color:var(--brand-amber);background:var(--surface-warm)}
+.opt.right{background:var(--green-bg);border-color:var(--green)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt[disabled]{cursor:default}
+.expl{margin-top:12px;font-size:14px;color:var(--ink-mid)}
+.result{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:22px;padding:22px 24px;border-radius:14px;background:var(--surface-warm);border:1px solid var(--border-light)}
+.score{font-size:56px;font-weight:200;color:var(--gold);line-height:1}
+.result .rt{flex:1;min-width:220px;font-size:15px;color:var(--ink-mid)}
+.result.ok .score{color:var(--green)}
+
+@media (max-width:900px){
+  .cwrap{grid-template-columns:1fr;padding-top:20px}
+  nav.side{display:none;position:static;max-height:none;background:var(--surface-card);border:1px solid var(--border-light);border-radius:14px;padding:16px}
+  nav.side.open{display:block}
+  .menu-btn{display:inline-block}
+  .cbar{width:60px}
+  .cname{display:none}
+  .ccard{padding:26px 18px}
+  .ccard h1{font-size:25px}
+  .how,.order{grid-template-columns:1fr}
+  .hero{padding:28px 22px}
+}
+@media (prefers-reduced-motion:reduce){.cursor{transition:none}.ripple.go,.miss,.olist button.shake{animation:none}}
+
+/* ════════ Окна 1С (как на скриншотах инструкций) ════════ */
+.d1,.c1-win,.c1-form,.c1-menu{font:13px/1.3 Arial,"Helvetica Neue",sans-serif;color:#333;text-align:left}
+.d1{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column}
+.d1-top{height:34px;background:#fbed9e;display:flex;align-items:center;gap:14px;padding:0 12px;border-bottom:1px solid #e9d77f;flex:none}
+.d1-logo{color:#e30613;font:italic 700 18px/1 Arial}
+.d1-app{font-size:13px;color:#444}
+.d1-search{margin-left:auto;width:300px;height:22px;background:#fff;border:1px solid #e3d48f;border-radius:2px;color:#aaa;font-size:12px;padding:3px 8px}
+.d1-user{font-size:12px;color:#444}
+.d1-tabs{height:28px;background:#f2f2f2;border-bottom:1px solid #d6d6d6;display:flex;align-items:flex-end;gap:2px;padding:0 6px;flex:none}
+.d1-tabs span{padding:5px 12px;font-size:12px;color:#555;border:1px solid transparent;border-bottom:0}
+.d1-tabs span.on{background:#fff;border-color:#d6d6d6;color:#222}
+.d1-main{flex:1;display:flex;min-height:0}
+.d1-nav{width:200px;background:#fbed9e;padding:4px 0;flex:none;overflow:hidden}
+.d1-sec{display:flex;align-items:center;gap:12px;padding:9px 14px;font-size:14px;color:#333}
+.d1-sec i{width:16px;height:16px;border-radius:3px;background:#5d5d5d;flex:none;opacity:.8}
+.d1-sec.on{background:#fff}
+.d1-work{flex:1;position:relative;background:#fff;overflow:hidden}
+.d1-panel{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;padding:20px 26px}
+.d1-grp{margin-bottom:16px}
+.d1-grp h5{margin:0 0 8px;font-size:17px;color:#1d8a44;font-weight:400}
+.d1-grp a{display:block;padding:3px 0 3px 12px;color:#333;text-decoration:none;font-size:14px;width:max-content}
+.d1-grp a.b{font-weight:700}
+
+.c1-form{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column}
+.c1-win{position:absolute;background:#fff;border:1px solid #b5b5b5;box-shadow:0 8px 28px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.c1-win.full{inset:0;border:0;box-shadow:none}
+.c1-tb{height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;flex:none}
+.c1-tb .st{color:#c4c4c4;font-size:17px}
+.c1-tb .tt{font-size:17px;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c1-tb .ct{margin-left:auto;color:#666;display:flex;gap:14px;align-items:center;font-size:14px}
+.c1-tb .ct .x{font-size:16px;padding:2px 4px}
+.c1-nav{display:flex;border:1px solid #bdbdbd;border-radius:2px}
+.c1-nav i{font-style:normal;padding:0 7px;color:#666;font-size:13px}
+.c1-nav i+i{border-left:1px solid #bdbdbd}
+.c1-links{display:flex;gap:16px;padding:0 14px 6px;font-size:13px;flex:none}
+.c1-links span{color:#2b56a8;text-decoration:underline}
+.c1-links span.on{color:#333;text-decoration:none;background:#f0f0f0;padding:2px 8px;margin:-2px 0}
+.c1-body{padding:6px 14px 12px;flex:1;position:relative;min-height:0}
+.c1-shade{position:absolute;inset:0;background:rgba(60,60,60,.18);z-index:5}
+.c1-dlg{z-index:6}
+.c1-dlg.l2{z-index:8}
+.c1-shade.l2{z-index:7}
+.c1-q .qt{font-size:15px;line-height:1.45;padding-top:6px}
+.c1-q .qx{position:absolute;right:12px;top:8px;color:#555;font-size:16px}
+
+.c1-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;padding:4px 6px;border:1px solid #bcbcbc;border-radius:2px;background:linear-gradient(#ffffff,#e8e8e8);color:#333;font-size:13px;text-align:center;line-height:1.2;user-select:none;cursor:default}
+.c1-btn small{font-size:11.5px;color:#555}
+.c1-btn.sm{min-height:24px;padding:2px 10px;flex-direction:row;gap:6px}
+.c1-btn.y{background:linear-gradient(#fff07a,#f3d22a);border-color:#d3b100;font-weight:700}
+.c1-btn.g{background:linear-gradient(#ecfbe8,#c9eec0);border-color:#9fcf95;font-weight:700}
+.c1-btn.p{background:linear-gradient(#fff2e2,#f3dcbf);border-color:#d7b78a;font-weight:700}
+.c1-btn.c{background:linear-gradient(#f2fffe,#cdf1ef);border-color:#a4d6d3;font-weight:700}
+.c1-btn.dis{color:#9a9a9a;background:#ececec}
+.c1-btn.grey{background:linear-gradient(#f4f4f4,#dcdcdc);color:#555}
+.c1-btn.blank{background:linear-gradient(#fafafa,#efefef)}
+.c1-btn.ib{min-height:24px;padding:2px 6px;flex-direction:row;gap:3px}
+.c1-btn.ib em{font-style:normal;font-size:10px;color:#555}
+.c1-tool{display:flex;gap:6px;align-items:center;margin:2px 0 8px;flex-wrap:wrap}
+.c1-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.c1-row label{width:160px;flex:none;color:#4a4a4a}
+.c1-in{flex:1;min-height:24px;border:1px solid #c8c8c8;border-radius:2px;background:#fff;display:flex;align-items:center;padding:0 0 0 5px;font-size:13px;position:relative;overflow:hidden}
+.c1-in .v{flex:1;white-space:nowrap;overflow:hidden}
+.c1-in .ph{position:absolute;left:6px;color:#aaa}
+.c1-in.req{border-bottom:1px dotted #e25d4c}
+.c1-in.yel{background:#fde9a7;border-color:#e7c64a}
+.c1-in.ro{background:#f5f5f5;color:#888}
+.c1-in.big{font-size:28px;min-height:46px;font-weight:700;padding-right:8px}
+.c1-in.right .v{text-align:right}
+.c1-in.center .v{text-align:center}
+.c1-in.focus{border-color:#f0b400;box-shadow:0 0 0 1px #f5c400}
+.c1-in.focus .v::after{content:"";display:inline-block;width:1px;height:1em;background:#333;margin-left:1px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.c1-dd{flex:none;border-left:1px solid #d6d6d6;padding:0 6px;color:#555;align-self:stretch;display:flex;align-items:center;font-size:11px}
+.c1-chk{display:inline-flex;align-items:center;gap:8px;margin:5px 0}
+.c1-chk i{width:16px;height:16px;border:1px solid #9a9a9a;border-radius:2px;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;color:#1b8a3a;font-weight:700;font-size:14px;flex:none}
+.c1-seg{display:inline-flex;border:1px solid #c4c4c4;border-radius:2px;overflow:hidden}
+.c1-seg span{padding:3px 10px;background:linear-gradient(#fff,#ececec);border-right:1px solid #c4c4c4;font-size:13px}
+.c1-seg span:last-child{border-right:0}
+.c1-seg span.on{background:#fff;color:#1d8a44;box-shadow:inset 0 0 0 1px #9fd09f}
+.c1-link{color:#2b56a8;text-decoration:underline}
+.c1-green{color:#1d8a44}
+.c1-red{color:#d0021b}
+.c1-gh{color:#1d8a44;font-size:15px;margin:10px 0 4px}
+.c1-tabs{display:flex;gap:0;border-bottom:1px solid #c8c8c8;margin:6px 0 10px}
+.c1-tab{padding:5px 12px;border:1px solid #c8c8c8;border-bottom:0;margin-right:-1px;background:#f1f1f1;font-size:13px}
+.c1-tab.on{background:#fff;position:relative;top:1px}
+.c1-grid{width:100%;border-collapse:collapse;font-size:12.5px}
+.c1-grid th{background:#f2f2f2;border:1px solid #dadada;text-align:left;font-weight:400;color:#555;padding:4px 7px;white-space:nowrap}
+.c1-grid td{border-bottom:1px solid #eee;padding:4px 7px;height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+.c1-grid tr.sel td{background:#fbe9a6}
+.c1-grid tr.red td{background:#f4645a;color:#fff}
+.c1-grid td.r,.c1-grid th.r{text-align:right;font-variant-numeric:tabular-nums}
+.c1-menu{position:absolute;background:#fff;border:1px solid #b9b9b9;box-shadow:0 6px 16px rgba(0,0,0,.2);z-index:9;min-width:220px;padding:3px 0}
+.c1-menu div{padding:6px 16px;font-size:13px}
+.c1-menu div.hl{background:#f6d32d}
+.c1-msgs{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:3px solid #1d8a44;padding:6px 14px 10px;z-index:4;font-size:14px}
+.c1-msgs div{background:#fde9a7;padding:6px 10px;margin-top:6px}
+.c1-print{background:#fff;border:1px solid #ccc;margin:6px 0;padding:18px 26px;font:11.5px/1.5 "Times New Roman",serif;color:#222;height:520px;overflow:hidden}
+.c1-print h6{text-align:center;font-size:12.5px;margin:12px 0}
+
+/* РМК */
+.rmk .top{display:flex;gap:5px;padding:0 10px;flex:none}
+.rmk .top .c1-btn{width:89px;font-size:12px}
+.rmk .top .c1-btn small{font-size:10.5px}
+.rmk .top .pk{width:44px}
+.rmk .top .more{margin-left:auto}
+.rmk .mid{display:grid;grid-template-columns:minmax(0,1fr) 250px 200px 250px;gap:16px;padding:10px 12px 8px;height:226px;flex:none}
+.rmk .info{display:flex;flex-direction:column;gap:14px;font-size:13px}
+.rmk .info b{font-size:14px}
+.rmk .info .line{font-size:24px;color:#333;white-space:nowrap}
+.rmk .info .line .c1-link{color:#2b56a8}
+.rmk .cardbox{display:flex;flex-direction:column;gap:4px;font-size:13px;padding-top:4px}
+.rmk .cardbox div{display:grid;grid-template-columns:76px 1fr;gap:6px}
+.rmk .cardbox .adv{display:block;background:#e5f6e8;border:1px solid #9fd0a8;padding:4px 8px;font-weight:700;color:#1d6b35;margin-top:8px}
+.rmk .photo{border:1px solid #bdbdbd;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
+.rmk .sum{border-left:3px solid #1d8a44;padding-left:14px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.rmk .sum div{display:flex;justify-content:space-between;align-items:flex-end;font-variant-numeric:tabular-nums}
+.rmk .sum div span:last-child{font-size:18px}
+.rmk .sum .pay span:last-child{font-size:28px;font-weight:700}
+.rmk .tbl{margin:0 12px;height:150px;border:1px solid #cfcfcf;overflow:hidden;flex:none}
+.rmk .bot{display:grid;grid-template-columns:repeat(6,128px);justify-content:end;gap:6px;padding:10px 12px}
+.rmk .bot .c1-btn{min-height:50px;font-size:12.5px}
+.jw .gem{animation:spark 2.4s ease-in-out infinite}
+@keyframes spark{0%,100%{opacity:.85}50%{opacity:1;filter:brightness(1.3)}}
+.npad{display:grid;grid-template-columns:repeat(3,92px) 128px 168px;grid-auto-rows:62px;gap:6px;margin-top:10px}
+.npad .nk b{font-size:24px}
+.npad .pr{font-size:15px}
+.sendrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.sendrow .c1-btn{min-height:46px}
+.sendrow2{display:flex;gap:8px;align-items:center;margin-top:8px;justify-content:center;color:#d9a300}
+.mrow{display:flex;justify-content:space-between;align-items:center;margin:6px 0;font-size:14px;color:#444}
+.mrow b{font-size:18px;color:#222}
+.mrow b.big{font-size:24px}
+.pkgs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.pk1{border:2px solid #ddd;height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;color:#555;text-align:center;padding:4px}
+.pk1.on{border-color:#1d8a44}
+.pk1 svg{width:76px;height:70px}
+
+/* состояния тренажёра */
+[data-t].hint{animation:pulse 1s ease-in-out infinite;position:relative;z-index:4}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(238,174,82,0)}50%{box-shadow:0 0 0 5px rgba(238,174,82,.8)}}
+[data-t].okflash{box-shadow:0 0 0 4px rgba(91,138,110,.65)!important}
+
+.back-ac{color:#EEAE52;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;margin-left:14px;white-space:nowrap}.back-ac:hover{color:#fff}
+</style></head>
+<body>
+<div class="ctop"><div class="ctop-in"><a class="logo-s" href="#home">Академия</a><span class="cname" id="cname"></span><span class="spacer"></span><span class="cprog"><span class="cbar"><i id="bar"></i></span><span id="pct">0%</span></span><button class="menu-btn" id="menuBtn" aria-expanded="false">Модули</button></div></div>
+<div class="cwrap"><nav class="side" id="side" aria-label="Модули курса"></nav><main id="view"></main></div>
+<script>(()=>{const ICON="data:image/png;base64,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";
+/* ===== Simulator engine ===== */
+const SW = 1200, SH = 720;
+const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => Number(n).toLocaleString('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2}).replace(/ /g, ' ');
+const fmt0 = n => Number(n).toLocaleString('ru-RU').replace(/ /g, ' ');
+const CURSOR_SVG = '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M3 2l15 11-7 1.2 4 7.3-2.6 1.4-4-7.3L3 20z" fill="#fff" stroke="#180204" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+
+class Sim {
+  constructor(host, frames, opts = {}) {
+    this.frames = frames; this.opts = opts; this.mode = 'demo'; this.i = 0; this.run = 0;
+    this.errors = 0; this.miss = 0; this.busy = false; this.playing = false;
+    host.innerHTML = `
+      <div class="sim">
+        <div class="sim-head">
+          <div class="seg" role="tablist"><button role="tab" data-m="demo" class="on">Смотреть</button><button role="tab" data-m="try">Попробовать самому</button></div>
+          <span class="sim-step"></span>
+        </div>
+        <div class="sim-stage"><div class="screen"><div class="scr"></div><div class="ripple"></div><div class="cursor">${CURSOR_SVG}</div></div></div>
+        <div class="sim-cap" aria-live="polite"><span class="tag"></span><div><p></p><div class="err"></div></div></div>
+        <div class="sim-ctrls"></div>
+      </div>`;
+    this.el = host.querySelector('.sim'); this.stage = host.querySelector('.sim-stage'); this.screen = host.querySelector('.screen');
+    this.scr = host.querySelector('.scr'); this.cur = host.querySelector('.cursor'); this.rip = host.querySelector('.ripple');
+    this.cap = host.querySelector('.sim-cap'); this.ctrls = host.querySelector('.sim-ctrls'); this.stepEl = host.querySelector('.sim-step');
+    host.querySelectorAll('.seg button').forEach(b => b.onclick = () => this.setMode(b.dataset.m));
+    this.screen.addEventListener('click', e => this.onClick(e));
+    const fit = () => { const k = this.stage.clientWidth / SW; this.k = k; this.screen.style.transform = `scale(${k})`; this.stage.style.height = (SH * k) + 'px'; };
+    fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(this.stage); else window.addEventListener('resize', fit);
+    this.setMode('demo');
+  }
+  setMode(m) {
+    this.run++; this.mode = m; this.i = 0; this.errors = 0; this.miss = 0; this.busy = false; this.playing = false;
+    this.el.querySelectorAll('.seg button').forEach(b => { const on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    this.cur.classList.toggle('off', m === 'try');
+    this.placeCursor(SW * .55, SH * .55, true);
+    this.show();
+  }
+  show() {
+    const f = this.frames[this.i];
+    this.scr.innerHTML = f.v();
+    const last = !f.t;
+    this.stepEl.textContent = last ? 'Готово' : `Шаг ${this.i + 1} из ${this.frames.length - 1}`;
+    this.cap.classList.toggle('ok', last);
+    this.cap.querySelector('.tag').textContent = last ? 'Готово' : (this.mode === 'try' ? 'Задание' : 'Шаг ' + (this.i + 1));
+    this.cap.querySelector('p').textContent = f.say + (last && this.mode === 'try' ? ` Ошибок: ${this.errors}.` : '');
+    this.cap.querySelector('.err').textContent = '';
+    this.renderCtrls();
+    if (last && this.opts.onDone) this.opts.onDone(this.mode, this.errors);
+  }
+  renderCtrls() {
+    const last = !this.frames[this.i].t;
+    this.ctrls.innerHTML = this.mode === 'demo'
+      ? `<button class="pill" data-a="play">${this.playing ? 'Пауза' : (this.i === 0 ? 'Запустить показ' : (last ? 'Показать снова' : 'Продолжить'))}</button>
+         <button class="pill ghost" data-a="prev" ${this.i === 0 || this.playing ? 'disabled' : ''}>Назад</button>
+         <button class="pill ghost" data-a="next" ${last || this.playing ? 'disabled' : ''}>Следующий шаг</button>`
+      : `<button class="pill ghost" data-a="hint" ${last ? 'disabled' : ''}>Подсказать, куда нажать</button>
+         <button class="pill ghost" data-a="restart">Начать заново</button>`;
+    this.ctrls.querySelectorAll('button').forEach(b => b.onclick = () => this.act(b.dataset.a));
+  }
+  act(a) {
+    const last = !this.frames[this.i].t;
+    if (a === 'play') { if (this.playing) { this.run++; this.playing = false; this.renderCtrls(); return; } if (last) { this.i = 0; this.show(); } this.play(); }
+    else if (a === 'next') this.stepOnce();
+    else if (a === 'prev') { this.run++; this.i = Math.max(0, this.i - 1); this.show(); }
+    else if (a === 'hint') { const el = this.find(this.frames[this.i].t); if (el) el.classList.add('hint'); }
+    else if (a === 'restart') this.setMode('try');
+  }
+  find(t) { return this.scr.querySelector(`[data-t="${t}"]`); }
+  center(el) { const s = this.screen.getBoundingClientRect(), r = el.getBoundingClientRect(), k = this.k || 1; return [(r.left - s.left + r.width / 2) / k, (r.top - s.top + r.height / 2) / k]; }
+  placeCursor(x, y, instant) {
+    if (instant) this.cur.style.transition = 'none';
+    this.cur.style.transform = `translate(${x - 4}px,${y - 3}px)`;
+    if (instant) { void this.cur.offsetWidth; this.cur.style.transition = ''; }
+    this.cx = x; this.cy = y;
+  }
+  async moveTo(el) { const [x, y] = this.center(el); this.placeCursor(x, y, RM); await sleep(RM ? 120 : 780); }
+  ripple(x, y) { this.rip.style.left = x + 'px'; this.rip.style.top = y + 'px'; this.rip.classList.remove('go'); void this.rip.offsetWidth; this.rip.classList.add('go'); }
+  async typeInto(el, text, id, speed = 55) {
+    const v = el.querySelector('.v') || el; el.classList.add('focus'); v.textContent = '';
+    for (const ch of text) { if (id !== this.run) return; v.textContent += ch; await sleep(RM ? 0 : speed); }
+  }
+  async stepOnce(id) {
+    if (id == null) id = ++this.run;
+    const f = this.frames[this.i]; if (!f.t) return false;
+    const el = this.find(f.t); if (!el) { console.warn('target missing', f.t); return false; }
+    await this.moveTo(el); if (id !== this.run) return false;
+    this.ripple(this.cx, this.cy);
+    if (f.type != null) { await sleep(200); await this.typeInto(el, f.type, id); if (id !== this.run) return false; await sleep(450); }
+    else await sleep(380);
+    if (id !== this.run) return false;
+    this.i++; this.show(); return true;
+  }
+  async play() {
+    const id = ++this.run; this.playing = true; this.renderCtrls(); await sleep(500);
+    while (id === this.run && this.frames[this.i].t) { const ok = await this.stepOnce(id); if (!ok) break; await sleep(RM ? 300 : 1400); }
+    if (id === this.run) { this.playing = false; this.renderCtrls(); }
+  }
+  async onClick(e) {
+    if (this.mode !== 'try' || this.busy) return;
+    const f = this.frames[this.i]; if (!f.t) return;
+    const s = this.screen.getBoundingClientRect(), k = this.k || 1;
+    const x = (e.clientX - s.left) / k, y = (e.clientY - s.top) / k;
+    const hit = e.target.closest('[data-t]');
+    if (hit && hit.dataset.t === f.t) {
+      this.busy = true; this.miss = 0; hit.classList.add('okflash'); this.ripple(x, y);
+      const id = this.run;
+      if (f.type != null) await this.typeInto(hit, f.type, id, 12); else await sleep(240);
+      await sleep(220); if (id !== this.run) return;
+      this.i++; this.busy = false; this.show();
+    } else {
+      this.errors++; this.miss++;
+      const m = document.createElement('div'); m.className = 'miss'; m.style.left = x + 'px'; m.style.top = y + 'px';
+      this.screen.appendChild(m); setTimeout(() => m.remove(), 600);
+      this.cap.querySelector('.err').textContent = this.miss >= 2 ? 'Нужный элемент подсвечен.' : 'Не то место. Перечитайте задание.';
+      if (this.miss >= 2) { const el = this.find(f.t); if (el) el.classList.add('hint'); }
+    }
+  }
+}
+
+/* ===== 1C:Комплексная автоматизация — building blocks (по скриншотам инструкций) ===== */
+const SALON = 'Ювелирный салон';
+const SELLER = 'Романова Анна Викторовна';
+const T = id => id ? ` data-t="${id}"` : '';
+const ICO = {
+  save: '<svg viewBox="0 0 16 16" width="14" height="14"><rect x="1.5" y="1.5" width="13" height="13" rx="1" fill="#4a6ea9"/><rect x="4" y="2" width="8" height="5" fill="#fff"/><rect x="4" y="9.5" width="8" height="4.5" fill="#dfe7f3"/></svg>',
+  post: '<svg viewBox="0 0 16 16" width="14" height="14"><rect x="2" y="1.5" width="10" height="13" fill="#fff" stroke="#6b8e3d"/><path d="M5 9l2.5 2.5L14 5" stroke="#2f8a2f" stroke-width="2" fill="none"/></svg>',
+  basis: '<svg viewBox="0 0 16 16" width="15" height="14"><rect x="1" y="3" width="8" height="10" fill="#e6f0d8" stroke="#6b8e3d"/><rect x="6" y="1" width="8" height="10" fill="#fff" stroke="#6b8e3d"/><path d="M8 6h4M8 8h4" stroke="#6b8e3d"/></svg>',
+  print: '<svg viewBox="0 0 16 16" width="15" height="14"><rect x="4" y="1.5" width="8" height="4" fill="#fff" stroke="#555"/><rect x="1.5" y="5.5" width="13" height="6" rx="1" fill="#6d6d6d"/><rect x="4" y="9.5" width="8" height="5" fill="#fff" stroke="#555"/></svg>',
+  rep: '<svg viewBox="0 0 16 16" width="14" height="14"><rect x="2" y="1.5" width="12" height="13" fill="#fff" stroke="#777"/><rect x="4" y="8" width="2" height="4" fill="#e0a020"/><rect x="7" y="5" width="2" height="7" fill="#4a90d9"/><rect x="10" y="6.5" width="2" height="5.5" fill="#d04a3a"/></svg>',
+  plus: '<svg viewBox="0 0 16 16" width="13" height="13"><circle cx="8" cy="8" r="7" fill="#3aa34a"/><path d="M8 4v8M4 8h8" stroke="#fff" stroke-width="2"/></svg>',
+  scan: '<svg viewBox="0 0 16 16" width="15" height="15"><path d="M2 3v10M4 3v10M6 3v10M9 3v10M11 3v10M13 3v10" stroke="#333" stroke-width="1.2"/><rect x="1" y="6" width="14" height="3" fill="none" stroke="#c0392b"/></svg>',
+  find: '<svg viewBox="0 0 16 16" width="15" height="15"><circle cx="9.5" cy="6.5" r="4" fill="#e9f2fb" stroke="#3a6ea5" stroke-width="1.6"/><path d="M6.5 9.5L2 14" stroke="#3a6ea5" stroke-width="2.2"/></svg>',
+  pack: '<svg width="22" height="18" viewBox="0 0 22 18"><rect x="1" y="7" width="11" height="10" fill="#c99a3c" stroke="#8a6620"/><rect x="9" y="2" width="11" height="10" fill="#e3b85a" stroke="#8a6620"/></svg>',
+  up: '<svg viewBox="0 0 12 12" width="11" height="11"><path d="M6 1L1 7h3v4h4V7h3z" fill="#2f7ed8"/></svg>',
+  dn: '<svg viewBox="0 0 12 12" width="11" height="11"><path d="M6 11L1 5h3V1h4v4h3z" fill="#2f7ed8"/></svg>',
+  cal: '<svg viewBox="0 0 12 12" width="11" height="11"><rect x="1" y="2" width="10" height="9" fill="#fff" stroke="#555"/><path d="M1 4.5h10" stroke="#555"/></svg>'
+};
+function tb(title, o = {}) {
+  return `<div class="c1-tb ${o.big ? 'big' : ''}">${o.nav ? '<span class="c1-nav"><i>🡐</i><i>🡒</i></span>' : ''}${o.star === false ? '' : '<span class="st">☆</span>'}<span class="tt">${title}</span><span class="ct">⋮<span class="sq">▢</span><span class="x"${T(o.close)}>✕</span></span></div>`;
+}
+function btn(id, label, sc, o = {}) {
+  const cls = ['c1-btn', o.y && 'y', o.g && 'g', o.p && 'p', o.c && 'c', o.dis && 'dis', o.sm && 'sm', o.blank && 'blank', o.cls].filter(Boolean).join(' ');
+  return `<div class="${cls}"${T(id)} style="${o.w ? `width:${o.w}px;` : ''}${o.h ? `height:${o.h}px;` : ''}${o.st || ''}">${o.ico ? o.ico : ''}${label ? `<span>${label}</span>` : ''}${sc ? `<small>(${sc})</small>` : ''}</div>`;
+}
+function fld(id, label, val = '', o = {}) {
+  const cls = ['c1-in', o.req && 'req', o.y && 'yel', o.big && 'big', o.focus && 'focus', o.ro && 'ro', o.center && 'center', o.right && 'right'].filter(Boolean).join(' ');
+  const ph = !val && o.ph ? `<span class="ph">${o.ph}</span>` : '';
+  const inner = `<div class="${cls}"${T(id)} style="${o.w ? `flex:none;width:${o.w}px;` : ''}${o.h ? `height:${o.h}px;` : ''}${o.st || ''}">${ph}<span class="v">${esc(val)}</span>${o.cal ? `<span class="c1-dd">${ICO.cal}</span>` : ''}${o.drop ? '<span class="c1-dd">▾</span>' : ''}${o.dots ? `<span class="c1-dd"${o.dots === true ? '' : T(o.dots)}>…</span>` : ''}${o.x ? '<span class="c1-dd">✕</span>' : ''}${o.open ? '<span class="c1-dd">⧉</span>' : ''}</div>`;
+  return label == null ? inner : `<div class="c1-row"><label style="${o.lw ? `width:${o.lw}px;` : ''}${o.lst || ''}">${label}</label>${inner}${o.after || ''}</div>`;
+}
+function chk(id, label, on, o = {}) { return `<div class="c1-chk ${o.cls || ''}"${T(id)}><i>${on ? '✓' : ''}</i>${label ? `<span>${label}</span>` : ''}</div>`; }
+function seg(items, active) { return `<div class="c1-seg">${items.map(([id, l]) => `<span class="${l === active ? 'on' : ''}"${T(id)}>${l}</span>`).join('')}</div>`; }
+function dlg(title, body, o = {}) {
+  const l2 = o.l2 ? ' l2' : '';
+  return `${o.noShade ? '' : `<div class="c1-shade${l2}"></div>`}<div class="c1-win c1-dlg${l2}" style="left:${o.left}px;top:${o.top}px;width:${o.w}px;${o.h ? `height:${o.h}px;` : ''}">${tb(title, {close: o.close, star: o.star, big: o.big})}<div class="c1-body">${body}</div></div>`;
+}
+function grid(cols, rows, o = {}) {
+  return `<table class="c1-grid ${o.cls || ''}"><thead><tr>${cols.map(c => `<th class="${c.r ? 'r' : ''}" style="${c.w ? `width:${c.w}px` : ''}">${c.h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr${T(r.t)} class="${r.sel ? 'sel' : ''} ${r.red ? 'red' : ''}">${r.c.map((v, i) => `<td class="${cols[i] && cols[i].r ? 'r' : ''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function question(text, buttons, o = {}) {
+  const icon = o.warn
+    ? '<svg viewBox="0 0 60 54" width="66" height="60"><path d="M30 3L57 51H3z" fill="#fff" stroke="#e8902a" stroke-width="3" stroke-linejoin="round"/><path d="M30 19v18" stroke="#e8902a" stroke-width="4"/><circle cx="30" cy="44" r="2.6" fill="#e8902a"/></svg>'
+    : '<svg viewBox="0 0 60 60" width="62" height="62"><circle cx="30" cy="30" r="27" fill="#fff" stroke="#4b8bd0" stroke-width="3"/><path d="M22 23a8 8 0 1 1 11 7.5c-2 1-3 2-3 4.5v2" fill="none" stroke="#4b8bd0" stroke-width="3.5" stroke-linecap="round"/><circle cx="30" cy="44" r="2.4" fill="none" stroke="#4b8bd0" stroke-width="2.4"/></svg>';
+  const btns = o.col
+    ? `<div style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:8px">${buttons.map(([id, l, y]) => btn(id, l, '', {sm: 1, y, w: 300})).join('')}</div>`
+    : `<div style="display:flex;gap:10px;justify-content:flex-end">${buttons.map(([id, l, y]) => btn(id, l, '', {sm: 1, y, w: 86})).join('')}</div>`;
+  return `${o.noShade ? '' : `<div class="c1-shade${o.l2 ? ' l2' : ''}"></div>`}<div class="c1-win c1-dlg c1-q${o.l2 ? ' l2' : ''}" style="left:${o.left}px;top:${o.top}px;width:${o.w || 480}px"><div class="c1-body" style="padding:22px 22px 18px">${o.close ? '<span class="qx">✕</span>' : ''}<div style="display:flex;gap:22px;align-items:flex-start;margin-bottom:16px">${icon}<div class="qt">${text}</div></div>${btns}</div></div>`;
+}
+
+/* Главное окно программы: панель разделов слева (порядок и названия — по скриншотам) */
+const SECTIONS = [['main', 'Главное'], ['crm', 'CRM и маркетинг'], ['sales', 'Продажи'], ['buy', 'Закупки'], ['wh', 'Склад и доставка'], ['cash', 'Казначейство'], ['nsi', 'НСИ и администрирование'], ['ext', 'Дополнительно'], ['bitrix', '1С-Битрикс'], ['claims', 'Претензии']];
+function desk(active, inner, o = {}) {
+  return `<div class="d1"><div class="d1-top"><span class="d1-logo">1С</span><span class="d1-app">1С:Комплексная автоматизация 2</span><span class="d1-search">Поиск Ctrl+Shift+F</span><span class="d1-user">${SELLER}</span></div>
+  <div class="d1-tabs"><span class="${o.tab ? '' : 'on'}">⌂ Начальная страница</span>${o.tab ? `<span class="on">${o.tab} ✕</span>` : ''}</div>
+  <div class="d1-main"><nav class="d1-nav">${SECTIONS.map(([k, l]) => `<div class="d1-sec ${k === active ? 'on' : ''}"${T('sec-' + k)}><i class="i-${k}"></i>${l}</div>`).join('')}</nav><div class="d1-work">${inner || ''}</div></div></div>`;
+}
+function panel(cols) {
+  return `<div class="d1-panel">${cols.map(col => `<div>${col.map(([h, items]) => `<div class="d1-grp">${h ? `<h5>${h}</h5>` : ''}${items.map(([id, l, b]) => `<a${T(id)} class="${b ? 'b' : ''}">${l}</a>`).join('')}</div>`).join('')}</div>`).join('')}</div>`;
+}
+const P_SALES = panel([
+  [[null, [[null, 'Отчеты по продажам'], [null, 'Помощник продаж']]], ['НСИ продаж', [[null, 'Клиенты'], [null, 'Договоры с клиентами'], [null, 'Индивидуальные соглашения с клиентами']]], ['Оптовые продажи', [[null, 'Заказы клиентов', 1], [null, 'Документы продажи (все)', 1], [null, 'Возвраты товаров от клиентов'], [null, 'Реализации товаров и услуг']]]],
+  [['Розничные продажи', [['cmd-rmk', 'Рабочее место кассира', 1], ['cmd-skupka', 'Скупка товаров (сн)', 1], [null, 'Приходные кассовые ордера', 1], [null, 'Расходные кассовые ордера', 1], ['cmd-checks', 'Чеки ККМ'], [null, 'Отчеты о розничных продажах'], [null, 'Отчеты о розничных возвратах']]]]
+]);
+const P_CRM = panel([
+  [[null, [[null, 'Отчеты по CRM и маркетингу'], [null, 'Настройки и справочники']]], ['НСИ продаж', [[null, 'Клиенты'], [null, 'Типовые соглашения с клиентами'], [null, 'Сегменты клиентов'], [null, 'Виды подарочных сертификатов']]], ['Цены и скидки', [[null, 'Цены (прайс-лист)', 1], [null, 'Скидки (наценки)'], ['cmd-bonus', 'Начисления и списания бонусных баллов']]]],
+  [['CRM', [[null, 'Претензии']]], ['Посетители', [[null, 'Подсчеты посетителей'], [null, 'Счетчики подсчета посетителей']]]]
+]);
+const P_CLAIMS = panel([[[null, [['cmd-claim', 'Претензия покупателя'], [null, 'История статусов претензий покупателя (сн)'], [null, 'Метки претензий покупателей (сн)']]]]]);
+const P_WH = panel([
+  [[null, [[null, 'Отчеты по складу'], [null, 'Настройки и справочники']]], ['Внутреннее товародвижение', [[null, 'Внутренние документы (все)', 1], [null, 'Заказы на перемещение']]], ['Ордерный склад', [[null, 'Приемка', 1], ['cmd-ship', 'Отгрузка', 1], [null, 'Складские ордера']]]],
+  [['Излишки, недостачи, порча', [[null, 'Пересчеты товаров', 1], [null, 'Складские акты']]], ['Управление доставкой', [[null, 'Доставка', 1], [null, 'Транспортные средства']]]]
+]);
+
+/* Окно документа/списка внутри рабочей области */
+function form(title, body, o = {}) {
+  return `<div class="c1-form">${tb(title, {nav: 1, close: o.close})}${o.links ? `<div class="c1-links">${o.links.map(([id, l, on]) => `<span class="${on ? 'on' : ''}"${T(id)}>${l}</span>`).join('')}</div>` : ''}<div class="c1-body">${body}</div>${o.over || ''}</div>`;
+}
+function bar(items) { return `<div class="c1-tool">${items.join('')}</div>`; }
+function ibtn(id, ico, drop) { return `<div class="c1-btn ib"${T(id)}>${ico}${drop ? '<em>▾</em>' : ''}</div>`; }
+function menu(left, top, items, o = {}) {
+  return `<div class="c1-menu" style="left:${left}px;top:${top}px;${o.w ? `width:${o.w}px` : ''}">${items.map(([id, l, hl]) => `<div class="${hl ? 'hl' : ''}"${T(id)}>${l}</div>`).join('')}</div>`;
+}
+
+/* ===== РМК (форма «Продажа»): раскладка по скриншотам — одна и та же во всех кадрах ===== */
+function jewel(kind = 'ring') {
+  const g = '#c99a3c';
+  if (kind === 'chain') return `<svg class="jw" viewBox="0 0 120 120" width="150" height="150"><path d="M18 26 Q60 112 102 26" fill="none" stroke="${g}" stroke-width="5" stroke-dasharray="7 4"/><circle class="gem" cx="60" cy="74" r="9" fill="${g}"/></svg>`;
+  if (kind === 'earring') return `<svg class="jw" viewBox="0 0 120 120" width="150" height="150"><circle cx="44" cy="38" r="12" fill="none" stroke="${g}" stroke-width="5"/><circle cx="78" cy="38" r="12" fill="none" stroke="${g}" stroke-width="5"/><path class="gem" d="M44 56l9 14-9 18-9-18z M78 56l9 14-9 18-9-18z" fill="#9fd0ee" stroke="#3d8fbf"/></svg>`;
+  if (kind === 'bracelet') return `<svg class="jw" viewBox="0 0 120 120" width="150" height="150"><ellipse cx="60" cy="62" rx="40" ry="26" fill="none" stroke="#e3c46a" stroke-width="8"/><g class="gem" fill="#eef8ff" stroke="#9cc6e0"><circle cx="30" cy="54" r="5"/><circle cx="45" cy="44" r="5"/><circle cx="60" cy="40" r="5"/><circle cx="75" cy="44" r="5"/><circle cx="90" cy="54" r="5"/></g></svg>`;
+  return `<svg class="jw" viewBox="0 0 120 120" width="150" height="150"><ellipse cx="60" cy="72" rx="32" ry="30" fill="none" stroke="${g}" stroke-width="7"/><path class="gem" d="M48 30h24l8 10-20 18-20-18z" fill="#d6ecff" stroke="#6aa5d1" stroke-width="1.5"/></svg>`;
+}
+/* s: items [{n,ch,q,p,d,pct,img}], card {ph,name,bal}, bon, manual, adv, title, dlg, msg, tip */
+function rmk(s = {}) {
+  const items = s.items || [];
+  const sum = items.reduce((a, x) => a + x.p * (x.q || 1), 0);
+  const disc = items.reduce((a, x) => a + (x.d || 0), 0) + (s.manual || 0);
+  const bon = s.bon || 0, adv = s.adv || 0;
+  const pay = Math.max(0, sum - disc - bon);
+  const cur = items[items.length - 1];
+  const md = (x, i) => (x.d || 0) + (i === items.length - 1 ? (s.manual || 0) : 0);
+  const rows = items.map((x, i) => ({sel: i === items.length - 1, c: [i + 1, esc(x.n), esc(x.ch || ''), (x.q || 1).toFixed(3).replace('.', ','), fmt(x.p), fmt(x.p * (x.q || 1) - md(x, i))]}));
+  const cd = cur ? md(cur, items.length - 1) : 0, cpct = cur ? Math.round(cd / cur.p * 100) : 0;
+  while (rows.length < 4) rows.push({c: ['', '', '', '', '', '']});
+  const top = [btn('new', 'Новый чек', 'Ctrl+F12'), btn('ret', 'Возврат по чеку', 'Ctrl+Shift+F5'), btn('ret2', 'Возврат без ч…', 'Ctrl+Shift+F6'), btn('bc', 'Штрихкод', 'F7'), btn('card', 'Считать карту', 'Ctrl+Alt+F7'), btn('find', 'Поиск', 'Ctrl+Shift+F2'), btn('hist', 'История продаж', 'Z'), btn('chkcert', 'Проверить сертификат'), btn('stock', 'Остатки<br>Другие размеры'), btn('why', 'Почему<br>не купили'), btn('pkg', '', '', {ico: ICO.pack, cls: 'pk'})];
+  return `<div class="c1-win full rmk">${tb(s.title || `Продажа (Кассир: ${SALON}, Продавец: ${SALON})`)}
+  <div class="top">${top.join('')}<span class="more">${btn(null, 'Еще ▾', '', {sm: 1})}</span></div>
+  <div class="mid">
+    <div class="info">
+      <div>Продавец (физ лицо): <b>${s.seller || SELLER}</b></div>
+      <div class="line">${cur ? `${cur.q || 1} x ${fmt0(cur.p)}${cd ? ` - <span class="c1-link"${T('disc')}>${fmt0(cd)} ( ${s.manual ? cpct : cur.pct}% )</span>` : ''} = ${fmt0(cur.p - cd)}` : ''}</div>
+    </div>
+    <div class="cardbox">
+      ${s.card ? `<div><span>Карта:</span><span class="c1-link">${s.card.ph}(${s.card.name})</span></div><div><span>Баллы:</span><span class="c1-link">${fmt0(s.card.bal)}</span></div>` : ''}
+      <div><span>Промокод:</span><span class="c1-link">&lt;Ввести промокод&gt;</span></div>
+      ${s.card ? `<div><span></span><span class="c1-link"${T('accrue')}>&lt;Начислить бонусные баллы&gt;</span></div>` : ''}
+      ${adv ? `<div class="adv">Зачёт аванса по скупке: ${fmt(adv)}</div>` : ''}
+    </div>
+    <div class="photo">${cur && cur.img ? jewel(cur.img) : ''}</div>
+    <div class="sum"><div><span>Всего:</span><span>${fmt(sum)}</span></div><div><span>Скидка:</span><span>${fmt(disc)}</span></div><div><span>Бонусы к<br>списанию:</span><span>${fmt(bon)}</span></div><div class="pay"><span>К оплате:</span><span>${fmt(pay)}</span></div></div>
+  </div>
+  <div class="tbl">${grid([{h: '#', w: 34}, {h: 'Номенклатура'}, {h: 'Характеристика', w: 230}, {h: 'Количество', w: 110, r: 1}, {h: 'Цена', w: 120, r: 1}, {h: 'Сумма', w: 120, r: 1}], rows)}</div>
+  <div class="bot">
+    ${btn('kkm', 'Операции с ККМ', 'Ctrl+Shift+F11')}${btn('calc', 'Рассчитать скидки', 'Ctrl+Shift+F4')}${btn('ser', 'Указать серии', 'Ctrl+Alt+F10', {dis: 1})}${btn('mixed', 'Смешанная оплата', 'Ctrl+Shift+F10')}${btn('cash', 'Оплатить наличными', 'Ctrl+Shift+F7')}${btn('close', 'Закрыть', '', {c: 1})}
+    ${btn('other', 'Прочие операции', 'Ctrl+Shift+F12')}${btn(null, '', '', {blank: 1})}${btn('manual', 'Ручные скидки', 'Ctrl+Alt+F11', {cls: 'grey'})}${btn('skupka', 'Выбрать скупку')}${btn('paycert', 'Оплатить сертификатом', 'Ctrl+Shift+F9')}${btn('bonus', 'Списать бонусные баллы', '', {p: 1})}
+  </div>
+  ${s.msg ? `<div class="c1-msgs"><b>Сообщения:</b><div>— ${s.msg}</div></div>` : ''}
+  </div>${s.dlg || ''}`;
+}
+function numpad(right) {
+  const k = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', ',', 'C'];
+  return `<div class="npad">${k.map((x, i) => btn(null, `<b>${x}</b>`, '', {cls: 'nk', st: `grid-column:${i % 3 + 1};grid-row:${Math.floor(i / 3) + 1}`})).join('')}${right}</div>`;
+}
+function sendRow() { return `<div class="sendrow">${btn(null, 'Отправить SMS', 'Ctrl+Shift+S')}${btn(null, 'Отправить E-mail', 'Ctrl+Shift+E')}${btn(null, 'Не отправлять', 'Ctrl+Shift+N', {p: 1})}</div><div class="sendrow2"><span>💬</span>${fld(null, null, '+7', {w: 230})}<span>✉</span>${fld(null, null, '', {w: 230})}</div>`; }
+function mixed(o) {
+  const left = o.topay - (o.cash || 0) - (o.certs || 0) - (o.skup || 0);
+  return dlg('Смешанная оплата', `
+    <div class="mrow"><span>К оплате:</span><b class="big">${fmt(o.topay)}</b></div>
+    <div class="mrow"><span>Наличные:</span>${fld('mx-in', null, o.cash ? fmt0(o.cash) : '0', {y: 1, big: 1, right: 1, focus: o.focus, w: 420})}</div>
+    <div class="mrow"><span>Сертификаты:</span><b>${o.certs ? fmt(o.certs) : ''}</b></div>
+    <div class="mrow"><span>Оплачено скупкой:</span><b>${o.skup ? fmt(o.skup) : ''}</b></div>
+    <div class="mrow"><span>Осталось доплатить:</span><b class="big ${left > 0 ? 'c1-red' : 'c1-green'}">${fmt(Math.max(0, left))}</b></div>
+    ${numpad(`${btn(null, 'Отменить оплату', '', {st: 'grid-column:4;grid-row:1'})}${btn('mx-cert', 'Оплатить подарочным сертификатом', 'Ctrl+Shift+F9', {st: 'grid-column:5;grid-row:1'})}${btn('mx-bon', 'Оплатить бонусными баллами', 'Ctrl+Shift+F10', {st: 'grid-column:5;grid-row:2'})}${btn('mx-print', 'Пробить чек', 'Alt+F2', {y: 1, cls: 'pr', st: 'grid-column:4;grid-row:2/4'})}`)}
+    ${sendRow()}`, {left: 330, top: 6, w: 560});
+}
+
+/* ===== Справочник примеров ===== */
+const RING = {n: 'Кольцо из золота 585 с фианитами', ch: '9125022949647/2,15/17.0', p: 18990, d: 3798, pct: 20, img: 'ring'};
+const EAR = {n: 'Серьги из золота 585 с топазами', ch: '9125022951230/3,40', p: 22400, d: 4480, pct: 20, img: 'earring'};
+const CHAIN = {n: 'Цепь из золота 585, плетение якорное', ch: '9125022960011/4,10/50', p: 9900, d: 0, pct: 0, img: 'chain'};
+const PEND = {n: 'Подвеска из серебра 925 с эмалью', ch: '9125022970022/1,80', p: 7490, d: 0, pct: 0, img: 'chain'};
+const BRAC = {n: 'Браслет из золота 750 с бриллиантами', ch: '9125022980033/12,6/18.0', p: 389000, d: 0, pct: 0, img: 'bracelet'};
+const NEWRING = {n: 'Кольцо из золота 585', ch: '9125022990044/3,05/18.0', p: 24990, d: 0, pct: 0, img: 'ring'};
+const BOX = {n: 'Футляр бархатный для кольца', ch: '', p: 350, d: 0, pct: 0};
+
+/* ===== Экраны 1С, воспроизведённые по скриншотам инструкций ===== */
+const HOME = `<div style="display:grid;grid-template-columns:1fr 330px;height:100%">
+  <div style="padding:10px 16px;border-right:1px solid #e5e5e5">${tb('Начальная страница', {nav: 1, star: false})}<div class="c1-gh" style="margin-top:0">Мои задачи</div>${bar([btn(null, 'Открыть', '', {sm: 1, dis: 1}), btn(null, 'Сгруппировать по ▾', '', {sm: 1}), btn(null, 'К исполнению', '', {sm: 1, dis: 1})])}${grid([{h: 'Задача'}], [{c: ['']}, {c: ['']}, {c: ['']}])}</div>
+  <div style="padding:14px 16px"><div class="c1-gh" style="margin-top:0">Текущие дела</div><div style="font-size:13px;margin:6px 0 4px">Распоряжения на отгрузку</div>
+  <div style="display:flex;flex-direction:column;gap:3px;padding-left:10px;font-size:12.5px"><span class="c1-link"${T('home-ship')}>${SALON} (1)</span><span class="c1-link">Центральный склад (4)</span></div>
+  <div style="font-size:13px;margin:12px 0 4px">Распоряжения на поступление</div><div style="padding-left:10px;font-size:12.5px"><span class="c1-link">${SALON} (2)</span></div></div></div>`;
+
+const S = {
+  /* --- вход в РМК (rmk 01–03) --- */
+  login: (emp, pin, focus) => dlg('Выбор менеджера РМК', `<div class="c1-green" style="font-weight:700;margin:2px 0 10px">${SALON}</div>
+    ${fld('login-emp', 'Сотрудник:', emp, {lw: 90, y: !emp, dots: 'login-dots', x: 1, lst: 'font-weight:700'})}
+    ${fld('login-pin', 'Пин-код:', pin, {lw: 90, focus, lst: 'font-weight:700'})}
+    <div style="text-align:right;margin-top:8px">${btn('login-go', 'Войти', '', {sm: 1, y: 1, w: 90})}</div>`, {left: 380, top: 70, w: 470}),
+  emps: sel => dlg('Выберите менеджера', grid([{h: 'Сотрудник'}], [{t: 'emp-1', sel, c: [`<b>${SELLER}</b>`]}, {c: ['Смирнова Ирина Павловна']}, {c: ['Ким Дарья Олеговна']}, {c: ['']}, {c: ['']}]) + `<div style="text-align:right;margin-top:14px">${btn('emp-ok', 'Выбрать', '', {sm: 1, y: 1, w: 100})}</div>`, {left: 360, top: 230, w: 540, l2: 1}),
+  /* --- штрихкод (rmk 04, stock 03) --- */
+  barcode: (v, focus, o = {}) => dlg('Введите штрихкод', fld('bc-in', null, v, {y: 0, focus, st: 'font-size:17px;min-height:34px;border-color:#e7c64a'}) + `<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">${btn('bc-ok', 'OK', '', {sm: 1, y: 1, w: 70})}${btn(null, 'Отмена', '', {sm: 1, w: 90})}</div>`, {left: o.left || 400, top: o.top || 250, w: 460, l2: o.l2}),
+  /* --- скидки по строке (rmk 06) --- */
+  discs: () => dlg('Применённые скидки (наценки) для строки', `${fld(null, 'Номенклатура:', RING.n, {lw: 150, ro: 1, open: 1})}${fld(null, 'Характеристика:', RING.ch, {lw: 150, ro: 1, open: 1})}
+    <div class="c1-row"><label style="width:150px">Сумма скидки (наценки):</label>${fld(null, null, '3 798,00', {w: 120, ro: 1, right: 1})}<span style="color:#666">в том числе ручная:</span>${fld(null, null, '0,00', {w: 100, ro: 1, right: 1})}<span>руб.</span></div>
+    <div style="text-align:right">${btn(null, 'Еще ▾', '', {sm: 1})}</div>
+    ${grid([{h: 'Скидка (наценка) / Условия'}, {h: 'Сумма', r: 1, w: 120}], [{sel: 1, c: ['⊖ 📁 Корневая группа (умножение)', '3 798,00']}, {c: ['&nbsp;&nbsp;&nbsp;⊖ 📁 Скидка + Бонус (сложение)', '3 798,00']}, {c: ['&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Золото 20%', '3 798,00']}, {c: ['&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<s style="color:#d0021b">Упаковка в подарок от 5000</s>', '']}, {c: ['&nbsp;&nbsp;&nbsp;Округление суммы документа, точность 1', '0,00']}])}
+    <div class="c1-gh">Легенда</div><div style="font-size:12px;line-height:1.7"><span style="color:#1d8a44">Сумма</span> — Скидка назначена вручную<br><span style="color:#1d8a44;text-decoration:line-through">Сумма</span> — Скидку можно назначить вручную<br><span style="color:#d0021b;text-decoration:line-through">Сумма</span> — Условия не выполнены</div>`, {left: 300, top: 40, w: 640, close: 'disc-close'}),
+  /* --- оплата наличными (rmk 08) --- */
+  cash: (topay, got, focus) => {
+    const g = Number(String(got || '').replace(/\D/g, '')) || 0;
+    return dlg('Оплата наличными', `<div class="mrow"><span>К оплате:</span><b class="big">${fmt(topay)}</b></div>
+      <div class="mrow"><span>Наличными:</span>${fld('cash-in', null, got || '', {y: 1, big: 1, right: 1, focus, w: 330})}</div>
+      <div class="mrow"><span>Сдача:</span><b class="big" style="color:#3a6ea5">${fmt(g > topay ? g - topay : 0)}</b></div>
+      <div class="npad" style="grid-template-columns:repeat(3,92px) 128px">${['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', ',', 'C'].map((x, i) => btn(null, `<b>${x}</b>`, '', {cls: 'nk', st: `grid-column:${i % 3 + 1};grid-row:${Math.floor(i / 3) + 1}`})).join('')}${btn(null, 'Закрыть', '', {st: 'grid-column:4;grid-row:1'})}${btn(null, '', '', {blank: 1, st: 'grid-column:4;grid-row:2'})}${btn('cash-print', 'Пробить чек', 'Alt+F2', {y: 1, cls: 'pr', st: 'grid-column:4;grid-row:3/5'})}</div>${sendRow()}`, {left: 400, top: 6, w: 450});
+  },
+  /* --- остатки (stock 02, 04) --- */
+  stock: (q, found, focus) => `<div class="c1-win" style="left:40px;top:60px;width:1120px;height:440px;z-index:6">${tb(`${SALON}: Форма отображения остатков других размеров (сн)`, {star: false})}<div class="c1-body" style="display:grid;grid-template-columns:1fr 52px;gap:8px">
+    <div><div style="display:flex;gap:6px">${fld('stock-in', null, q, {ph: 'Введите артикул', st: 'border-color:#e7c64a', focus})}${btn('stock-go', 'Поиск', '', {sm: 1, g: 1, w: 70})}</div>
+    ${found ? `<div style="background:#e8eef7;color:#2b56a8;font-size:15px;padding:3px 6px;margin:6px 0">${RING.n}</div>` : '<div style="height:30px"></div>'}
+    ${grid([{h: 'Характеристика'}, {h: 'Размер', w: 70}, {h: 'Остаток', w: 70, r: 1}, {h: 'Резерв', w: 70, r: 1}, {h: 'Магазин'}, {h: 'Цена', w: 100, r: 1}, {h: 'Цена (со скидкой)', w: 130, r: 1}], found ? [{sel: 1, c: ['9125022949647/2,15/16.5', '16.5', '1', '', SALON, '18 990,00', '15 192,00']}, {c: ['9125022949647/2,15/17.0', '17.0', '1', '1', SALON, '18 990,00', '15 192,00']}, {c: ['9125022949647/2,20/18.0', '18.0', '3', '', 'Центральный склад', '18 990,00', '15 192,00']}, {c: ['9125022949647/2,25/18.5', '18.5', '1', '', 'Другой салон сети', '18 990,00', '15 192,00']}] : [{c: ['', '', '', '', '', '', '']}, {c: ['', '', '', '', '', '', '']}])}</div>
+    <div style="display:flex;flex-direction:column;gap:6px">${btn('stock-bc', '', '', {ico: ICO.scan, h: 40})}${btn(null, '◆', '', {h: 34, st: 'color:#3a8fd9'})}${btn(null, '◆', '', {h: 34, st: 'color:#3a8fd9'})}${btn(null, '✕', '', {h: 34})}</div></div></div>`,
+  /* --- почему не купили (rmk 30) --- */
+  why: (txt, focus) => dlg('Сообщить причину отказа от покупки', `<div style="text-align:right">${btn(null, 'Еще ▾', '', {sm: 1})}</div>
+    <div style="color:#1d8a44;font-size:22px;font-weight:700;margin:6px 0">Консультировали гостя и гость не купил?</div>
+    <div style="font-size:17px;font-weight:700;line-height:1.3">Напишите конкретные причины, почему не получилось осуществить продажу.</div>
+    <div style="font-size:17px;font-weight:700;line-height:1.3;margin:8px 0">Нам очень нужна эта информация, чтобы улучшить сервис в наших магазинах!</div>
+    <div class="c1-in ${focus ? 'focus' : ''}"${T('why-in')} style="height:140px;align-items:flex-start;padding-top:6px;border-color:#e7c64a"><span class="v" style="white-space:normal">${esc(txt || '')}</span></div>
+    <div style="text-align:center;margin-top:12px">${btn('why-send', 'Отправить', '', {y: 1, w: 180, st: 'font-size:17px'})}</div>`, {left: 360, top: 10, w: 520}),
+  /* --- считывание карты (rmk 12, 13) --- */
+  phone: (v, focus) => dlg('Считывание карты лояльности', `<div style="text-align:right">${btn(null, 'Еще ▾', '', {sm: 1})}</div>${fld('ph-in', null, v || '+7 (   )    -  -', {y: 1, big: 1, center: 1, focus, st: 'font-size:24px;margin-top:8px'})}<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">${btn(null, 'Закрыть', '', {sm: 1, w: 110})}${btn('ph-ok', 'Применить', '', {sm: 1, y: 1, w: 110})}</div>`, {left: 360, top: 150, w: 460}),
+  reg: o => dlg('Регистрация клиента', `<div style="text-align:right">${btn(null, 'Еще ▾', '', {sm: 1})}</div>
+    ${fld(null, 'Телефон*:', '79001337777', {lw: 200, ro: 1, lst: 'color:#999'})}
+    ${fld(null, 'Email:', '', {lw: 200})}
+    ${fld('reg-last', 'Фамилия*:', o.last || '', {lw: 200, req: !o.last, focus: o.focus})}
+    ${fld(null, 'Имя*:', o.rest ? 'Мария' : '', {lw: 200, req: !o.rest})}
+    ${fld(null, 'Отчество*:', o.rest ? 'Сергеевна' : '', {lw: 200, req: !o.rest})}
+    ${fld(null, 'Дата рождения*:', o.rest ? '14.03.1991' : '', {lw: 200, req: !o.rest, w: 130, cal: 1})}
+    ${fld(null, 'Пол*:', o.rest ? 'Женский' : '', {lw: 200, req: !o.rest, drop: 1})}
+    ${fld(null, 'Магазин*:', SALON, {lw: 200, drop: 1, open: 1})}
+    <div class="c1-row"><label style="width:200px">Не печатать бумажные чеки:</label>${chk(null, '', false)}</div>
+    <div class="c1-row"><label style="width:200px">Согласие на обработку персональных данных:</label>${chk('reg-consent', '', o.consent)}</div>
+    <div class="c1-row"><label style="width:200px">Согласие на получение рекламной рассылки:</label>${chk(null, '', false)}</div>
+    <div style="color:#555;margin:4px 0 10px">* - поля, обязательные к заполнению</div>
+    <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:6px">${btn('reg-anketa', '🖨 Распечатать анкету покупателя', '', {sm: 1})}${btn('reg-save', 'Зарегистрировать', '', {sm: 1, g: 1})}${btn(null, '🖨 Распечатать согласие на обработку персональных да…', '', {sm: 1})}${btn('reg-exit', '➜ Выйти', '', {sm: 1})}</div>`, {left: 330, top: 6, w: 600}),
+  printDoc: (kind, o = {}) => `<div class="c1-win" style="left:150px;top:20px;width:900px;height:670px;z-index:${o.z || 9}">${tb('Печать документа', {star: false, close: 'pp-close'})}<div class="c1-body"><div class="c1-tool">${btn('pp-print', '🖨 Печать', '', {sm: 1, y: 1})}${btn(null, '🔍', '', {sm: 1})}<span style="color:#666">Копий:</span>${fld(null, null, '1', {w: 50})}${btn(null, '💾', '', {sm: 1})}${btn(null, 'Σ ▾', '', {sm: 1})}</div>
+    <div class="c1-print">${kind === 'anketa'
+      ? '<h6>АНКЕТА ВЛАДЕЛЬЦА НАКОПИТЕЛЬНО-ДИСКОНТНОЙ КАРТЫ</h6><p>Уважаемый покупатель! Заполняя анкету, вы даёте согласие на обработку персональных данных в соответствии с Федеральным законом № 152-ФЗ «О персональных данных».</p><p style="margin-top:16px">ФАМИЛИЯ* &nbsp;И В А Н О В А</p><p>ИМЯ* &nbsp;М А Р И Я</p><p>ОТЧЕСТВО* &nbsp;С Е Р Г Е Е В Н А</p><p>ПОЛ* &nbsp;[X] Ж &nbsp;[ ] М &nbsp;&nbsp;&nbsp; ДАТА РОЖДЕНИЯ* &nbsp;14 / 03 / 1991</p><p>Мобильный телефон* &nbsp;+ 7 9 0 0 1 3 3 7 7 7 7</p><p style="margin-top:60px">Поля, отмеченные (*), обязательны к заполнению</p><p style="text-align:right;margin-top:20px">Личная подпись* ______________________</p>'
+      : '<p style="margin-left:55%">от _______________________________<br>(Ф.И.О. субъекта персональных данных)</p><h6>Согласие<br>субъекта персональных данных на поручение оператором другому лицу<br>обработки персональных данных</h6><p>___________________________________________, _______ года рождения, паспорт ________ выдан ______________, в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных» даю согласие на обработку моих персональных данных…</p><p style="margin-top:220px;text-align:right">Подпись ______________________</p>'}</div></div></div>`,
+  /* --- бонусы (rmk 19–24) --- */
+  bonus: () => dlg('Списание бонусных баллов', `<div style="display:flex;justify-content:space-between">${btn('bon-pay', 'Оплатить баллами', '', {sm: 1, y: 1})}<span style="display:flex;gap:6px">${btn(null, 'Еще ▾', '', {sm: 1})}${btn(null, '?', '', {sm: 1})}</span></div>
+    <p style="font-weight:700;margin:10px 0;font-size:13.5px">Максимальная сумма оплаты составляет 8 346,00 руб. или 8 346,00 балла</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><div style="font-weight:700;margin-bottom:4px;font-size:14px">Сумма оплаты:</div>${fld(null, null, '8 346,00', {big: 1, right: 1, st: 'border-color:#e7c64a'})}</div><div><div style="font-weight:700;margin-bottom:4px;font-size:14px">Количество списываемых баллов:</div>${fld(null, null, '8 346,00', {big: 1, right: 1})}</div></div>
+    <div style="margin:12px 0 6px;color:#555">Остатки бонусных баллов:</div>` + grid([{h: 'Период'}, {h: 'Остаток, баллов', r: 1, w: 160}], [{sel: 1, c: ['<b>Сейчас</b>', '<b>12 400,00</b>']}, {c: ['Списание через 355 дней: 12 400 баллов', '']}, {c: ['', '']}]), {left: 360, top: 60, w: 560}),
+  accrue: (v, focus) => dlg('Введите количество', `${fld('acc-in', null, v, {right: 1, focus, st: 'border-color:#e7c64a'})}<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">${btn('acc-ok', 'OK', '', {sm: 1, y: 1, w: 60})}${btn(null, 'Отмена', '', {sm: 1})}</div>`, {left: 440, top: 230, w: 300}),
+  /* --- сертификаты (cert 01–15) --- */
+  certShk: (v, focus) => dlg('Введите ШК сертификата', `${fld('cs-in', null, v, {focus, st: 'border-color:#e7c64a;font-size:15px;min-height:30px'})}<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">${btn('cs-ok', 'OK', '', {sm: 1, y: 1, w: 70})}${btn(null, 'Отмена', '', {sm: 1, w: 90})}</div>`, {left: 380, top: 220, w: 520}),
+  certInfo: () => question(`<div style="font-size:22px;margin-bottom:12px">Данные сертификата 1000000389920</div>Статус - Активирован<br>Организация - ИП (организация салона)<br>Номинал - 5 000<br>Остаток - 5 000<br>Дата продажи - 29.01.2026 11:59:20<br>Магазин - ${SALON}`, [['ci-ok', 'OK', 1]], {warn: 1, close: 1, left: 330, top: 150, w: 600}),
+  certPay: list => dlg('Оплата подарочными сертификатами', `${btn('cp-move', 'Перенести в документ', '', {sm: 1, y: 1})}<div style="color:#2b56a8;font-size:12px;margin:8px 0">🪪 Считывание подарочного сертификата может быть выполнено при помощи подключенного оборудования.</div>
+    <div class="c1-tool">${btn(null, '', '', {sm: 1, ico: ICO.up})}${btn(null, '', '', {sm: 1, ico: ICO.dn})}${btn('cp-add', '▥ Ввести подарочный сертификат', '', {sm: 1})}<span style="margin-left:auto">${btn(null, 'Еще ▾', '', {sm: 1})}</span></div>
+    ${grid([{h: 'Подарочный сертификат'}, {h: 'Номинал (руб.)', r: 1, w: 120}, {h: 'Остаток (руб.)', r: 1, w: 120}, {h: '', w: 30}, {h: 'К оплате (руб.)', r: 1, w: 130}], list ? [{sel: 1, c: ['1000000389920', '5 000,00', '5 000,00', '<span class="c1-green">✓</span>', '5 000,00']}, {c: ['', '', '', '', '']}, {c: ['', '', '', '', '']}, {c: ['', '', '', '', '']}] : [{c: ['', '', '', '', '']}, {c: ['', '', '', '', '']}, {c: ['', '', '', '', '']}, {c: ['', '', '', '', '']}])}
+    <div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:10px;color:#555">Оплачено сертификатами: ${fld(null, null, list ? '5 000,00' : '0,00', {w: 110, ro: 1, right: 1})} Осталось доплатить: ${fld(null, null, list ? '2 490,00' : '7 490,00', {w: 110, ro: 1, right: 1})}</div>`, {left: 230, top: 40, w: 740}),
+  certRead: (v, focus, o = {}) => dlg('Считывание подарочного сертификата', `<div style="color:#5b5b2a;font-weight:700;margin:2px 0 8px">Считайте подарочный сертификат при помощи сканера</div>${fld('cr-in', null, v, {focus, w: 420, st: 'border-color:#e7c64a;font-size:15px;min-height:30px'})}${o.nom != null ? `<div style="color:#2b56a8;font-weight:700;margin:14px 0 6px">Введите номинал сертификата</div><div class="c1-row"><label style="width:140px">Номинал сертификата:</label>${fld('cr-nom', null, o.nom, {w: 140, right: 1, focus: o.fNom, st: 'border-color:#e7c64a'})}${btn(null, 'Заполнить номинал', '', {sm: 1})}</div>` : ''}<div style="height:${o.nom != null ? 90 : 150}px"></div><div style="display:flex;gap:8px;justify-content:flex-end">${btn('cr-ok', 'Готово', '', {sm: 1, y: 1, w: 90})}${btn(null, 'Отмена', '', {sm: 1, w: 90})}${btn(null, '?', '', {sm: 1})}</div>`, {left: 380, top: 160, w: 480, l2: o.l2}),
+  other: () => dlg('Прочие операции', `<div class="c1-gh" style="margin-top:2px">Подарочные сертификаты</div><div style="display:flex;gap:8px">${btn('oth-sell', 'Продажа', 'Shift+F5', {w: 120})}${btn(null, 'Возврат', 'Alt+Shift+F5', {w: 120})}</div><div class="c1-gh">Прочее</div><div style="display:flex;gap:8px">${btn(null, 'Проверить количество', '', {w: 120})}${btn(null, 'Продолжить …', 'Shift+O', {w: 120})}</div><div class="c1-gh">Печать</div>${btn(null, 'Товарный чек', '', {w: 248})}`, {left: 480, top: 120, w: 290}),
+  /* --- упаковка (rmk 27–29) --- */
+  pkg: sel => {
+    const items = [['пакет фирменный 170*200*100 белый/черный', 0], ['75303/09 Мешочек', '#7a1f2b'], ['22205 Коробка', 0], ['120705 Коробка', 0], ['Коробка ювелирная', 0], ['Конверт "Be Why Not"', '#2b2b2b'], ['DK1101CN комплект АС', '#cfd8e0'], ['Футляр бархатный для кольца', '#7a1f2b'], ['Футляр', '#5a4632'], ['Мешочек', '#1f2a44']];
+    return `<div class="c1-shade"></div><div class="c1-win c1-dlg" style="left:60px;top:20px;width:1080px;height:680px">${tb(`Подбор упаковки в салоне ${SALON}`, {star: false})}<div class="c1-body"><div class="pkgs">${items.map(([n, c], i) => `<div class="pk1 ${sel && i === 7 ? 'on' : ''}"${T('pk-' + i)}>${c ? `<svg viewBox="0 0 76 70"><rect x="10" y="22" width="56" height="40" rx="3" fill="${c}"/><rect x="10" y="14" width="56" height="12" rx="3" fill="${c}" opacity=".75"/><circle cx="38" cy="42" r="6" fill="#f3d27a" opacity=".85"/></svg>` : '<svg viewBox="0 0 76 70"><text x="38" y="14" font-size="9" text-anchor="middle" fill="#888">Нет фотографии</text><text x="38" y="25" font-size="9" text-anchor="middle" fill="#888">товара</text><rect x="20" y="32" width="36" height="26" rx="4" fill="none" stroke="#999" stroke-width="2"/><circle cx="38" cy="45" r="7" fill="none" stroke="#999" stroke-width="2"/></svg>'}<span>${n}</span></div>`).join('')}</div>
+      <div style="height:150px"></div>
+      <div style="display:flex;align-items:center;gap:8px">${seg([[null, '1'], [null, '2'], [null, '3']], '1')}<b>Выбрано:</b><span>${sel ? 1 : '-'}</span></div>
+      ${sel ? '<div style="color:#1d8a44;font-weight:700;margin-top:8px">Футляр бархатный для кольца</div>' : '<div style="height:24px"></div>'}
+      <div style="display:grid;grid-template-columns:200px 220px;gap:4px;margin-top:6px;color:#2b56a8;font-weight:700"><span>Остаток:</span><span style="text-align:right;border-bottom:1px solid #ccc">${sel ? '14' : '-'}</span><span>Цена (без учета скидок):</span><span style="text-align:right;border-bottom:1px solid #ccc">${sel ? '350' : '-'}</span></div>
+      <div style="position:absolute;right:14px;bottom:12px;display:flex;gap:8px">${btn('pk-ok', 'Выбрать', '', {sm: 1, g: 1, w: 90})}${btn(null, 'Отмена', '', {sm: 1, y: 1, w: 90})}</div></div></div>`;
+  },
+  /* --- ручные скидки (manual 01–09) --- */
+  checks: (q, filtered) => desk('sales', form('Чеки ККМ', `${bar([`<span style="color:#666">Касса ККМ:</span>`, fld(null, null, '', {w: 160, drop: 1}), btn(null, ICO.plus + ' Создать ▾', '', {sm: 1}), btn(null, 'Создать на основании ▾', '', {sm: 1}), btn(null, '🖨 Печать ▾', '', {sm: 1}), btn(null, 'Отчеты ▾', '', {sm: 1}), `<span style="margin-left:auto"></span>`, fld('chk-search', null, q, {w: 220, ph: 'Поиск (Ctrl+F)', x: 1, focus: q && !filtered}), btn(null, '', '', {sm: 1, ico: ICO.find})])}
+    ${grid([{h: 'Номер', w: 120}, {h: 'Дата', w: 90}, {h: 'Тип документа', w: 110}, {h: 'Статус', w: 100}, {h: 'Касса ККМ'}, {h: 'Сумма документа', r: 1, w: 120}], (filtered ? [] : [{c: ['0201-020451', '12.11.2026', 'Чек ККМ', 'Пробит', `ККМ - ${SALON}`, '9 900,00']}]).concat([{t: 'row-chk', c: ['0201-020452', '12.11.2026', 'Чек ККМ', 'Отложен', `ККМ - ${SALON}`, '15 192,00']}]).concat(filtered ? [{c: ['', '', '', '', '', '']}, {c: ['', '', '', '', '', '']}] : [{c: ['0201-020453', '12.11.2026', 'Чек ККМ', 'Пробит', `ККМ - ${SALON}`, '7 490,00']}, {c: ['0201-020454', '12.11.2026', 'Чек ККМ', 'Пробит', `ККМ - ${SALON}`, '24 990,00']}]))}`), {tab: 'Чеки ККМ'}),
+  manual: (pct, done) => dlg('Назначение ручной скидки (наценки)', `<div style="display:flex;justify-content:space-between">${'<span style="display:flex;gap:6px">' + btn('md-ok', 'OK', '', {sm: 1, y: 1, w: 50}) + btn(null, 'Отмена', '', {sm: 1}) + '</span>'}<span style="display:flex;gap:6px">${btn(null, 'Еще ▾', '', {sm: 1})}${btn(null, '?', '', {sm: 1})}</span></div>
+    <div style="display:flex;gap:18px;margin:10px 0 6px"><span>◉ Скидка</span><span>○ Наценка</span></div>
+    <div class="c1-row"><label style="width:200px">Сумма без скидок и наценок:</label>${fld(null, null, '18 990,00', {w: 150, ro: 1, right: 1})}<span>руб.</span></div>
+    <div class="c1-row"><label style="width:200px">Максимальная ручная скидка:</label>${fld(null, null, '15 192,00', {w: 150, ro: 1, right: 1})}${fld(null, null, '80,00', {w: 110, ro: 1, right: 1})}<span>%</span></div>
+    <div class="c1-row"><label style="width:200px">Ручная скидка:</label>${fld(null, null, done ? '759,60' : '0,00', {w: 150, right: 1, drop: 1, st: 'border-color:#e7c64a'})}${fld('md-pct', null, pct || '0,00', {w: 110, right: 1, focus: pct && !done, drop: 1})}<span>%</span></div>
+    <div class="c1-row"><label style="width:200px">Автоматическая скидка:</label>${fld(null, null, '3 798,00', {w: 150, ro: 1, right: 1})}<span>руб.</span></div>
+    <div class="c1-row"><label style="width:200px">Сумма со скидками и наценками:</label>${fld('md-total', null, done ? '14 432,40' : '15 192,00', {w: 150, right: 1, drop: 1})}<span>руб.</span></div>`, {left: 360, top: 140, w: 560}),
+  /* --- 115-ФЗ (rmk 25) --- */
+  fz: o => `<div class="c1-shade"></div><div class="c1-win c1-dlg" style="left:260px;top:6px;width:680px;height:706px">${tb('Анкета физического лица (№115-ФЗ)')}<div class="c1-body"><div class="c1-tabs"><div class="c1-tab on">Анкета</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px">
+      <div>${fld('fz-last', 'Фамилия', o.last || '', {lw: 110, y: 1, focus: o.fLast})}${fld(null, 'Имя', o.last ? 'Сергей' : '', {lw: 110, y: 1})}${fld(null, 'Отчество', o.last ? 'Петрович' : '', {lw: 110, y: 1})}${fld(null, 'Дата рождения', o.last ? '02.09.1979' : '', {lw: 110, cal: 1})}</div>
+      <div><div class="c1-row"><label style="width:90px">Пол</label>${seg([[null, 'Мужской'], [null, 'Женский']], o.last ? 'Мужской' : '')}</div>${fld(null, 'Гражданство', 'Россия', {lw: 90, drop: 1})}</div></div>
+    ${fld(null, 'Место рождения', o.last ? 'г. Казань' : '', {lw: 220})}
+    <div class="c1-row"><label style="width:220px">Телефон(ы)</label>${fld(null, null, o.last ? '9000000000' : '', {w: 170, y: 1, dots: 1})}<span>Почта:</span>${fld(null, null, '', {w: 160, y: 1, ph: 'e-mail'})}</div>
+    ${fld(null, 'Адрес регистрации по месту жительства', o.last ? 'г. Москва, ул. Примерная, д. 1, кв. 1' : '', {lw: 220})}
+    <div class="c1-row"><label style="width:220px">Документ удостоверяющий личность</label><span class="c1-link">${o.last ? 'Паспорт гражданина РФ, 45 00 000000, выдан 10.10.2019' : 'Заполнить'}</span></div>
+    <div class="c1-row"><label style="width:220px">Миграционная карта</label><span class="c1-link">Изменить</span></div>
+    <div class="c1-row"><label style="width:380px">Является публичным должностным лицом</label></div>${seg([[null, 'Да'], [null, 'Нет']], 'Нет')}
+    <div style="display:grid;grid-template-columns:330px 30px;margin-top:6px">${['Имеются выгодоприобретатели:', 'Имеются бенефициары:', 'Публичное должностное лицо РФ:', 'Международное публичное должностное лицо:', 'Иностранное публичное должностное лицо:', 'Является родственником публичного лица:'].map(l => `<span style="padding:3px 0">${l}</span>${chk(null, '', false)}`).join('')}<span style="padding:3px 0"><b>Вне категорий:</b></span>${chk('fz-out', '', o.out)}</div>
+    <div style="display:flex;gap:6px;justify-content:center;margin-top:10px">${btn('fz-check', 'Проверить', '', {sm: 1, w: 110})}${btn(null, '✕ Отказ', '', {sm: 1})}${btn(null, 'Печать анкеты физ.лица', '', {sm: 1})}${btn('fz-print', 'Печать приложения №11', '', {sm: 1})}</div></div></div>`
+};
+
+/* --- Скупка (skupka 30–47) --- */
+function skList() {
+  return desk('sales', form('Скупка товаров', `<div class="c1-row"><label style="width:70px">Менеджер:</label>${fld(null, null, '', {w: 260, drop: 1, x: 1, st: 'border-color:#e7c64a'})}</div>${bar([btn('sk-create', ICO.plus + ' Создать', '', {sm: 1}), ibtn(null, ICO.basis, 1), ibtn(null, ICO.rep, 1), btn(null, 'ЭДО ▾', '', {sm: 1}), btn(null, '🖨 Печать ▾', '', {sm: 1})])}
+    ${grid([{h: 'Номер', w: 120}, {h: 'Дата', w: 100}, {h: 'Сумма', r: 1, w: 110}, {h: 'Вес', r: 1, w: 80}, {h: 'Обмен изделий', w: 110}, {h: 'Склад'}, {h: 'Автор', w: 160}], [{c: ['0201C8832', '10.11.2026', '9 360,00', '', '', SALON, 'Касса салона']}, {c: ['0201C8833', '11.11.2026', '26 455,00', '', '', SALON, 'Касса салона']}, {c: ['', '', '', '', '', '', '']}])}`), {tab: 'Скупка товаров'});
+}
+function skDoc(o) {
+  const tabs = [['data', 'Данные скупки', 'sk-tab-data'], ['main', 'Основное'], ['goods', o.rowAdded ? 'Товары (1)' : 'Товары', 'sk-tab-goods'], ['dl', 'Доставка'], ['add', 'Дополнительно']];
+  let body = '';
+  if (o.tab === 'data') {
+    body = `<div style="display:flex;align-items:center;gap:10px"><span>Вид цены:</span>${fld(null, null, 'Закупочная (поступление)', {w: 300, drop: 1, open: 1, st: 'border-color:#e7c64a'})}<span style="background:#f9c728;padding:4px 8px;display:flex;gap:8px;align-items:center">Операция: ${seg([['sk-op-ex', 'Обмен'], ['sk-op-sk', 'Скупка']], o.op || '')}</span></div>
+    <div class="c1-gh">⌄ Физическое лицо</div>
+    <div style="display:grid;grid-template-columns:560px 1fr;gap:14px"><div style="background:#f9c728;padding:8px 10px">
+      ${fld('sk-last', 'ФАМИЛИЯ:', o.last || '', {lw: 120, focus: o.fLast, lst: 'font-weight:700'})}${fld(null, 'ИМЯ:', o.fio ? 'Елена' : '', {lw: 120, lst: 'font-weight:700'})}${fld(null, 'ОТЧЕСТВО:', o.fio ? 'Андреевна' : '', {lw: 120, lst: 'font-weight:700'})}${fld(null, 'Email:', '', {lw: 120, lst: 'font-weight:700'})}
+      <div class="c1-row"><label style="width:120px;font-weight:700">ДАТА РОЖДЕНИЯ:</label>${fld(null, null, o.fio ? '21.06.1985' : ' .  .', {w: 130, cal: 1})}${btn('sk-find', 'НАЙТИ АНКЕТУ', '', {sm: 1, st: 'margin-left:40px;font-weight:700'})}</div></div>
+      <div style="color:#c77d1a;font-size:12px">Заполните ключевые реквизиты для поиска анкеты в базе. Если анкета не была найдена, заполните недостающие данные.</div></div>
+    ${o.found ? `<div class="c1-gh" style="font-size:13px">› Адрес регистрации</div><div class="c1-gh" style="font-size:13px;margin-top:2px">› Паспортные данные</div><div class="c1-link" style="margin:4px 0">Петрова Елена Андреевна</div>` : ''}
+    <div class="c1-gh" style="font-size:14px">⌄ Подписи</div>
+    ${fld('sk-sign', 'Принял:', o.sign || '', {lw: 60, w: 300, drop: 1, open: 1, focus: o.fSign})}${fld(null, 'Кассир:', o.sign || '', {lw: 60, w: 300, drop: 1, open: 1})}`;
+  } else {
+    const rows = o.rowAdded ? [{sel: 1, c: ['1', `<span class="c1-in ${o.metal ? '' : 'req'} ${o.fMetal ? 'focus' : ''}"${T('sk-metal')} style="min-height:20px"><span class="v">${o.metal ? 'Металл-золото 585*' : ''}</span></span>`, o.saved ? '2009977502560 / Скупка' : '&lt;характеристика не…', o.metal ? 'Золото 585*/Скупка' : '', '', '', `<span class="c1-in ${o.weight ? '' : 'req'} ${o.fW ? 'focus' : ''}"${T('sk-weight')} style="min-height:20px;width:80px"><span class="v" style="text-align:right">${o.weight || ''}</span></span>`, 'гр', o.metal ? '5 200,00' : '', o.weight ? '17 784,00' : '']}] : [];
+    while (rows.length < 4) rows.push({c: ['', '', '', '', '', '', '', '', '', '']});
+    body = `${bar([btn('sk-add', 'Добавить', '', {sm: 1}), btn(null, '', '', {sm: 1, ico: ICO.up}), btn(null, '', '', {sm: 1, ico: ICO.dn}), btn(null, '⧉', '', {sm: 1}), btn(null, '', '', {sm: 1, ico: ICO.scan}), btn(null, 'Заполнить ▾', '', {sm: 1}), btn(null, 'Цены и скидки ▾', '', {sm: 1})])}
+    ${grid([{h: 'N', w: 30}, {h: 'Металл', w: 170}, {h: 'Характеристика', w: 180}, {h: 'Вид цены (сн)', w: 140}, {h: 'Цвет металла', w: 100}, {h: 'Вес изделия (гр.)', w: 110}, {h: 'Вес', w: 90}, {h: 'Ед.', w: 40}, {h: 'Цена', r: 1, w: 90}, {h: 'Сумма', r: 1}], rows)}
+    ${o.posted ? '<div style="margin-top:16px;background:#fde9a7;padding:6px 10px;width:max-content">Документ проведён.</div>' : ''}`;
+  }
+  const over = (o.printMenu ? menu(370, 132, [['sk-dkp', 'ДКП (скупка)', 1], [null, 'Задание на размещение товаров'], [null, 'Согласие на оценку (скупка)'], [null, 'Этикетки (скупка)']]) : '')
+    + (o.basisMenu ? menu(214, 132, [[null, 'Задание'], [null, 'Поручение экспедитору'], ['sk-rko', 'Расходный кассовый ордер', 1]]) : '');
+  return desk('sales', form(o.posted ? 'Скупка товаров СК00-000214 от 12.11.2026 13:05:41' : 'Скупка товаров (создание)', `
+    ${bar([btn(null, 'Провести и закрыть', '', {sm: 1, y: 1}), ibtn('sk-save', ICO.save), ibtn('sk-post', ICO.post), ibtn('sk-basis', ICO.basis, 1), btn(null, 'ЭДО ▾', '', {sm: 1}), btn('sk-print', ICO.print + ' Печать ▾', '', {sm: 1}), ibtn(null, ICO.rep, 1), btn(null, 'Отчеты ▾', '', {sm: 1}), '<span class="c1-link" style="margin-left:8px">Файлы</span>'])}
+    <div class="c1-tabs">${tabs.map(([k, l, t]) => `<div class="c1-tab ${k === o.tab ? 'on' : ''}"${T(t)}>${l}</div>`).join('')}</div>${body}`, {links: [[null, 'Основное', 1], [null, 'Задачи'], [null, 'Мои заметки']], over}), {tab: 'Скупка товаров'});
+}
+function rkoForm(o = {}) {
+  return desk('sales', form('Расходный кассовый ордер (создание)', `${bar([btn(null, 'Провести и закрыть', '', {sm: 1, y: 1}), ibtn(null, ICO.save), ibtn(null, ICO.post), ibtn(null, ICO.basis, 1), btn('rko-print', ICO.print + ' Печать ▾', '', {sm: 1}), btn(null, 'Отчеты ▾', '', {sm: 1})])}
+    <div class="c1-tabs"><div class="c1-tab on">Основное</div><div class="c1-tab">Расшифровка платежа (1)</div><div class="c1-tab">Печать</div></div>
+    ${chk(null, 'Оплата по заявке', false)}
+    <div class="c1-row"><label style="width:110px">Основание:</label><span class="c1-link">Приобретение товаров и услуг СК00-000214 от 12.11.2026 13:05:41</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 24px">
+      <div>${fld(null, 'Номер:', '', {lw: 110, w: 130, after: `<span>от:</span>${fld(null, null, '12.11.2026 0:00:00', {w: 150, cal: 1})}`})}${fld(null, 'Касса:', `${SALON} (Касса)`, {lw: 110, drop: 1, open: 1})}</div>
+      <div>${fld(null, 'Операция:', 'Оплата поставщику', {lw: 110, y: 1, drop: 1})}${fld(null, 'Получатель:', 'Розничный покупатель', {lw: 110, drop: 1, open: 1})}${fld(null, 'Подразделение:', '', {lw: 110, drop: 1, open: 1})}</div></div>
+    <div class="c1-row" style="margin-top:14px"><label style="width:110px">Сумма:</label>${fld(null, null, '17 784,00', {w: 130, right: 1, cal: 1})}<span>руб.</span></div>
+    <div style="margin-top:12px"><span class="c1-link"${T('rko-chk')}>Пробить чек</span></div>`, {links: [[null, 'Основное', 1], [null, 'Задачи'], [null, 'Мои заметки']]}), {tab: 'Расходный кассовый ордер'}) + (o.dlg || '');
+}
+function preview() {
+  return `<div class="c1-shade"></div><div class="c1-win c1-dlg" style="left:150px;top:30px;width:900px;height:560px">${tb('Предпросмотр чека')}<div class="c1-body"><div class="c1-tool">${btn('pv-ok', 'Пробить', '', {sm: 1, y: 1})}${btn(null, 'Отмена', '', {sm: 1})}${btn(null, 'Изменить ККТ', '', {sm: 1})}</div>
+    <div style="display:grid;grid-template-columns:1fr 330px;gap:18px"><div>
+    <div style="color:#2b56a8;font-size:12px;margin-bottom:6px">Эмулятор контрольно-кассовой техники нового образца</div>
+    ${fld(null, 'Пробить:', 'Кассовый чек', {lw: 110, w: 180, drop: 1})}${fld(null, 'Тип расчета:', 'Расход денежных средств', {lw: 110})}${fld(null, 'Способ расчета:', '', {lw: 110, drop: 1})}
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px"><div>Предоплата:${fld(null, null, '0,00', {right: 1})}</div><div>Оплата (наличные):${fld(null, null, '17 784,00', {right: 1})}</div><div>Оплата (карта):${fld(null, null, '0,00', {right: 1})}</div></div>
+    <div class="c1-gh">Отправка электронного чека</div><div>◉ Не отправлять</div><div>○ Отправить SMS</div><div>○ Отправить E-mail</div></div>
+    <pre style="border:1px solid #ccc;padding:12px;font:12px/1.45 'Courier New',monospace;height:420px;overflow:hidden">================================
+        ${SALON}
+     ДОБРО ПОЖАЛОВАТЬ!
+        КАССОВЫЙ ЧЕК
+РАСХОД
+ЧЕК №1            12.11.2026 13:07
+--------------------------------
+Металл-золото 585* / Скупка
+вес 3,420
+       1.000 x 17784.00=17784.00
+--------------------------------
+ИТОГ                   =17784.00
+ОПЛАТА
+ НАЛИЧНЫМИ             =17784.00
+================================</pre></div></div></div>`;
+}
+
+/* --- Отгрузка скупки на склад (skupka 49–56) --- */
+function shipList(o = {}) {
+  return desk('wh', form('Отгрузка товаров со склада', `<div class="c1-row">${fld(null, null, SALON, {w: 240, drop: 1, st: 'border-color:#e7c64a'})}</div>
+    <div class="c1-tool"><span>Состояние:</span>${fld(null, null, 'Все в работе', {w: 160, drop: 1})}<span>Дата отгрузки:</span>${fld(null, null, '12.11.2026', {w: 110, cal: 1})}${btn('sh-create', ICO.plus + ' Создать ордера', '', {sm: 1})}</div>
+    ${grid([{h: 'Получатель', w: 160}, {h: 'Распоряжение', w: 180}, {h: 'Номер', w: 110}, {h: 'Дата', w: 90}, {h: 'Состояние', w: 130}, {h: 'Распоряжение (ссылка)'}], [{c: ['Розничный покупатель', 'Реализация товаров и услуг', '00РТ-000027', '23.10.2026', '<span class="c1-link">Ожидается отбор</span>', 'Реализация товаров и услуг…']}, {t: 'sh-row', sel: o.sel, c: ['Центральный склад', 'Перемещение товаров', '00РТ-003225', '12.11.2026', '<span class="c1-link">Ожидается отбор</span>', 'Перемещение товаров 00РТ-003225']}, {c: ['', '', '', '', '', '']}])}
+    <div class="c1-tool" style="margin-top:12px"><span>Показать:</span>${fld(null, null, 'По текущему распоряжению', {w: 220, drop: 1})}</div>
+    ${grid([{h: 'Ордер на отгрузку', w: 170}, {h: 'Номер', w: 110}, {h: 'Приоритет', w: 90}, {h: 'Статус', w: 110}, {h: 'Получатель'}, {h: 'Дата отгрузки', w: 110}], o.order ? [{t: 'sh-order', c: ['Расходный ордер на товары', 'РТ-00003489', 'Средний', o.status || 'Отбирается', 'Центральный склад', '12.11.2026']}, {c: ['', '', '', '', '', '']}] : [{c: ['', '', '', '', '', '']}, {c: ['', '', '', '', '', '']}])}`), {tab: 'Отгрузка товаров со склада'});
+}
+function shipOrder(o = {}) {
+  return desk('wh', form('Расходный ордер на товары РТ-00003489 от 12.11.2026 11:44:26', `${bar([btn(null, 'Провести и закрыть', '', {sm: 1, y: 1}), ibtn(null, ICO.save), ibtn(null, ICO.post), btn('or-check', '↻ Проверить (внеш)', '', {sm: 1}), btn(null, '🖨 Печать ▾', '', {sm: 1}), btn(null, 'Отчеты ▾', '', {sm: 1})])}
+    <div class="c1-row"><label style="width:100px">Дата отгрузки:</label>${fld(null, null, '12.11.2026 11:44:26', {w: 160, cal: 1})}<span style="margin-left:14px">Статус:</span>${fld('or-status', null, o.status || 'Отбирается', {w: 170, drop: 1, st: o.status === 'Подготовлен' ? 'border-color:#e7c64a' : ''})}</div>
+    <div class="c1-tabs"><div class="c1-tab">Основное</div><div class="c1-tab">Товары по распоряжениям (1)</div><div class="c1-tab on">Отгружаемые товары (1)</div></div>
+    ${grid([{h: 'N', w: 30}, {h: 'Действие', w: 90}, {h: 'Номенклатура', w: 220}, {h: 'Характеристика'}, {h: 'Ед. изм', w: 70}, {h: 'Количество', r: 1, w: 100}], [{sel: 1, c: ['1', 'Отгрузить', 'Металл-золото 585*', '2009977502560 / Скупка СК00-000214', 'гр', '3,420']}, {c: ['', '', '', '', '', '']}])}`
+    + (o.menu ? menu(520, 70, [[null, 'Подлежит отбору'], [null, 'Отбирается'], [null, 'Подготовлен'], ['or-shipped', 'Отгружен', 1]], {w: 170}) : '')), {tab: 'Расходный ордер на товары'});
+}
+function checkCmd(o = {}) {
+  return desk('wh', form('Команда запуска проверки товаров в складских ордерах', `<div class="c1-row"><label style="width:120px">Проверка документа:</label>${fld(null, null, 'Расходный ордер на товары РТ-00003489 от 12.11.2026', {w: 380, drop: 1})}</div>
+    ${bar([btn('cmd-save', '💾 Сохранить и закрыть', '', {sm: 1}), btn('cmd-scan', '', '', {sm: 1, ico: ICO.scan}), btn(null, '▦', '', {sm: 1})])}
+    <div style="display:grid;grid-template-columns:1fr 170px;gap:10px">${grid([{h: 'N', w: 30}, {h: 'Номенклатура', w: 200}, {h: 'Характеристика'}, {h: 'Штрих код', w: 130}, {h: 'Проверен', w: 80}, {h: 'Отсканирован', w: 100}], [{sel: 1, c: ['1', 'Металл-золото 585*', '2009977502560 / Скупка', o.scanned ? '2009977502560' : '', '', o.scanned ? '<span class="c1-green">✓</span>' : '']}, {c: ['', '', '', '', '', '']}])}<div style="border:1px solid #ddd;height:110px;display:flex;align-items:center;justify-content:center;color:#bbb;text-align:center;font-size:12px">Изображение отсутствует</div></div>`) + (o.dlg || ''), {tab: 'Команда проверки'});
+}
+
+/* --- Претензии (claim 01–31) --- */
+function claimList() {
+  return desk('claims', form('Претензия покупателя', `${bar([btn('cl-create', 'Создать', '', {sm: 1, w: 80}), ibtn(null, ICO.post), ibtn(null, ICO.basis, 1), ibtn(null, ICO.rep, 1), btn(null, ICO.print + ' Печать ▾', '', {sm: 1})])}
+    ${grid([{h: 'Дата', w: 160}, {h: 'Номер', w: 120}, {h: 'Организация'}, {h: 'Магазин', w: 170}, {h: 'Статус', w: 140}], [{red: 1, c: ['30.10.2026 18:21:50', 'СНРТ-000081', 'ИП (организация салона)', SALON, 'В работе']}, {c: ['01.11.2026 11:45:41', 'СНРТ-000079', 'ИП (организация салона)', SALON, 'Закрыта']}, {c: ['06.11.2026 13:01:52', 'СНРТ-000080', 'ИП (организация салона)', SALON, 'Закрыта']}])}`), {tab: 'Претензия покупателя'});
+}
+function claimDoc(o) {
+  const goodsLbl = o.goods ? 'Товары (1)' : 'Товары';
+  const tabs = [['main', 'Основное', 'cl-tab-main'], ['data', 'Данные покупателя', 'cl-tab-data'], ['goods', goodsLbl, 'cl-tab-goods'], ['dec', 'Решение'], ['com', 'Комментарий']];
+  let body = '';
+  if (o.view === 'files') {
+    body = `<div style="color:#999;font-size:15px;margin:4px 0 8px">Присоединенные файлы</div>${bar([btn('cl-add', ICO.plus + ' Добавить ▾', '', {sm: 1}), btn(null, 'Просмотреть', '', {sm: 1}), btn(null, 'Редактировать', '', {sm: 1}), btn(null, 'Закончить', '', {sm: 1, dis: 1}), btn(null, 'Печать ▾', '', {sm: 1}), btn(null, '✉ Отправить', '', {sm: 1})])}
+    ${grid([{h: 'Наименование'}, {h: 'Размер', w: 90}, {h: 'Изменен', w: 140}], o.files ? [{sel: 1, c: ['Паспорт и чек покупателя.pdf', '412 КБ', '12.11.2026 14:22']}, {c: ['', '', '']}] : [{c: ['', '', '']}, {c: ['', '', '']}])}
+    ${o.addMenu ? menu(14, 150, [['cl-file', 'Файл с компьютера…', 1], [null, 'По шаблону…'], [null, 'Со сканера…']], {w: 200}) : ''}`;
+  } else {
+    let tab = '';
+    if (o.tab === 'main') {
+      tab = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 28px"><div>
+        <div class="c1-row"><label style="width:120px">Номер:</label>${fld(null, null, '', {w: 120})}<span>от:</span>${fld(null, null, '12.11.2026 0:00:00', {w: 150, cal: 1})}</div>
+        ${fld(null, 'Документ продажи:', o.goods ? 'Чек ККМ 0201-020398 от 02.11.2026' : '', {lw: 120, drop: 1, open: 1})}
+        ${fld(null, 'Организация:', 'ИП (организация салона)', {lw: 120, drop: 1, open: 1})}
+        <div class="c1-row"><label style="width:120px">Точка продаж:</label>${seg([['cl-point', 'Розничная точка'], [null, 'Сайт'], [null, 'Маркетплейс']], o.point ? 'Розничная точка' : '')}</div>
+        ${fld(null, 'Склад:', SALON, {lw: 120, drop: 1, open: 1})}${fld(null, 'Сотрудник продаж:', '', {lw: 120, drop: 1, open: 1})}
+        <div style="margin-top:6px"><span class="c1-link">Выбрать метки для претензии</span></div></div>
+        <div>${fld('cl-type', 'Тип:', o.type || '', {lw: 110, drop: 1, open: 1, req: !o.type})}${fld(null, 'Ответственный:', 'Соловьева Дарья Владимировна', {lw: 110, drop: 1, open: 1})}${fld(null, 'Принял:', SELLER, {lw: 110, drop: 1, open: 1})}
+        <div style="display:flex;gap:14px;margin-top:6px">${chk(null, 'Требуется обратный звонок', false)}${chk(null, 'Закрыто для компании', false)}${chk(null, 'Повторное', false)}</div></div></div>`;
+    } else if (o.tab === 'goods') {
+      tab = `<div style="margin-bottom:6px"><span class="c1-link"${T('cl-deflink')}>Выбрать дефекты ювелирного изделия</span></div>${bar([btn('cl-scan', '', '', {sm: 1, ico: ICO.scan}), btn(null, 'Заполнить', '', {sm: 1})])}
+        ${grid([{h: 'N', w: 30}, {h: 'Номенклатура'}, {h: 'Характеристика', w: 240}, {h: 'Количество', r: 1, w: 100}, {h: '% НДС', w: 70}], [o.goods ? {sel: 1, c: ['1', RING.n, RING.ch, '1,000', '20%']} : {c: ['', '', '', '', '']}, {c: ['', '', '', '', '']}, {c: ['', '', '', '', '']}])}
+        ${o.defOk ? '<div style="margin-top:10px;color:#555">Дефекты: <b>Отсутствие вставки, крапана и др. элементов</b></div>' : ''}`;
+    } else {
+      tab = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 26px"><div>
+        <div class="c1-row"><label style="width:130px">Способ возврата д/с:</label>${seg([[null, 'Наличные'], [null, 'Безналичные']], 'Наличные')}</div>
+        <div class="c1-gh" style="margin-top:4px">Контакты</div>
+        <div class="c1-row"><label style="width:130px">Телефон:</label>${fld('cl-phone', null, o.phone || '', {ph: o.phone ? '' : 'Пример: 79123456789', focus: o.fPh})}${btn('cl-phfind', '', '', {sm: 1, ico: ICO.find})}</div>
+        ${fld(null, 'ФИО:', o.fio ? 'Соловьёва Наталья Игоревна' : '', {lw: 130})}${fld(null, 'Электронная почта:', o.fio ? 'n.solov@mail.ru' : '', {lw: 130})}${fld(null, 'Почтовый адрес:', o.fio ? 'г. Москва, ул. Примерная, д. 3' : '', {lw: 130})}
+        <div class="c1-gh">Паспортные данные</div>
+        <div class="c1-row"><label style="width:50px">Серия:</label>${fld(null, null, o.fio ? '45 00' : '', {w: 60})}<span>Номер:</span>${fld(null, null, o.fio ? '000000' : '', {w: 90})}<span>Дата выдачи:</span>${fld(null, null, o.fio ? '10.10.2019' : '', {w: 100, cal: 1})}</div>
+        ${fld(null, 'Место выдачи:', o.fio ? 'ГУ МВД России по г. Москве' : '', {lw: 130})}${fld(null, 'Адрес по прописке:', o.fio ? 'г. Москва, ул. Примерная, д. 3' : '', {lw: 130})}</div>
+        <div><div class="c1-gh" style="margin-top:4px">Банковские реквизиты</div><div class="c1-row"><label style="width:140px">БИК:</label>${fld(null, null, '', {w: 120})}${btn(null, '', '', {sm: 1, ico: ICO.find})}</div>${fld(null, 'Наименование банка:', '', {lw: 140})}${fld(null, 'Расчетный счет:', '', {lw: 140})}
+        <div class="c1-gh">Требования клиента</div><div><span class="c1-link"${T('cl-reqlink')}>${o.req ? 'Ремонт' : 'Выбрать требования клиента'}</span></div>
+        <div style="margin:8px 0 4px">Описание претензии:</div><div class="c1-in ${o.fDesc ? 'focus' : ''}"${T('cl-desc')} style="height:96px;align-items:flex-start;padding-top:5px"><span class="v" style="white-space:normal">${esc(o.desc || '')}</span></div></div></div>`;
+    }
+    body = `<div class="c1-row" style="gap:10px"><span>Статус:</span>${fld(null, null, 'Новая претензия', {w: 170, drop: 1, open: 1})}<span>Категория:</span>${fld(null, null, 'Товар', {w: 130, drop: 1})}<span>Плановая дата обработки:</span>${fld(null, null, '15.11.2026', {w: 110, cal: 1})}</div>
+      <div class="c1-tabs">${tabs.map(([k, l, t]) => `<div class="c1-tab ${k === o.tab ? 'on' : ''}"${T(t)}>${l}</div>`).join('')}</div>${tab}`;
+  }
+  const over = (o.printMenu ? menu(300, 96, [[null, 'Акт об утере претензии'], ['cl-act', 'Акт по претензии', 1], [null, 'Бланк претензии']]) : '') + (o.toast ? `<div style="position:absolute;right:16px;bottom:16px;background:#fde9a7;border:1px solid #e3cf6a;padding:8px 12px;font-size:13px">${o.toast}</div>` : '');
+  const links = [['cl-l-main', 'Основное', o.view !== 'files'], [null, 'Журнал отправки данных на сайт'], [null, 'История статусов претензий'], [null, 'Очередь отправки сообщений'], ['cl-files', 'Файлы', o.view === 'files']];
+  return desk('claims', form(o.posted ? 'Претензия покупателя СНРТ-000082 от 12.11.2026 14:20:04' : 'Претензия покупателя (создание)', `${bar([btn(null, 'Провести и закрыть', '', {sm: 1, y: 1}), ibtn('cl-save', ICO.save), ibtn('cl-post', ICO.post), ibtn(null, ICO.basis, 1), btn(null, '↻ Синхронизация данных ▾', '', {sm: 1}), btn('cl-print', ICO.print + ' ▾', '', {sm: 1}), btn(null, 'Отчеты ▾', '', {sm: 1})])}${body}`, {links, over}), {tab: 'Претензия покупателя'});
+}
+function claimDefects(sel) {
+  const all = ['Деформация шинки, штифта, крапана и др. элементов', 'Изменение цвета вставки', 'Изменение цвета металла', 'Остановка механизма часов', 'Отсутствие вставки, крапана и др. элементов', 'Отсутствует камень', 'Потемнения, пятна на металле', 'Потертости на металле', 'Разрыв звеньев цепи/браслета', 'Сломан замок'];
+  return dlg('Выбор дефектов изделия', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><div style="font-weight:700;font-size:12px;margin-bottom:4px">Выбранные дефекты</div>${grid([{h: 'Дефект'}], [sel ? {sel: 1, c: [all[4]]} : {c: ['']}, {c: ['']}, {c: ['']}, {c: ['']}, {c: ['']}, {c: ['']}, {c: ['']}, {c: ['']}, {c: ['']}, {c: ['']}])}</div>
+    <div><div style="font-weight:700;font-size:12px;margin-bottom:4px">Кликните или перетащите нужный элемент</div>${grid([{h: 'Наименование'}, {h: 'Код', w: 50}], all.map((n, i) => ({t: i === 4 ? 'cl-def' : null, sel: i === 4 && !sel, c: ['▬ ' + n, '0000' + (i + 1)]})))}</div></div>
+    <div style="margin-top:10px">${btn('cl-defok', 'Выбрать', '', {sm: 1, y: 1, w: 90})}</div>`, {left: 220, top: 60, w: 760});
+}
+function claimTypes() {
+  return dlg('Типы претензий покупателей (сн)', `${bar([btn('cl-tyok', 'Выбрать', '', {sm: 1, g: 1}), btn(null, 'Создать', '', {sm: 1}), fld(null, null, '', {w: 160, ph: 'Поиск (Ctrl+F)', x: 1}), btn(null, 'Еще ▾', '', {sm: 1})])}
+    ${grid([{h: 'Наименование'}, {h: 'Код', w: 100}], [['Акционные предложения', '000000004'], ['Качественный товар (возврат/обмен)', '000000001'], ['Некачественный товар (возврат/ремонт/обмен)', '000000002'], ['Обслуживание офлайн', '000000003'], ['Онлайн-продажи (сайт/маркетплейс)', '000000006'], ['Прочее (АХО и т.д.)', '000000007'], ['Работоспособность сайта', '000000005']].map(([n, c], i) => ({t: i === 2 ? 'cl-ty' : null, c: ['▬ ' + n, c]})))}`, {left: 600, top: 150, w: 520});
+}
+function claimTypesSel() { return claimTypes().replace('<tr data-t="cl-ty" class=" ', '<tr data-t="cl-ty" class="sel '); }
+function claimReqs(sel) {
+  return dlg('Выбор требований клиента', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><div style="font-weight:700;font-size:12px;margin-bottom:4px">Выбранные требования</div>${grid([{h: 'Требование клиента'}], [sel ? {sel: 1, c: ['Ремонт']} : {c: ['']}, {c: ['']}, {c: ['']}, {c: ['']}, {c: ['']}])}</div>
+    <div><div style="font-weight:700;font-size:12px;margin-bottom:4px">Кликните или перетащите нужный элемент</div>${grid([{h: 'Наименование'}, {h: 'Код', w: 60}], [{c: ['▬ Возврат денег', '0001']}, {c: ['▬ Обмен на аналогичное изделие', '0002']}, {t: 'cl-req', sel: !sel, c: ['▬ Ремонт', '0003']}, {c: ['', '']}, {c: ['', '']}])}</div></div>
+    <div style="margin-top:10px">${btn('cl-reqok', 'Выбрать', '', {sm: 1, g: 1, w: 90})}</div>`, {left: 250, top: 120, w: 700});
+}
+
+/* --- Бонусы по обращению ТП (bonus 01–03) --- */
+function bonusList() {
+  return desk('crm', form('Начисления и списания бонусных баллов', `${bar([btn(null, ICO.plus + ' Создать', '', {sm: 1}), fld(null, null, '', {w: 220, ph: 'Поиск (Ctrl+F)', x: 1})])}
+    ${grid([{h: 'Дата', w: 160}, {h: 'Номер', w: 110}, {h: 'Комментарий'}], [{c: ['15.05.2025 10:12:40', '000302801', 'Начисление по акции']}, {t: 'bl-row', c: ['19.05.2025 23:59:59', '000302979', 'Добавление бонусов по обращению из ТП (обычно 50 000 приветственных бонусов)']}, {c: ['', '', '']}])}`), {tab: 'Начисления и списания бонусных баллов'});
+}
+function bonusDoc(o = {}) {
+  const rows = [['Розничный покупатель', '50 000', '79960096815'], ['Розничный покупатель', '500', '79036021682'], ['Розничный покупатель', '50 000', '79302919199']].map((r, i) => ({c: [i + 1, ...r]}));
+  if (o.added) rows.push({sel: 1, c: [4, 'Розничный покупатель', `<span class="c1-in ${o.fPts ? 'focus' : ''}"${T('bd-pts')} style="min-height:20px;width:90px"><span class="v" style="text-align:right">${o.pts || ''}</span></span>`, `<span class="c1-in"${T('bd-card')} style="min-height:20px;width:200px"><span class="v">${o.card || ''}</span><span class="c1-dd">…</span></span>`]});
+  while (rows.length < 6) rows.push({c: ['', '', '', '']});
+  return desk('crm', form('Начисление и списание бонусных баллов 000302979 от 19.05.2025 23:59:59', `${bar([btn('bd-post', 'Провести и закрыть', '', {sm: 1, y: 1}), ibtn(null, ICO.save), ibtn(null, ICO.post), btn(null, '↻ Синхронизация данных ▾', '', {sm: 1}), btn(null, 'Отчеты ▾', '', {sm: 1})])}
+    <div class="c1-tabs"><div class="c1-tab">Основное</div><div class="c1-tab on">Начисления (${o.added ? 4 : 3})</div></div>${bar([btn('bd-add', 'Добавить', '', {sm: 1}), btn(null, '', '', {sm: 1, ico: ICO.up}), btn(null, '', '', {sm: 1, ico: ICO.dn})])}
+    ${grid([{h: 'N', w: 30}, {h: 'Клиент', w: 300}, {h: 'Баллы', r: 1, w: 120}, {h: 'Бонусная карта (сн)'}], rows)}`, {links: [[null, 'Основное', 1], [null, 'Задачи'], [null, 'Мои заметки']]}) + (o.dlg || ''), {tab: 'Начисление и списание бонусных баллов'});
+}
+function cardPick(o = {}) {
+  return dlg('Выберите карту лояльности', `${bar([btn('cp2-ok', 'Выбрать', '', {sm: 1, y: 1}), btn(null, ICO.plus + ' Создать', '', {sm: 1}), btn(null, '↻ Синхронизация данных ▾', '', {sm: 1}), btn(null, 'Новый элемент', '', {sm: 1}), btn(null, '?', '', {sm: 1})])}
+    <div class="c1-row"><label style="width:120px">Номер телефона:</label>${chk(null, '', true)}${fld('cp2-ph', null, o.ph || '', {w: 200, focus: o.fPh})}</div>
+    ${grid([{h: 'Наименование'}, {h: 'Вид карты', w: 120}, {h: 'Клиент', w: 180}], o.ph && !o.fPh ? [{t: 'cp2-row', sel: o.sel, c: ['▬ 5230000004189', 'Бонусная', 'Розничный покупатель']}, {c: ['', '', '']}] : [{c: ['', '', '']}, {c: ['', '', '']}])}`, {left: 260, top: 160, w: 680});
+}
+
+const CARD = {ph: '79213004561', name: 'Иванова Мария', bal: 12400};
+const SALES = P_SALES;
+const deskSales = () => desk('sales', P_SALES);
+
+const MODULES = [
+{
+  id: 'm1', title: 'Вход в РМК', lead: 'Где находится рабочее место кассира и как войти в него под своим именем.',
+  src: ['Инструкция для работы с РМК в 1С КА.docx'],
+  points: [
+    'РМК (рабочее место кассира) находится в разделе «Продажи», группа «Розничные продажи».',
+    {w: 1, t: 'Авторизация обязательна: в окне «Выбор менеджера РМК» выберите себя в поле «Сотрудник», введите пин-код и нажмите «Войти».'},
+    'Если вас нет в списке сотрудников, обратитесь к директору салона или к специалисту техподдержки.',
+    'После входа ваше имя видно в форме РМК в строке «Продавец (физ лицо)».'
+  ],
+  sims: [{name: 'Вход в рабочее место кассира', frames: [
+    {v: () => desk('main', HOME), t: 'sec-sales', say: 'Откройте раздел «Продажи» на панели слева.'},
+    {v: () => deskSales(), t: 'cmd-rmk', say: 'В группе «Розничные продажи» выберите «Рабочее место кассира».'},
+    {v: () => deskSales() + S.login('', ''), t: 'login-dots', say: 'Открылось окно «Выбор менеджера РМК». Нажмите «…» в поле «Сотрудник».'},
+    {v: () => deskSales() + S.login('', '') + S.emps(false), t: 'emp-1', say: 'Найдите себя в списке и выделите строку.'},
+    {v: () => deskSales() + S.login('', '') + S.emps(true), t: 'emp-ok', say: 'Нажмите «Выбрать».'},
+    {v: () => deskSales() + S.login(SELLER, '', true), t: 'login-pin', type: '••••', say: 'Введите свой пин-код.'},
+    {v: () => deskSales() + S.login(SELLER, '••••'), t: 'login-go', say: 'Нажмите «Войти».'},
+    {v: () => rmk(), say: 'Форма РМК открыта, в строке «Продавец (физ лицо)» — ваше имя.'}
+  ]}],
+  quiz: [
+    {q: 'В каком разделе 1С находится РМК?', a: ['«Продажи»', '«CRM и маркетинг»', '«Склад и доставка»', '«Претензии»'], why: 'Рабочее место кассира находится в подсистеме «Продажи», группа «Розничные продажи».'},
+    {q: 'При входе в РМК вас нет в списке сотрудников. Что делать?', a: ['Обратиться к директору салона или в техподдержку', 'Войти под коллегой, а потом сменить продавца', 'Закрыть окно авторизации и работать без него', 'Выбрать любого сотрудника и ввести свой пин-код'], why: 'Авторизация обязательна. Если сотрудника нет в списке — к директору салона или специалисту техподдержки.'},
+    {q: 'Что нужно сделать после выбора сотрудника в окне авторизации?', a: ['Ввести пин-код и нажать «Войти»', 'Сразу отсканировать изделие', 'Нажать «Новый чек»', 'Считать карту лояльности'], why: 'После выбора сотрудника заполняется пин-код и нажимается «Войти».'}
+  ]
+},
+{
+  id: 'm2', title: 'Продажа и оплата', lead: 'Изделие в чек, проверка скидок, оплата наличными, поиск другого размера и отметка «Почему не купили».',
+  src: ['Инструкция для работы с РМК в 1С КА.docx', 'Инструкция просмотра остатков и других размеров.docx'],
+  points: [
+    'Изделие добавляется в чек сканированием бирки или кнопкой «Штрихкод (F7)» в верхней части формы.',
+    'Скидки, заведённые в системе, рассчитываются автоматически. Если в 1С есть фото изделия, оно появится на форме.',
+    'Чтобы увидеть применённые скидки, нажмите синюю ссылку с размером скидки — откроется «Применённые скидки (наценки) для строки».',
+    'Наличные: «Оплатить наличными» → сумма, переданная покупателем → «Пробить чек». Несколько способов оплаты — «Смешанная оплата».',
+    '«Остатки / Другие размеры» открывает форму остатков: и для позиции в чеке, и для поиска любого изделия по артикулу или по штрихкоду (кнопка справа вверху формы).',
+    'Покупатель ушёл без покупки — нажмите «Почему не купили» и напишите конкретную причину. По причинам строится отчёт.'
+  ],
+  sims: [
+    {name: 'Продажа за наличные', frames: [
+      {v: () => rmk(), t: 'bc', say: 'Нажмите «Штрихкод (F7)». В салоне бирку можно просто отсканировать сканером.'},
+      {v: () => rmk({dlg: S.barcode('', true)}), t: 'bc-in', type: '9125022949647', say: 'Введите штрихкод с бирки изделия.'},
+      {v: () => rmk({dlg: S.barcode('9125022949647')}), t: 'bc-ok', say: 'Нажмите «OK».'},
+      {v: () => rmk({items: [RING]}), t: 'disc', say: 'Изделие в чеке, скидки рассчитались сами. Нажмите синюю ссылку с размером скидки.'},
+      {v: () => rmk({items: [RING], dlg: S.discs()}), t: 'disc-close', say: 'Здесь видно, какие скидки сработали, а какие нет. Закройте окно.'},
+      {v: () => rmk({items: [RING]}), t: 'cash', say: 'Покупатель платит наличными. Нажмите «Оплатить наличными».'},
+      {v: () => rmk({items: [RING], dlg: S.cash(15192, '', true)}), t: 'cash-in', type: '16 000', say: 'Введите сумму, которую передал покупатель.'},
+      {v: () => rmk({items: [RING], dlg: S.cash(15192, '16 000')}), t: 'cash-print', say: 'Сдача рассчиталась. Нажмите «Пробить чек».'},
+      {v: () => rmk(), say: 'Чек пробит, форма РМК готова к следующей продаже.'}
+    ]},
+    {name: 'Поиск другого размера', frames: [
+      {v: () => rmk({items: [RING]}), t: 'stock', say: 'Покупателю нужен другой размер. Нажмите «Остатки / Другие размеры».'},
+      {v: () => rmk({items: [RING]}) + S.stock('', false, true), t: 'stock-in', type: '124700', say: 'Введите артикул изделия. Для поиска по штрихкоду есть кнопка справа вверху.'},
+      {v: () => rmk({items: [RING]}) + S.stock('124700', false), t: 'stock-go', say: 'Нажмите «Поиск».'},
+      {v: () => rmk({items: [RING]}) + S.stock('124700', true), say: 'Видны остатки по размерам: 18.0 — на центральном складе, 18.5 — в другом салоне сети.'}
+    ]},
+    {name: 'Почему не купили', frames: [
+      {v: () => rmk(), t: 'why', say: 'Вы проконсультировали гостя, но покупки не было. Нажмите «Почему не купили».'},
+      {v: () => rmk({dlg: S.why('', true)}), t: 'why-in', type: 'Не было размера 18, предложила заказ — гость подумает', say: 'Напишите конкретную причину, почему продажа не состоялась.'},
+      {v: () => rmk({dlg: S.why('Не было размера 18, предложила заказ — гость подумает')}), t: 'why-send', say: 'Нажмите «Отправить».'},
+      {v: () => rmk(), say: 'Причина записана. По таким записям строится отчёт «Причины отказа от покупки».'}
+    ]}
+  ],
+  quiz: [
+    {q: 'Как добавить изделие в чек?', a: ['Отсканировать бирку или нажать «Штрихкод (F7)»', 'Вписать название в таблицу вручную', 'Через «Прочие операции»', 'Через «Рассчитать скидки»'], why: 'Изделие добавляется сканированием или кнопкой «Штрихкод» в верхней части формы.'},
+    {q: 'Как посмотреть, какие скидки применились к изделию?', a: ['Нажать синюю ссылку с размером скидки', 'Нажать «Ручные скидки»', 'Открыть отчёт о розничных продажах', 'Скидки посмотреть нельзя'], why: 'Ссылка с размером скидки открывает «Применённые скидки (наценки) для строки».'},
+    {q: 'Покупатель платит частью наличными, частью другим способом. Что выбрать?', a: ['«Смешанная оплата»', '«Оплатить наличными» два раза', '«Операции с ККМ»', '«Новый чек»'], why: 'Для оплаты несколькими способами используется «Смешанная оплата».'},
+    {q: 'Нужного размера нет на витрине. Где проверить остатки?', a: ['«Остатки / Другие размеры» — поиск по артикулу или штрихкоду', '«История продаж»', '«Считать карту»', 'Только позвонить на склад'], why: 'Форма остатков открывается из РМК и ищет изделие по артикулу или штрихкоду, даже если его нет в чеке.'},
+    {q: 'Гость ушёл без покупки. Что сделать в РМК?', a: ['Нажать «Почему не купили» и написать конкретную причину', 'Ничего, такие случаи не учитываются', 'Пробить чек на ноль', 'Создать претензию'], why: 'В РМК можно указать причину отказа от покупки; по этим записям формируется отчёт.'}
+  ]
+},
+{
+  id: 'm3', title: 'Карта лояльности и согласие на ПДн', lead: 'Как считать или завести карту покупателя и когда печатать согласие на обработку персональных данных.',
+  src: ['Инструкция для работы с РМК в 1С КА.docx', 'Инструкция по печати согласия на обработку ПНД.docx'],
+  points: [
+    'Карту лояльности считывают до продажи изделия: «Считать карту» → номер телефона покупателя → «Применить».',
+    'Если карта не найдена, 1С спросит «Карта лояльности не найдена! Завести новую?». Поля со звёздочкой обязательны.',
+    {w: 1, t: 'При регистрации поставьте флажок «Согласие на обработку персональных данных» и обязательно нажмите «Зарегистрировать». Печатная форма согласия сформируется автоматически.'},
+    'После регистрации распечатайте анкету покупателя и выйдите из формы.',
+    'Если у найденной карты нет согласия, 1С сама предложит распечатать его: «Да» — печать согласия, «Нет» — карта не будет учтена в продаже.',
+    'Карту зарегистрировали без флажка согласия — при закрытии формы будет предупреждение. Нажмите «Да»: согласие распечатается, карта учтётся.',
+    'После считывания карты её номер и баланс баллов видны на форме РМК.'
+  ],
+  sims: [
+    {name: 'Регистрация новой карты', frames: [
+      {v: () => rmk(), t: 'card', say: 'Перед продажей считайте карту: нажмите «Считать карту».'},
+      {v: () => rmk({dlg: S.phone('', true)}), t: 'ph-in', type: '+7 (900) 133-77-77', say: 'Введите номер телефона покупателя.'},
+      {v: () => rmk({dlg: S.phone('+7 (900) 133-77-77')}), t: 'ph-ok', say: 'Нажмите «Применить».'},
+      {v: () => rmk({dlg: S.phone('+7 (900) 133-77-77') + question('Карта лояльности не найдена! Завести новую?', [['q-yes', 'Да', 1], ['q-no', 'Нет']], {left: 340, top: 330, w: 500, noShade: 1})}), t: 'q-yes', say: 'Карты нет — 1С предлагает завести новую. Нажмите «Да».'},
+      {v: () => rmk({dlg: S.reg({focus: 1})}), t: 'reg-last', type: 'Иванова', say: 'Заполните поля со звёздочкой. Начните с фамилии.'},
+      {v: () => rmk({dlg: S.reg({last: 'Иванова', rest: 1})}), t: 'reg-consent', say: 'Остальные поля заполнены. Поставьте флажок «Согласие на обработку персональных данных».'},
+      {v: () => rmk({dlg: S.reg({last: 'Иванова', rest: 1, consent: 1})}), t: 'reg-save', say: 'Нажмите «Зарегистрировать».'},
+      {v: () => rmk({dlg: S.reg({last: 'Иванова', rest: 1, consent: 1})}) + S.printDoc('consent'), t: 'pp-print', say: 'Согласие на обработку ПДн сформировалось автоматически. Нажмите «Печать» и дайте покупателю подписать.'},
+      {v: () => rmk({dlg: S.reg({last: 'Иванова', rest: 1, consent: 1})}), t: 'reg-anketa', say: 'Теперь нажмите «Распечатать анкету покупателя».'},
+      {v: () => rmk({dlg: S.reg({last: 'Иванова', rest: 1, consent: 1})}) + S.printDoc('anketa'), t: 'pp-print', say: 'Нажмите «Печать». Покупатель подписывает анкету.'},
+      {v: () => rmk({dlg: S.reg({last: 'Иванова', rest: 1, consent: 1})}), t: 'reg-exit', say: 'Выйдите из формы анкеты.'},
+      {v: () => rmk({card: {ph: '79001337777', name: 'Иванова Мария', bal: 0}}), say: 'Карта привязана к чеку: номер и баллы видны на форме РМК.'}
+    ]},
+    {name: 'Найденная карта без согласия', frames: [
+      {v: () => rmk({items: [RING]}), t: 'card', say: 'Нажмите «Считать карту».'},
+      {v: () => rmk({items: [RING], dlg: S.phone('', true)}), t: 'ph-in', type: '+7 (921) 300-45-61', say: 'Введите номер телефона покупателя.'},
+      {v: () => rmk({items: [RING], dlg: S.phone('+7 (921) 300-45-61')}), t: 'ph-ok', say: 'Нажмите «Применить».'},
+      {v: () => rmk({items: [RING], dlg: S.phone('+7 (921) 300-45-61') + question('Распечатать согласие покупателя на обработку ПНД?<br>Обратите внимание! Без согласия на обработку ПНД покупатель не будет авторизован в программе лояльности!', [['q-yes', 'Да', 1], ['q-no', 'Нет']], {left: 340, top: 300, w: 560, noShade: 1})}), t: 'q-yes', say: 'Карта найдена, но согласия нет. Покупатель согласен — нажмите «Да».'},
+      {v: () => rmk({items: [RING], card: CARD}) + S.printDoc('consent'), t: 'pp-print', say: 'Нажмите «Печать» и дайте покупателю подписать согласие.'},
+      {v: () => rmk({items: [RING], card: CARD}), say: 'Карта учтена в продаже, баллы видны на форме.'}
+    ]}
+  ],
+  cases: {title: 'Как поступить?', items: [
+    {s: 'Карта найдена, но согласия на обработку ПДн у неё нет. Покупатель готов подписать.', a: ['Нажать «Да»: распечатается согласие, покупатель его подписывает', 'Продолжить продажу без согласия', 'Завести новую карту'], why: 'При отсутствии согласия 1С сама предлагает печать. «Да» — печать согласия на обработку ПДн.'},
+    {s: 'Карта найдена без согласия, покупатель отказывается его подписывать.', a: ['Нажать «Нет»: карта не будет учтена в продаже', 'Учесть карту, согласие донести позже', 'Начислить баллы вручную'], why: 'При ответе «Нет» карту считать не получится, и она не учитывается в продаже.'},
+    {s: 'Новую карту записали без флажка согласия. При закрытии формы 1С выдала предупреждение.', a: ['Нажать «Да»: согласие распечатается, карта будет учтена', 'Нажать «Нет» и закрыть форму', 'Удалить карту и завести заново'], why: 'По «Да» печатается согласие на обработку ПДн, и карта учитывается в продаже.'}
+  ]},
+  quiz: [
+    {q: 'Когда считывать карту лояльности?', a: ['До продажи изделия', 'После пробития чека', 'Только при списании баллов', 'В конце смены'], why: 'Для участия в программе лояльности карту считывают перед продажей.'},
+    {q: 'По какому признаку ищется карта лояльности?', a: ['По номеру телефона покупателя', 'По фамилии', 'По номеру чека', 'По дате рождения'], why: 'Карта прикреплена к номеру телефона; его вводят после «Считать карту».'},
+    {q: 'Что обязательно при регистрации карты, чтобы сформировалось согласие?', a: ['Флажок «Согласие на обработку персональных данных» и кнопка «Зарегистрировать»', 'Флажок «Согласие на получение рекламной рассылки»', 'Только заполнить Email', 'Нажать «Выйти»'], why: 'Нужен флажок согласия и запись карты кнопкой «Зарегистрировать» — тогда печатная форма сформируется автоматически.'},
+    {q: 'Покупатель отказался от согласия на обработку ПДн для найденной карты. Что будет?', a: ['Карта не будет учтена в продаже', 'Карта учтётся, но без баллов', 'Продажу провести нельзя', 'Карта удалится'], why: 'При нажатии «Нет» считать карту не получится, и она не учитывается в продаже.'}
+  ]
+},
+{
+  id: 'm4', title: 'Бонусные баллы', lead: 'Когда и как списывать баллы, почему это делается в самом конце, и как начислить баллы.',
+  src: ['Инструкция для работы с РМК в 1С КА.docx', 'Инструкция по начислению бонусных баллов в программе 1С Комплексная автоматизация.docx'],
+  points: [
+    {w: 1, t: 'Баллы списывают в самом конце продажи, когда все изделия уже в чеке: допустимая сумма считается от суммы всего чека.'},
+    {w: 1, t: 'Если после расчёта баллов изменить чек (добавить или убрать изделие), 1С сообщит «Сумма списываемых бонусных баллов очищена!». Спишите баллы заново.'},
+    '«Списать бонусные баллы» → 1С предложит максимальную сумму (например, 30% от суммы чека) → «Оплатить баллами». Сумма появится в строке «Бонусы к списанию».',
+    'Если карта не выбрана или баланс равен 0, программа предупредит: «Не выбрана бонусная карта!!!».',
+    'Начислить баллы в РМК можно ссылкой «Начислить бонусные баллы» под данными карты, указав количество.',
+    'По обращению из техподдержки баллы начисляют документом «Начисления и списания бонусных баллов» («CRM и маркетинг»): документ от 19.05.2025 с комментарием «Добавление бонусов по обращению из ТП», вкладка «Начисления». Карту удобно искать по номеру телефона.'
+  ],
+  sims: [
+    {name: 'Списание баллов', frames: [
+      {v: () => rmk({items: [EAR, CHAIN], card: CARD}), t: 'bonus', say: 'Карта считана, все изделия в чеке. Нажмите «Списать бонусные баллы».'},
+      {v: () => rmk({items: [EAR, CHAIN], card: CARD, dlg: S.bonus()}), t: 'bon-pay', say: '1С предлагает максимум — 30% от суммы чека. Нажмите «Оплатить баллами».'},
+      {v: () => rmk({items: [EAR, CHAIN], card: CARD, bon: 8346}), say: 'Сумма появилась в строке «Бонусы к списанию». Осталось принять оплату.'}
+    ]},
+    {name: 'Начисление баллов в РМК', frames: [
+      {v: () => rmk({card: CARD}), t: 'accrue', say: 'Под данными карты нажмите ссылку «Начислить бонусные баллы».'},
+      {v: () => rmk({card: CARD, dlg: S.accrue('', true)}), t: 'acc-in', type: '500', say: 'Введите количество баллов.'},
+      {v: () => rmk({card: CARD, dlg: S.accrue('500')}), t: 'acc-ok', say: 'Нажмите «OK».'},
+      {v: () => rmk({card: {...CARD, bal: 12900}}), say: 'Баллы начислены, баланс карты обновился.'}
+    ]},
+    {name: 'Начисление по обращению из техподдержки', frames: [
+      {v: () => desk('main', HOME), t: 'sec-crm', say: 'Откройте раздел «CRM и маркетинг».'},
+      {v: () => desk('crm', P_CRM), t: 'cmd-bonus', say: 'В группе «Цены и скидки» выберите «Начисления и списания бонусных баллов».'},
+      {v: () => bonusList(), t: 'bl-row', say: 'Откройте документ от 19.05.2025 с комментарием «Добавление бонусов по обращению из ТП».'},
+      {v: () => bonusDoc(), t: 'bd-add', say: 'На вкладке «Начисления» нажмите «Добавить».'},
+      {v: () => bonusDoc({added: 1, fPts: 1}), t: 'bd-pts', type: '50 000', say: 'Укажите количество баллов.'},
+      {v: () => bonusDoc({added: 1, pts: '50 000'}), t: 'bd-card', say: 'Выберите бонусную карту: нажмите на поле «Бонусная карта».'},
+      {v: () => bonusDoc({added: 1, pts: '50 000', dlg: cardPick({fPh: 1})}), t: 'cp2-ph', type: '9202569008', say: 'Найдите карту по номеру телефона.'},
+      {v: () => bonusDoc({added: 1, pts: '50 000', dlg: cardPick({ph: '9202569008'})}), t: 'cp2-row', say: 'Выделите найденную карту.'},
+      {v: () => bonusDoc({added: 1, pts: '50 000', dlg: cardPick({ph: '9202569008', sel: 1})}), t: 'cp2-ok', say: 'Нажмите «Выбрать».'},
+      {v: () => bonusDoc({added: 1, pts: '50 000', card: '5230000004189'}), t: 'bd-post', say: 'Нажмите «Провести и закрыть».'},
+      {v: () => bonusList(), say: 'Баллы начислены на карту покупателя.'}
+    ]}
+  ],
+  order: {title: 'Соберите продажу с картой в правильном порядке', steps: ['Считать карту лояльности по номеру телефона', 'Отсканировать все изделия', 'Добавить упаковку', 'Списать бонусные баллы', 'Принять оплату', 'Пробить чек'], why: 'Упаковка тоже меняет чек, поэтому её добавляют до списания баллов. Иначе сумма к списанию очистится.'},
+  quiz: [
+    {q: 'Когда нужно списывать бонусные баллы?', a: ['В конце продажи, когда все изделия уже в чеке', 'Сразу после считывания карты', 'До сканирования изделий', 'После пробития чека'], why: 'Допустимая сумма считается от всего чека, поэтому баллы списывают в конце.'},
+    {q: 'Баллы списали, а покупатель решил добавить цепочку. Что произойдёт?', a: ['Сумма баллов к списанию очистится, списать нужно заново', 'Баллы пересчитаются сами', 'Цепочку нельзя добавить', 'Баллы спишутся дважды'], why: 'При изменении чека 1С сообщает «Сумма списываемых бонусных баллов очищена!».'},
+    {q: 'От чего 1С считает максимальную сумму списания баллов?', a: ['От суммы всего чека (например, не более 30%)', 'От баланса карты целиком', 'От цены самого дорогого изделия', 'Сумма всегда фиксированная'], why: 'Максимум к списанию задаётся настройками бонусной системы от суммы чека.'},
+    {q: 'Где начисляют баллы по обращению из техподдержки?', a: ['«CRM и маркетинг» → «Начисления и списания бонусных баллов», вкладка «Начисления»', '«Продажи» → «Чеки ККМ»', '«Претензии» → «Претензия покупателя»', 'В «Ручных скидках»'], why: 'Используется документ от 19.05.2025 «Добавление бонусов по обращению из ТП».'}
+  ]
+},
+{
+  id: 'm5', title: 'Подарочные сертификаты', lead: 'Проверка сертификата, оплата сертификатом и продажа сертификата.',
+  src: ['Инструкция по работе с сертификатами в 1С КА.docx'],
+  points: [
+    '«Проверить сертификат» (верхняя панель РМК) показывает данные сертификата, даже если чек пустой: статус, организацию, номинал, остаток, дату продажи и магазин.',
+    'Если сертификата нет в системе, 1С сообщит, что его использование недоступно. Если сертификат другой организации, появится предупреждение, и к оплате он не добавится.',
+    '«Оплатить сертификатом» (нижняя панель): сначала добавьте товары, иначе будет ошибка «Не введено ни одной строки в список "Товары"».',
+    'В окне «Оплата подарочными сертификатами»: «Ввести подарочный сертификат» → штрихкод → «Готово». Можно ввести несколько; ошибочный удаляется правой кнопкой мыши по строке.',
+    {w: 1, t: 'После любых правок списка нажмите «Перенести в документ», иначе изменения не сохранятся. Откроется смешанная оплата со строкой «Сертификаты».'},
+    'Продажа сертификата: «Прочие операции» → «Продажа» → отсканировать или ввести штрихкод → номинал → «Готово» → оплата и чек.'
+  ],
+  sims: [
+    {name: 'Оплата сертификатом с доплатой', frames: [
+      {v: () => rmk({items: [PEND]}), t: 'paycert', say: 'Изделие в чеке. Нажмите «Оплатить сертификатом».'},
+      {v: () => rmk({items: [PEND], dlg: S.certPay(false)}), t: 'cp-add', say: 'Нажмите «Ввести подарочный сертификат».'},
+      {v: () => rmk({items: [PEND], dlg: S.certPay(false) + S.certRead('', true, {l2: 1})}), t: 'cr-in', type: '1000000389920', say: 'Отсканируйте сертификат или введите его штрихкод.'},
+      {v: () => rmk({items: [PEND], dlg: S.certPay(false) + S.certRead('1000000389920', false, {l2: 1})}), t: 'cr-ok', say: 'Нажмите «Готово».'},
+      {v: () => rmk({items: [PEND], dlg: S.certPay(true)}), t: 'cp-move', say: 'Сертификат прошёл проверку и в списке. Нажмите «Перенести в документ».'},
+      {v: () => rmk({items: [PEND], dlg: mixed({topay: 7490, certs: 5000, focus: 1})}), t: 'mx-in', type: '2 490', say: 'Открылась смешанная оплата со строкой «Сертификаты». Остаток покупатель доплачивает наличными — введите сумму.'},
+      {v: () => rmk({items: [PEND], dlg: mixed({topay: 7490, certs: 5000, cash: 2490})}), t: 'mx-print', say: 'Нажмите «Пробить чек».'},
+      {v: () => rmk(), say: 'Чек пробит со смешанной оплатой: сертификат и наличные.'}
+    ]},
+    {name: 'Проверка сертификата', frames: [
+      {v: () => rmk(), t: 'chkcert', say: 'Покупатель спрашивает, действует ли сертификат. Нажмите «Проверить сертификат» — товары в чеке не нужны.'},
+      {v: () => rmk({dlg: S.certShk('', true)}), t: 'cs-in', type: '1000000389920', say: 'Введите или отсканируйте штрихкод сертификата.'},
+      {v: () => rmk({dlg: S.certShk('1000000389920')}), t: 'cs-ok', say: 'Нажмите «OK».'},
+      {v: () => rmk({dlg: S.certInfo()}), t: 'ci-ok', say: 'Статус «Активирован», остаток 5 000. Нажмите «OK».'},
+      {v: () => rmk(), say: 'Сертификат действует, его можно принять к оплате.'}
+    ]},
+    {name: 'Продажа сертификата', frames: [
+      {v: () => rmk(), t: 'other', say: 'Покупатель хочет купить сертификат. Нажмите «Прочие операции».'},
+      {v: () => rmk({dlg: S.other()}), t: 'oth-sell', say: 'В группе «Подарочные сертификаты» нажмите «Продажа».'},
+      {v: () => rmk({dlg: S.certRead('', true)}), t: 'cr-in', type: '1000000562858', say: 'Отсканируйте сертификат или введите штрихкод вручную.'},
+      {v: () => rmk({dlg: S.certRead('1000000562858', false, {nom: '', fNom: 1})}), t: 'cr-nom', type: '5 000', say: 'Введите номинал сертификата.'},
+      {v: () => rmk({dlg: S.certRead('1000000562858', false, {nom: '5 000'})}), t: 'cr-ok', say: 'Нажмите «Готово».'},
+      {v: () => rmk({items: [{n: 'Подарочный сертификат 1000000562858', ch: '', p: 5000, d: 0, pct: 0}]}), say: 'Сертификат в чеке. Дальше — оплата и «Пробить чек».'}
+    ]}
+  ],
+  quiz: [
+    {q: 'Вы нажали «Оплатить сертификатом», а в чеке нет товаров. Что будет?', a: ['Ошибка «Не введено ни одной строки в список "Товары"»', 'Сертификат спишется полностью', 'Откроется продажа сертификата', 'Чек пробьётся на ноль'], why: 'Перед оплатой сертификатом в РМК должны быть товары.'},
+    {q: 'Вы удалили ошибочный сертификат из списка оплаты. Что обязательно сделать?', a: ['Нажать «Перенести в документ»', 'Закрыть окно крестиком', 'Пересчитать скидки', 'Ничего, всё сохранится само'], why: 'Без «Перенести в документ» изменения списка сертификатов не сохранятся.'},
+    {q: 'Как удалить неверно введённый сертификат из списка?', a: ['Через контекстное меню строки (правая кнопка мыши)', 'Кнопкой «Новый чек»', 'Его удалить нельзя', 'Через «Ручные скидки»'], why: 'Строка сертификата удаляется через контекстное меню.'},
+    {q: 'Как продать подарочный сертификат?', a: ['«Прочие операции» → «Продажа» → штрихкод → номинал → «Готово», затем оплата и чек', '«Оплатить сертификатом»', '«Проверить сертификат»', 'Отсканировать сертификат как изделие через «Штрихкод»'], why: 'Продажа сертификата делается через «Прочие операции» → «Продажа».'}
+  ]
+},
+{
+  id: 'm6', title: 'Подбор упаковки', lead: 'Как добавить в чек упаковку, которая есть в салоне.',
+  src: ['Подбор упаковки в 1С КА.docx'],
+  points: [
+    'Кнопка подбора упаковки — с изображением упаковки, в верхнем меню РМК справа.',
+    'Форма показывает фото всей упаковки, которая есть в наличии в текущем салоне.',
+    'Нажмите на фото — внизу появятся название, остаток и цена без учёта скидок.',
+    '«Выбрать» переносит упаковку в чек, «Отмена» закрывает форму. Можно выбрать несколько позиций.',
+    'На странице 10 позиций, остальные — на следующих страницах (кнопки 1, 2, 3 внизу формы).'
+  ],
+  sims: [{name: 'Футляр в чек', frames: [
+    {v: () => rmk({items: [RING]}), t: 'pkg', say: 'Нажмите кнопку с изображением упаковки в правом верхнем углу РМК.'},
+    {v: () => rmk({items: [RING]}) + S.pkg(false), t: 'pk-7', say: 'Открылась упаковка, которая есть в салоне. Нажмите на фото бархатного футляра.'},
+    {v: () => rmk({items: [RING]}) + S.pkg(true), t: 'pk-ok', say: 'Внизу название, остаток и цена без учёта скидок. Нажмите «Выбрать».'},
+    {v: () => rmk({items: [RING, BOX]}), say: 'Футляр добавлен в чек отдельной строкой.'}
+  ]}],
+  quiz: [
+    {q: 'Сколько позиций упаковки помещается на одной странице формы?', a: ['10', '5', '20', 'Все сразу'], why: 'На странице отображается 10 позиций, остальные — на следующих страницах.'},
+    {q: 'Какая цена показывается при выборе упаковки?', a: ['Цена без учёта скидок', 'Цена со скидкой по карте', 'Закупочная цена', 'Цена не показывается'], why: 'После нажатия на фото видно название, остаток и цену без учёта скидок.'},
+    {q: 'Можно ли выбрать несколько позиций упаковки за раз?', a: ['Да', 'Нет, только одну', 'Только две', 'Только с разрешения директора'], why: 'Из формы можно выбирать несколько позиций упаковок.'}
+  ]
+},
+{
+  id: 'm8', title: 'Продажа по 115-ФЗ', lead: 'Что делать, когда сумма чека требует анкеты покупателя.',
+  src: ['Инструкция для работы с РМК в 1С КА.docx'],
+  points: [
+    'Если сумма чека попадает под требования 115-ФЗ, «Анкета физического лица (№115-ФЗ)» открывается автоматически.',
+    'Обязательные поля: фамилия, имя, отчество, дата рождения, место рождения, адрес регистрации, паспортные данные, пол.',
+    'Нажмите «Печать приложения №11», дайте клиенту заполнить и подписать его.',
+    'По приложению № 11 отметьте галочки там, где клиент ответил положительно.',
+    {w: 1, t: 'Если внизу приложения отмечено только «я не принадлежу ни к одной из перечисленных категорий», в анкете ставится галочка «Вне категорий».'},
+    '«Проверить»: 1С создаёт сдатчика, проверяет человека по списку экстремистов и террористов, формирует чек и проводит продажу.'
+  ],
+  sims: [{name: 'Анкета при крупной покупке', frames: [
+    {v: () => rmk({items: [BRAC]}), t: 'cash', say: 'Покупатель берёт браслет за 389 000 ₽ и платит наличными. Нажмите «Оплатить наличными».'},
+    {v: () => rmk({items: [BRAC]}) + S.fz({fLast: 1}), t: 'fz-last', type: 'Орлов', say: 'Сумма подпадает под 115-ФЗ — анкета открылась сама. Заполните обязательные поля по паспорту, начиная с фамилии.'},
+    {v: () => rmk({items: [BRAC]}) + S.fz({last: 'Орлов'}), t: 'fz-print', say: 'Обязательные поля заполнены. Нажмите «Печать приложения №11» и дайте клиенту заполнить и подписать его.'},
+    {v: () => rmk({items: [BRAC]}) + S.fz({last: 'Орлов'}), t: 'fz-out', say: 'Клиент отметил только «я не принадлежу ни к одной из перечисленных категорий». Поставьте галочку «Вне категорий».'},
+    {v: () => rmk({items: [BRAC]}) + S.fz({last: 'Орлов', out: 1}), t: 'fz-check', say: 'Нажмите «Проверить».'},
+    {v: () => rmk(), say: '1С создала сдатчика, проверила покупателя по списку, сформировала чек и провела продажу.'}
+  ]}],
+  quiz: [
+    {q: 'Когда открывается анкета по 115-ФЗ?', a: ['Автоматически, когда сумма чека попадает под требования закона', 'Только по кнопке «Прочие операции»', 'При каждой продаже', 'Когда покупатель попросит'], why: 'Форма открывается автоматически при сумме чека, подпадающей под 115-ФЗ.'},
+    {q: 'Клиент отметил только «я не принадлежу ни к одной из перечисленных категорий». Что ставим в анкете?', a: ['«Вне категорий»', 'Все галочки', 'Ничего', '«Публичное должностное лицо РФ»'], why: 'В этом случае в анкете ставится галочка «Вне категорий».'},
+    {q: 'Что происходит по кнопке «Проверить»?', a: ['Создаётся сдатчик, идёт проверка по списку экстремистов и террористов, формируется чек', 'Печатается Приложение № 11', 'Считывается карта лояльности', 'Анкета отправляется в офис'], why: 'После проверки 1С формирует чек и проводит продажу.'}
+  ]
+},
+{
+  id: 'm9', title: 'Скупка и обмен', lead: 'Оформление скупки, зачёт скупки в покупку и передача скупленного на склад.',
+  src: ['Инструкция для осуществления продаж и проведения скупки в программе 1С_КА ОБЩАЯ (ver.1_0).docx'],
+  points: [
+    'Взвесьте металл и назовите предварительную сумму. Если в изделии есть камни, рассчитайте их вес по формуле и вычтите из общей массы.',
+    {w: 1, t: 'Предупредите покупателя, что сумма предварительная: точные данные будут после извлечения камней.'},
+    {w: 1, t: 'Работать с металлом можно только после того, как покупатель подписал Согласие на осмотр.'},
+    'Определите пробу на детекторе, при необходимости извлеките камни, узнайте итоговый вес.',
+    '1С: «Продажи» → «Скупка товаров (сн)» → «Создать». На вкладке «Данные скупки» выберите операцию («Обмен» или «Скупка»), заполните жёлтые поля и нажмите «Найти анкету». Не нашлась — заполните недостающее.',
+    'Заполните «Подписи» (кто принял товар и выдал деньги). На вкладке «Товары»: «Добавить», металл и вес без камней — цена и сумма подставятся сами. Запишите документ, затем проведите.',
+    'Распечатайте документы («Печать»). «Создать на основании» → «Расходный кассовый ордер» → «Печать» и «Пробить чек» (провести — «Да», затем «Пробить»). РКО — клиенту на подпись.',
+    'Обмен: в РМК «Выбрать скупку» → документ → отсканируйте новое изделие → «Смешанная оплата»: сумма к оплате уменьшилась на скупку.',
+    'Передача на склад: дождитесь перемещения от склада в «Распоряжениях на отгрузку», создайте ордер, проверьте товар сканером, статус «Подготовлен» — до прихода курьера, после передачи — «Отгружен».',
+    'Следите за окнами «Приёмка» и «Отгрузка». Перемещения, висящие с прошлых дней, — признак ошибки; её исправляет техподдержка.'
+  ],
+  orders: [
+    {title: 'Порядок работы со скупкой у прилавка', steps: ['Взвесить металл и назвать предварительную сумму', 'Получить подпись покупателя на Согласии на осмотр', 'Определить пробу, извлечь камни, узнать итоговый вес', 'Оформить и провести «Скупку товаров (сн)»', 'Распечатать документы, создать РКО и пробить чек', 'Дать клиенту подписать РКО'], why: 'До подписи Согласия на осмотр с металлом ничего делать нельзя.'}
+  ],
+  sims: [
+    {name: 'Документ скупки и выплата', frames: [
+      {v: () => deskSales(), t: 'cmd-skupka', say: 'Металл взвешен, Согласие на осмотр подписано, проба и вес определены. Откройте «Скупка товаров (сн)».'},
+      {v: () => skList(), t: 'sk-create', say: 'Нажмите «Создать».'},
+      {v: () => skDoc({tab: 'data'}), t: 'sk-op-sk', say: 'На вкладке «Данные скупки» выберите операцию: «Скупка» (или «Обмен», если клиент берёт новое изделие). Вид цены подставится сам.'},
+      {v: () => skDoc({tab: 'data', op: 'Скупка', fLast: 1}), t: 'sk-last', type: 'Петрова', say: 'Заполните жёлтые поля: фамилию, имя, отчество и дату рождения.'},
+      {v: () => skDoc({tab: 'data', op: 'Скупка', last: 'Петрова', fio: 1}), t: 'sk-find', say: 'Нажмите «НАЙТИ АНКЕТУ».'},
+      {v: () => skDoc({tab: 'data', op: 'Скупка', last: 'Петрова', fio: 1, found: 1, fSign: 1}), t: 'sk-sign', type: SELLER, say: 'Анкета найдена. В «Подписях» укажите, кто принял товар и выдал деньги.'},
+      {v: () => skDoc({tab: 'data', op: 'Скупка', last: 'Петрова', fio: 1, found: 1, sign: SELLER}), t: 'sk-tab-goods', say: 'Перейдите на вкладку «Товары».'},
+      {v: () => skDoc({tab: 'goods'}), t: 'sk-add', say: 'Нажмите «Добавить».'},
+      {v: () => skDoc({tab: 'goods', rowAdded: 1, fMetal: 1}), t: 'sk-metal', type: 'Металл-золото 585*', say: 'В поле «Металл» выберите металл изделия. Цена подставится сама.'},
+      {v: () => skDoc({tab: 'goods', rowAdded: 1, metal: 1, fW: 1}), t: 'sk-weight', type: '3,420', say: 'В поле «Вес» укажите вес металла без камней. Сумма рассчитается сама.'},
+      {v: () => skDoc({tab: 'goods', rowAdded: 1, metal: 1, weight: '3,420'}), t: 'sk-save', say: 'Запишите документ (кнопка с дискетой) — подставится характеристика.'},
+      {v: () => skDoc({tab: 'goods', rowAdded: 1, metal: 1, weight: '3,420', saved: 1}), t: 'sk-post', say: 'Проведите документ (кнопка рядом с дискетой).'},
+      {v: () => skDoc({tab: 'goods', rowAdded: 1, metal: 1, weight: '3,420', saved: 1, posted: 1}), t: 'sk-print', say: 'Распечатайте документы: нажмите «Печать».'},
+      {v: () => skDoc({tab: 'goods', rowAdded: 1, metal: 1, weight: '3,420', saved: 1, posted: 1, printMenu: 1}), t: 'sk-dkp', say: 'Выберите «ДКП (скупка)». Так же печатаются «Согласие на оценку» и «Этикетки».'},
+      {v: () => skDoc({tab: 'goods', rowAdded: 1, metal: 1, weight: '3,420', saved: 1, posted: 1}), t: 'sk-basis', say: 'Нажмите «Создать на основании».'},
+      {v: () => skDoc({tab: 'goods', rowAdded: 1, metal: 1, weight: '3,420', saved: 1, posted: 1, basisMenu: 1}), t: 'sk-rko', say: 'Выберите «Расходный кассовый ордер».'},
+      {v: () => rkoForm(), t: 'rko-print', say: 'РКО заполнен автоматически. Нажмите «Печать».'},
+      {v: () => rkoForm(), t: 'rko-chk', say: 'Нажмите «Пробить чек».'},
+      {v: () => rkoForm({dlg: question('Операция возможна только после проведения документа, провести документ?', [['q-yes', 'Да', 1], ['q-no', 'Нет']], {left: 330, top: 300, w: 520})}), t: 'q-yes', say: 'Нажмите «Да», чтобы провести документ.'},
+      {v: () => rkoForm({dlg: preview()}), t: 'pv-ok', say: 'Сумма стоит в «Оплата (наличные)». Нажмите «Пробить».'},
+      {v: () => rkoForm(), say: 'Выплата оформлена. Дайте клиенту подписать РКО.'}
+    ]},
+    {name: 'Обмен: скупка в зачёт покупки', frames: [
+      {v: () => rmk(), t: 'skupka', say: 'Клиент меняет старое изделие на новое. В РМК нажмите «Выбрать скупку».'},
+      {v: () => rmk({dlg: dlg('Выбор документа скупки', grid([{h: 'Документ'}, {h: 'Номер', w: 110}, {h: 'Сумма', r: 1, w: 100}], [{t: 'ss-row', c: ['Приобретение товаров…', 'СК00-000214', '17 784,00']}, {c: ['', '', '']}, {c: ['', '', '']}, {c: ['', '', '']}]) + `<div style="display:flex;gap:6px;margin-top:150px">${btn('ss-ok', 'Выбрать', '', {sm: 1, y: 1})}${btn(null, 'Закрыть', '', {sm: 1})}</div>`, {left: 420, top: 80, w: 420})}), t: 'ss-row', say: 'Выделите документ скупки.'},
+      {v: () => rmk({dlg: dlg('Выбор документа скупки', grid([{h: 'Документ'}, {h: 'Номер', w: 110}, {h: 'Сумма', r: 1, w: 100}], [{t: 'ss-row', sel: 1, c: ['Приобретение товаров…', 'СК00-000214', '17 784,00']}, {c: ['', '', '']}, {c: ['', '', '']}, {c: ['', '', '']}]) + `<div style="display:flex;gap:6px;margin-top:150px">${btn('ss-ok', 'Выбрать', '', {sm: 1, y: 1})}${btn(null, 'Закрыть', '', {sm: 1})}</div>`, {left: 420, top: 80, w: 420})}), t: 'ss-ok', say: 'Нажмите «Выбрать».'},
+      {v: () => rmk({title: `Продажа Зачет аванса 17 784 (Кассир: ${SALON}, Продавец: ${SALON})`}), t: 'bc', say: 'В заголовке видна сумма зачтённого аванса. Добавьте новое изделие: «Штрихкод» или сканер.'},
+      {v: () => rmk({title: `Продажа Зачет аванса 17 784 (Кассир: ${SALON}, Продавец: ${SALON})`, dlg: S.barcode('', true)}), t: 'bc-in', type: '9125022990044', say: 'Введите штрихкод нового изделия.'},
+      {v: () => rmk({title: `Продажа Зачет аванса 17 784 (Кассир: ${SALON}, Продавец: ${SALON})`, dlg: S.barcode('9125022990044')}), t: 'bc-ok', say: 'Нажмите «OK».'},
+      {v: () => rmk({title: `Продажа Зачет аванса 17 784 (Кассир: ${SALON}, Продавец: ${SALON})`, items: [NEWRING]}), t: 'mixed', say: 'Нажмите «Смешанная оплата».'},
+      {v: () => rmk({title: `Продажа Зачет аванса 17 784 (Кассир: ${SALON}, Продавец: ${SALON})`, items: [NEWRING], dlg: mixed({topay: 24990, skup: 17784, focus: 1})}), t: 'mx-in', type: '7 206', say: 'В строке «Оплачено скупкой» — сумма скупки. Введите доплату наличными.'},
+      {v: () => rmk({title: `Продажа Зачет аванса 17 784 (Кассир: ${SALON}, Продавец: ${SALON})`, items: [NEWRING], dlg: mixed({topay: 24990, skup: 17784, cash: 7206})}), t: 'mx-print', say: 'Нажмите «Пробить чек».'},
+      {v: () => rmk(), say: 'Обмен завершён. Отдайте клиенту новое украшение, гарантийный талон, 2 чека и квитанцию на скупленные ценности.'}
+    ]},
+    {name: 'Передача скупки на склад', frames: [
+      {v: () => desk('main', HOME), t: 'home-ship', say: 'Склад создал перемещение. На начальной странице в «Текущих делах» откройте «Распоряжения на отгрузку» вашего салона. (Второй путь: «Склад и доставка» → «Отгрузка».)'},
+      {v: () => shipList(), t: 'sh-row', say: 'Найдите строку «Перемещение товаров» и выделите её.'},
+      {v: () => shipList({sel: 1}), t: 'sh-create', say: 'Нажмите «Создать ордера».'},
+      {v: () => shipList({sel: 1, order: 1}), t: 'sh-order', say: 'Внизу появился расходный ордер. Откройте его.'},
+      {v: () => shipOrder(), t: 'or-check', say: 'Нажмите «Проверить (внеш)».'},
+      {v: () => checkCmd(), t: 'cmd-scan', say: 'Отсканируйте товар (кнопка сканера).'},
+      {v: () => checkCmd({dlg: S.barcode('', true)}), t: 'bc-in', type: '2009977502560', say: 'Введите штрихкод скупленного изделия.'},
+      {v: () => checkCmd({dlg: S.barcode('2009977502560')}), t: 'bc-ok', say: 'Нажмите «OK».'},
+      {v: () => checkCmd({scanned: 1}), t: 'cmd-save', say: 'Галочка в столбце «Отсканирован» стоит. Нажмите «Сохранить и закрыть».'},
+      {v: () => shipOrder({status: 'Подготовлен'}), t: 'or-status', say: 'Статус «Подготовлен» оставьте до прихода курьера. Пришёл курьер, товар передан — откройте поле «Статус».'},
+      {v: () => shipOrder({status: 'Подготовлен', menu: 1}), t: 'or-shipped', say: 'Выберите «Отгружен».'},
+      {v: () => shipOrder({status: 'Отгружен'}), say: 'Отгрузка завершена.'}
+    ]}
+  ],
+  quiz: [
+    {q: 'С какого момента можно извлекать камни и работать с металлом покупателя?', a: ['После подписания покупателем Согласия на осмотр', 'Сразу после взвешивания', 'После проведения документа в 1С', 'После пробития чека'], why: 'Только подписанное Согласие на осмотр даёт право на дальнейшие действия с металлом.'},
+    {q: 'Какой вес указывается в поле «Вес» документа скупки?', a: ['Вес металла без камней', 'Общий вес изделия с камнями', 'Вес только камней', 'Любой, цена всё равно ручная'], why: 'Указывается вес металла без камней; цена и сумма подставятся автоматически.'},
+    {q: 'Как засчитать скупку при обмене на новое изделие?', a: ['В РМК нажать «Выбрать скупку» и выбрать документ', 'Ввести сумму скупки в «Ручных скидках»', 'Оплатить сертификатом', 'Создать возврат товара'], why: 'После выбора скупки сумма попадает в строку «Оплачено скупкой» смешанной оплаты.'},
+    {q: 'Какой статус у расходного ордера, пока курьер ещё не пришёл?', a: ['«Подготовлен»', '«Отгружен»', '«Подлежит отбору»', '«Отбирается»'], why: 'Статус «Подготовлен» оставляют до прихода курьера, после передачи — «Отгружен».'},
+    {q: 'Изделие не сканируется при проверке ордера. Как быть?', a: ['Найти по штрихкоду вручную (галочка «Проверен») — только в исключительных случаях', 'Всегда отмечать вручную', 'Не отправлять изделие', 'Удалить строку из ордера'], why: 'Ручная проверка ставит галочку «Проверен» и допускается только в исключительных случаях.'}
+  ]
+},
+{
+  id: 'm10', title: 'Претензии покупателей', lead: 'Как оформить претензию в 1С и какой документ создавать после решения.',
+  src: ['Претензии. Инструкция по оформлению в 1С КА.docx'],
+  points: [
+    'Раздел «Претензии» → «Претензия покупателя» → «Создать». Категория «Товар», магазин и склад заполнятся сами; в «Точке продаж» выберите вариант.',
+    'Товар: вкладка «Товары» → сканер → штрихкод бирки (или с чека). Документ продажи подтянется сам, даже если изделие продано в другом салоне. Второй способ — выбрать документ продажи на вкладке «Основное» и нажать «Заполнить» на вкладке «Товары».',
+    'Изделие продано на мероприятии (мобильный склад) — при выборе документа продажи уберите галочку «Магазин».',
+    'Дефекты — ссылка «Выбрать дефекты ювелирного изделия», двойной щелчок по варианту, «Выбрать». Они попадут в Акт по претензии.',
+    'На «Основном»: тип претензии из списка, при необходимости метки, отметка «Повторное» для повторной претензии, «Требуется обратный звонок».',
+    '«Данные покупателя»: телефон и поиск — ФИО и почта подставятся; почтовый адрес и паспорт — вручную. Способ возврата: по умолчанию «Наличные», при безналичной оплате — реквизиты банка (по БИК). Скан паспорта и чека — «Файлы» → «Добавить».',
+    'Требования клиента — двойным щелчком из списка. Описание — со слов покупателя и корректно: текст попадёт в бланк претензии.',
+    {w: 1, t: 'Сохраните, проведите и распечатайте всё в двух экземплярах: один покупателю, второй — на склад вместе с изделием.'},
+    'Статусы претензии видны в общем списке претензий, уведомления покупателю — во вкладке «Очередь отправки сообщений».'
+  ],
+  sims: [{name: 'Оформление претензии', frames: [
+    {v: () => desk('main', HOME), t: 'sec-claims', say: 'Откройте раздел «Претензии».'},
+    {v: () => desk('claims', P_CLAIMS), t: 'cmd-claim', say: 'Выберите «Претензия покупателя».'},
+    {v: () => claimList(), t: 'cl-create', say: 'Нажмите «Создать».'},
+    {v: () => claimDoc({tab: 'main'}), t: 'cl-point', say: 'Категория «Товар», магазин и склад заполнились сами. В «Точке продаж» выберите «Розничная точка».'},
+    {v: () => claimDoc({tab: 'main', point: 1}), t: 'cl-tab-goods', say: 'Перейдите на вкладку «Товары».'},
+    {v: () => claimDoc({tab: 'goods', point: 1}), t: 'cl-scan', say: 'Нажмите кнопку сканера.'},
+    {v: () => claimDoc({tab: 'goods', point: 1}) + S.barcode('', true), t: 'bc-in', type: '9125022949647', say: 'Отсканируйте бирку или введите штрихкод с чека.'},
+    {v: () => claimDoc({tab: 'goods', point: 1}) + S.barcode('9125022949647'), t: 'bc-ok', say: 'Нажмите «OK». Документ продажи подтянется сам.'},
+    {v: () => claimDoc({tab: 'goods', point: 1, goods: 1}), t: 'cl-deflink', say: 'Изделие в претензии. Нажмите «Выбрать дефекты ювелирного изделия».'},
+    {v: () => claimDoc({tab: 'goods', point: 1, goods: 1}) + claimDefects(false), t: 'cl-def', say: 'Дважды щёлкните по нужному дефекту — он перейдёт в «Выбранные дефекты».'},
+    {v: () => claimDoc({tab: 'goods', point: 1, goods: 1}) + claimDefects(true), t: 'cl-defok', say: 'Нажмите «Выбрать».'},
+    {v: () => claimDoc({tab: 'goods', point: 1, goods: 1, defOk: 1}), t: 'cl-tab-main', say: 'Вернитесь на вкладку «Основное».'},
+    {v: () => claimDoc({tab: 'main', point: 1, goods: 1}), t: 'cl-type', say: 'Откройте поле «Тип».'},
+    {v: () => claimDoc({tab: 'main', point: 1, goods: 1}) + claimTypes(), t: 'cl-ty', say: 'Выделите «Некачественный товар (возврат/ремонт/обмен)».'},
+    {v: () => claimDoc({tab: 'main', point: 1, goods: 1}) + claimTypesSel(), t: 'cl-tyok', say: 'Нажмите «Выбрать». Если претензия повторная, отметьте «Повторное».'},
+    {v: () => claimDoc({tab: 'main', point: 1, goods: 1, type: 'Некачественный товар (возврат/ремонт/обмен)'}), t: 'cl-tab-data', say: 'Перейдите на вкладку «Данные покупателя».'},
+    {v: () => claimDoc({tab: 'data', goods: 1, fPh: 1}), t: 'cl-phone', type: '79125552014', say: 'Введите телефон покупателя.'},
+    {v: () => claimDoc({tab: 'data', goods: 1, phone: '79125552014'}), t: 'cl-phfind', say: 'Нажмите кнопку поиска — ФИО и почта заполнятся. Адрес и паспорт заполните вручную.'},
+    {v: () => claimDoc({tab: 'data', goods: 1, phone: '79125552014', fio: 1}), t: 'cl-reqlink', say: 'Нажмите «Выбрать требования клиента».'},
+    {v: () => claimDoc({tab: 'data', goods: 1, phone: '79125552014', fio: 1}) + claimReqs(false), t: 'cl-req', say: 'Дважды щёлкните по требованию клиента.'},
+    {v: () => claimDoc({tab: 'data', goods: 1, phone: '79125552014', fio: 1}) + claimReqs(true), t: 'cl-reqok', say: 'Нажмите «Выбрать».'},
+    {v: () => claimDoc({tab: 'data', goods: 1, phone: '79125552014', fio: 1, req: 1, fDesc: 1}), t: 'cl-desc', type: 'Со слов покупателя: через неделю после покупки из кольца выпала вставка.', say: 'Опишите ситуацию со слов покупателя. Текст попадёт в бланк претензии.'},
+    {v: () => claimDoc({tab: 'data', goods: 1, phone: '79125552014', fio: 1, req: 1, desc: 'Со слов покупателя: через неделю после покупки из кольца выпала вставка.'}), t: 'cl-files', say: 'Добавьте сканы паспорта и чека: откройте «Файлы».'},
+    {v: () => claimDoc({view: 'files'}), t: 'cl-add', say: 'Нажмите «Добавить».'},
+    {v: () => claimDoc({view: 'files', addMenu: 1}), t: 'cl-file', say: 'Выберите «Файл с компьютера…».'},
+    {v: () => claimDoc({view: 'files', files: 1}), t: 'cl-save', say: 'Файл добавлен. Запишите документ (кнопка с дискетой).'},
+    {v: () => claimDoc({view: 'files', files: 1}), t: 'cl-post', say: 'Проведите документ.'},
+    {v: () => claimDoc({view: 'files', files: 1, posted: 1}), t: 'cl-print', say: 'Откройте меню печати.'},
+    {v: () => claimDoc({view: 'files', files: 1, posted: 1, printMenu: 1}), t: 'cl-act', say: 'Выберите «Акт по претензии». Затем так же распечатайте «Бланк претензии».'},
+    {v: () => claimDoc({view: 'files', files: 1, posted: 1, toast: 'Печать: 2 экземпляра'}), say: 'Все документы — в двух экземплярах: один покупателю, второй — на склад вместе с изделием.'}
+  ]}],
+  cases: {title: 'Решение по претензии: что создать?', items: [
+    {s: 'Изделие надлежащего качества (не подошёл размер), согласован обмен, изделие пойдёт в дальнейшую продажу.', a: ['На основании претензии — «Возврат товаров от клиента»', '«Прием на ответ. хранение»', '«Возврат с ответ. хранения»'], why: 'Если изделие надлежащего качества и пойдёт в продажу, создаётся документ возврата товара от клиента.'},
+    {s: 'Изделие отправляется на склад на рассмотрение.', a: ['«Прием на ответ. хранение», затем расходный ордер по заказу на перемещение', '«Возврат товаров от клиента»', 'Чек на возврат'], why: 'Создаётся «Прием на ответ. хранение». Для отправки на склад будет заказ на перемещение — салон создаёт расходный ордер.'},
+    {s: 'Изделие вернулось после ремонта.', a: ['«Возврат с ответ. хранения»; отдать с заводской биркой и оригиналом чека', 'Новый чек продажи', '«Прием на ответ. хранение»'], why: 'На основании претензии создаётся «Возврат с ответ. хранения», изделие отдаётся со всеми документами.'},
+    {s: 'По претензии отказ.', a: ['«Возврат с ответ. хранения»; отдать с биркой, оригиналом чека и актом отказа', 'Возврат денег и РКО', 'Ничего не создавать'], why: 'Изделие возвращается покупателю через «Возврат с ответ. хранения» вместе с актом отказа.'},
+    {s: 'Согласован возврат денег, покупка была за наличные.', a: ['Выдать деньги и провести РКО', 'Ждать поступления на карту', 'Создать «Прием на ответ. хранение»'], why: 'При наличной оплате деньги выдаются в салоне с проведением РКО; при безналичной — поступят на карту по реквизитам из претензии.'}
+  ]},
+  quiz: [
+    {q: 'Сколько экземпляров документов по претензии печатается?', a: ['Два: покупателю и на склад вместе с изделием', 'Один — на склад', 'Три', 'Печать не нужна'], why: 'Все документы печатаются в двух экземплярах.'},
+    {q: 'Изделие продано на выездном мероприятии. Как найти продажу?', a: ['При выборе документа продажи убрать галочку «Магазин»', 'Ввести продажу вручную', 'Искать только в своём салоне', 'Обратиться в бухгалтерию'], why: 'Продажа на мероприятии — это мобильный склад, поэтому галочку «Магазин» убирают.'},
+    {q: 'Куда добавить сканы паспорта и чека?', a: ['«Файлы» → «Добавить» → «Файл с компьютера»', 'В поле «Описание претензии»', 'В «Метки»', 'Отправить по почте'], why: 'Паспорт и чек сканируются и добавляются в присоединённые файлы претензии.'},
+    {q: 'Изделие отправляется на склад для рассмотрения. Какой документ?', a: ['«Прием на ответ. хранение»', '«Возврат товаров от клиента»', '«Возврат с ответ. хранения»', '«Скупка товаров»'], why: 'Для отправки на рассмотрение создаётся «Прием на ответ. хранение».'}
+  ]
+}
+];
+
+/* ===== Прогресс ===== */
+const KEY = 'acad-1c-course-v2';
+let P = {};
+try { P = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { P = {}; }
+function save() {
+  try {
+    P._pct = pct();
+    localStorage.setItem(KEY, JSON.stringify(P));
+    if (window.parent && window.parent !== window) window.parent.postMessage({type: 'acad-1c-save', data: P}, '*');
+  } catch (e) {}
+}
+function mark(id, k) { P[id] = P[id] || {}; if (!P[id][k]) { P[id][k] = 1; save(); } renderSide(); renderProg(); }
+function parts(m) { const p = P[m.id] || {}; return [p.demo, p.try, p.quiz].filter(Boolean).length; }
+function pct() { let n = 0; MODULES.forEach(m => n += parts(m)); n += (P.exam && P.exam.pass) ? 3 : 0; return Math.round(100 * n / (MODULES.length * 3 + 3)); }
+const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const $ = (s, r = document) => r.querySelector(s);
+const steps = () => MODULES.reduce((a, m) => a + m.sims.reduce((b, s) => b + s.frames.length - 1, 0), 0);
+const qcount = () => MODULES.reduce((a, m) => a + m.quiz.length, 0);
+
+function renderProg() { $('#bar').style.width = pct() + '%'; $('#pct').textContent = pct() + '%'; }
+function renderSide() {
+  const cur = location.hash.slice(1) || 'home';
+  $('#side').innerHTML = `<h4>Курс · 1С для салона</h4><ol>
+    <li><a href="#home" class="${cur === 'home' ? 'cur' : ''}"><span class="num">⌂</span><span>О курсе</span></a></li>
+    ${MODULES.map((m, i) => { const n = parts(m); return `<li class="${n === 3 ? 'done' : n ? 'part' : ''}"><a href="#${m.id}" class="${cur === m.id ? 'cur' : ''}"><span class="num">${n === 3 ? '✓' : i + 1}</span><span>${m.title}</span></a></li>`; }).join('')}
+    </ol><div class="sep"></div><ol><li class="${P.exam && P.exam.pass ? 'done' : ''}"><a href="#exam" class="${cur === 'exam' ? 'cur' : ''}"><span class="num">★</span><span>Итоговый тест</span></a></li></ol>
+    <div class="note">Модуль закрыт, когда пройдены показ, самостоятельный проход и тест.</div>`;
+}
+
+/* ===== Страницы ===== */
+function viewHome() {
+  return `<div class="hero"><img src="${ICON}" alt=""><div class="mark">Академия · обучение стилистов</div><h1>Работа в 1С:<br><em>от входа в РМК до претензии</em></h1>
+    <p>Курс для продавцов-стилистов салонов. Собран по актуальным инструкциям 1С: продажа и оплата, карты лояльности и бонусы, сертификаты, упаковка, 115-ФЗ, скупка и претензии.</p>
+    <div class="stats"><div><b>${MODULES.length}</b>модулей</div><div><b>${MODULES.reduce((a, m) => a + m.sims.length, 0)}</b>тренажёров</div><div><b>${steps()}</b>шагов в 1С</div><div><b>${qcount()}</b>вопросов</div></div></div>
+  <div class="ccard" style="margin-top:22px"><div class="eyebrow">Как проходить</div><h1>Смотрите, повторяйте, <em>проверяйте себя</em></h1>
+    <div class="how"><div><b>Смотреть</b><span>Курсор сам проходит шаги в окнах 1С, под окном — пояснение к каждому шагу.</span></div>
+    <div><b>Попробовать самому</b><span>Те же окна — нажимаете вы. После двух промахов нужная кнопка подсветится.</span></div>
+    <div><b>Проверить себя</b><span>Короткий тест по инструкции. Зачёт — от 80% правильных ответов.</span></div></div>
+    <p class="src">Окна воспроизведены по скриншотам из инструкций. Фамилии, номера и суммы — учебные примеры.</p>
+    <div class="row" style="margin-top:18px"><a class="pill" href="#m1">Начать</a><a class="pill ghost" href="#exam">Итоговый тест</a></div>
+    <h2>Модули</h2><div class="mods">${MODULES.map((m, i) => `<a class="mod" href="#${m.id}"><span class="lbl">Модуль ${i + 1} · ${parts(m)}/3</span><b>${m.title}</b><span class="d">${m.lead}</span></a>`).join('')}</div></div>`;
+}
+const DOC_1C = {
+  'Инструкция для работы с РМК в 1С КА.docx': 'doc-1c-rmk.html',
+  'Инструкция просмотра остатков и других размеров.docx': 'doc-1c-ostatki.html',
+  'Инструкция по печати согласия на обработку ПНД.docx': 'doc-1c-pdn.html',
+  'Инструкция по начислению бонусных баллов в программе 1С Комплексная автоматизация.docx': 'doc-1c-bonuses.html',
+  'Инструкция по работе с сертификатами в 1С КА.docx': 'doc-1c-certs.html',
+  'Подбор упаковки в 1С КА.docx': 'doc-1c-packaging.html',
+  'Инструкция для осуществления продаж и проведения скупки в программе 1С_КА ОБЩАЯ (ver.1_0).docx': 'doc-1c-skupka.html',
+  'Претензии. Инструкция по оформлению в 1С КА.docx': 'doc-1c-claims.html',
+};
+function viewModule(m, idx) {
+  const pts = m.points.map(p => typeof p === 'string' ? `<li>${p}</li>` : `<li class="warn">${p.t}</li>`).join('');
+  const orders = m.orders || (m.order ? [m.order] : []);
+  const dbx = '';
+  return `<div class="ccard"><div class="eyebrow">Модуль ${idx + 1} из ${MODULES.length}</div><h1>${m.title}</h1><p class="lead">${m.lead}</p>
+  <p class="src">Инструкция: ${m.src.map(s => { const t = s.replace(/\.docx$/, ''); const href = DOC_1C[s] || (dbx ? dbx + encodeURIComponent(s) : ''); return href ? `<a href="${href}" target="_blank" rel="noopener">${t}</a>` : `<span>${t}</span>`; }).join(' · ')}</p>
+  <div class="goal"><strong>Главное</strong><ol class="points">${pts}</ol></div>
+  ${m.sims.map((s, i) => `<div class="block"><h2>Тренажёр${m.sims.length > 1 ? ' ' + (i + 1) : ''}: ${s.name}</h2><p class="hint-txt">Сначала посмотрите показ, затем пройдите те же шаги сами.</p><div id="sim-${i}"></div></div>`).join('')}
+  ${orders.map((o, i) => `<div class="block"><h2>${o.title}</h2><p class="hint-txt">Нажимайте шаги по порядку, начиная с первого.</p><div id="ord-${i}"></div></div>`).join('')}
+  ${m.cases ? `<div class="block"><h2>${m.cases.title}</h2><div id="cases"></div></div>` : ''}
+  <div class="block"><h2>Проверьте себя</h2><p class="hint-txt">${m.quiz.length} вопроса · зачёт от 80%</p><div id="quiz"></div></div>
+  <div class="actions">${idx > 0 ? `<a class="pill ghost" href="#${MODULES[idx - 1].id}">← ${MODULES[idx - 1].title}</a>` : '<span></span>'}${idx < MODULES.length - 1 ? `<a class="pill" href="#${MODULES[idx + 1].id}">${MODULES[idx + 1].title} →</a>` : '<a class="pill" href="#exam">Итоговый тест →</a>'}</div></div>`;
+}
+function mountModule(m) {
+  m.sims.forEach((s, i) => new Sim($('#sim-' + i), s.frames, {onDone: mode => mark(m.id, mode === 'demo' ? 'demo' : 'try')}));
+  (m.orders || (m.order ? [m.order] : [])).forEach((o, i) => mountOrder($('#ord-' + i), o));
+  if (m.cases) mountCases($('#cases'), m.cases.items);
+  mountQuiz($('#quiz'), m.quiz.map(q => ({...q, mod: m})), {onPass: () => mark(m.id, 'quiz')});
+}
+
+function mountOrder(host, o) {
+  let next = 0, errs = 0; const order = shuffle(o.steps.map((s, i) => ({s, i})));
+  const draw = () => {
+    host.innerHTML = `<div class="order"><div><h3>Шаги вразнобой</h3><div class="olist">${order.filter(x => x.i >= next).map(x => `<button data-i="${x.i}">${x.s}</button>`).join('')}</div></div>
+      <div><h3>Ваш порядок</h3><ol class="done-list">${o.steps.slice(0, next).map(s => `<li><span>${s}</span></li>`).join('')}</ol></div></div>
+      ${next === o.steps.length ? `<div class="msg">Верно${errs ? `, ошибок: ${errs}` : ' с первого раза'}. ${o.why}</div><div class="row" style="margin-top:12px"><button class="pill ghost" data-r="1">Пройти ещё раз</button></div>` : ''}`;
+    host.querySelectorAll('.olist button').forEach(b => b.onclick = () => { if (+b.dataset.i === next) { next++; draw(); } else { errs++; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } });
+    const r = host.querySelector('[data-r]'); if (r) r.onclick = () => mountOrder(host, o);
+  };
+  draw();
+}
+function mountCases(host, items) {
+  host.innerHTML = items.map((c, i) => `<div class="check case" data-c="${i}"><span class="tag">Ситуация ${i + 1}</span><div class="q">${c.s}</div><div class="opts">${shuffle(c.a.map((a, j) => ({a, j}))).map(x => `<button class="opt" data-j="${x.j}">${x.a}</button>`).join('')}</div><div class="expl" hidden></div></div>`).join('');
+  host.querySelectorAll('.check').forEach(el => {
+    const c = items[+el.dataset.c];
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      el.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.j === 0) x.classList.add('right'); });
+      if (+b.dataset.j !== 0) b.classList.add('wrong');
+      const w = el.querySelector('.expl'); w.hidden = false; w.textContent = (+b.dataset.j === 0 ? 'Верно. ' : 'Неверно. ') + c.why;
+    });
+  });
+}
+function mountQuiz(host, qs, o = {}) {
+  const prepared = qs.map(q => ({...q, opts: shuffle(q.a.map((a, j) => ({a, j})))})); const ans = {};
+  const draw = checked => {
+    const right = prepared.filter((q, i) => ans[i] === 0).length, p = Math.round(100 * right / prepared.length), pass = p >= 80;
+    host.innerHTML = prepared.map((q, i) => `<div class="check"><span class="tag">Вопрос ${i + 1}</span><div class="q">${q.q}</div><div class="opts">${q.opts.map(x => {
+      let cls = ans[i] === x.j ? 'sel' : ''; if (checked) cls = x.j === 0 ? 'right' : (ans[i] === x.j ? 'wrong' : '');
+      return `<button class="opt ${cls}" data-q="${i}" data-j="${x.j}" ${checked ? 'disabled' : ''}>${x.a}</button>`; }).join('')}</div>
+      ${checked ? `<div class="expl">${ans[i] === 0 ? 'Верно.' : 'Неверно.'} ${q.why}${o.exam && ans[i] !== 0 ? ` <a href="#${q.mod.id}">Повторить модуль «${q.mod.title}»</a>` : ''}</div>` : ''}</div>`).join('') +
+      (checked ? `<div class="result ${pass ? 'ok' : ''}"><div class="score">${p}%</div><div class="rt">${right} из ${prepared.length}. ${pass ? (o.exam ? 'Итоговый тест пройден.' : 'Зачёт, модуль закрыт.') : 'Пока не зачёт: нужно 80%. Посмотрите пояснения и попробуйте ещё раз.'}</div><button class="pill ghost" data-again="1">${o.exam ? 'Новый вариант' : 'Пройти заново'}</button></div>`
+        : `<div class="row" style="margin-top:18px"><button class="pill" data-check="1" ${Object.keys(ans).length < prepared.length ? 'disabled' : ''}>Проверить ответы</button><span class="hint-txt" style="margin:0">Отвечено ${Object.keys(ans).length} из ${prepared.length}</span></div>`);
+    host.querySelectorAll('.opt').forEach(b => b.onclick = () => { ans[+b.dataset.q] = +b.dataset.j; draw(false); });
+    const c = host.querySelector('[data-check]'); if (c) c.onclick = () => { draw(true); const pp = Math.round(100 * prepared.filter((q, i) => ans[i] === 0).length / prepared.length); if (pp >= 80 && o.onPass) o.onPass(pp); host.scrollIntoView({block: 'start', behavior: 'smooth'}); };
+    const a = host.querySelector('[data-again]'); if (a) a.onclick = () => (o.rebuild ? o.rebuild() : mountQuiz(host, qs, o));
+  };
+  draw(false);
+}
+function viewExam() {
+  const best = P.exam && P.exam.best;
+  return `<div class="ccard"><div class="eyebrow">Итоговый тест</div><h1>Проверка <em>по всему курсу</em></h1><p class="lead">15 вопросов из всех модулей, каждый раз новый набор.</p>
+    <div class="facts"><div><b>15</b>вопросов</div><div><b>80%</b>для зачёта</div>${best != null ? `<div><b>${best}%</b>ваш лучший результат</div>` : ''}</div><div id="exam"></div></div>`;
+}
+function mountExam() {
+  const pool = []; MODULES.forEach(m => m.quiz.forEach(q => pool.push({...q, mod: m})));
+  mountQuiz($('#exam'), shuffle(pool).slice(0, 15), {exam: 1, rebuild: mountExam, onPass: p => { P.exam = {pass: 1, best: Math.max(p, (P.exam && P.exam.best) || 0)}; save(); renderSide(); renderProg(); }});
+}
+
+function route() {
+  const h = location.hash.slice(1) || 'home', main = $('#view'), idx = MODULES.findIndex(m => m.id === h);
+  if (idx >= 0) { main.innerHTML = viewModule(MODULES[idx], idx); mountModule(MODULES[idx]); $('#cname').textContent = MODULES[idx].title; }
+  else if (h === 'exam') { main.innerHTML = viewExam(); mountExam(); $('#cname').textContent = 'Итоговый тест'; }
+  else { main.innerHTML = viewHome(); $('#cname').textContent = 'Работа в 1С для салона'; }
+  renderSide(); renderProg(); $('#side').classList.remove('open'); window.scrollTo(0, 0);
+}
+$('#menuBtn').onclick = () => { const s = $('#side'); s.classList.toggle('open'); $('#menuBtn').setAttribute('aria-expanded', s.classList.contains('open')); };
+window.addEventListener('hashchange', route);
+route();
+
+/* В составе Ювелирной академии: ссылка назад на портал */
+if (/1c\.html$/.test(location.pathname) && window.top === window) { const a = document.createElement('a'); a.className = 'back-ac'; a.href = 'index.html#m8'; a.textContent = '← Академия'; const l = document.querySelector('.logo-s'); l && l.after(a); }
+
+})();</script></body></html>

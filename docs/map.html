@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Карта вставок · Ювелирная академия</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CiAgPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSI5NiIgZmlsbD0iIzE4MDIwNCIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0VFQUU1MiIgc3Ryb2tlLXdpZHRoPSIxNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxwb2x5Z29uIHBvaW50cz0iMTUyLDEzNiAzNjAsMTM2IDQyOCwyMjQgMjU2LDQwNCA4NCwyMjQiLz4KICAgIDxsaW5lIHgxPSI4NCIgeTE9IjIyNCIgeDI9IjQyOCIgeTI9IjIyNCIvPgogICAgPHBvbHlsaW5lIHBvaW50cz0iMTUyLDEzNiAxODgsMjI0IDI1Niw0MDQgMzI0LDIyNCAzNjAsMTM2Ii8+CiAgICA8bGluZSB4MT0iMTg4IiB5MT0iMjI0IiB4Mj0iMjU2IiB5Mj0iMTM2Ii8+CiAgICA8bGluZSB4MT0iMzI0IiB5MT0iMjI0IiB4Mj0iMjU2IiB5Mj0iMTM2Ii8+CiAgPC9nPgo8L3N2Zz4=">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Montserrat:wght@400;500;600&display=swap">
+<style>
+  body { margin: 0; font: 15px/1.5 Montserrat, system-ui, sans-serif; color: #180204; background: #FFFBF4; }
+  header { display: flex; align-items: baseline; gap: 12px; padding: 14px 18px 8px; flex-wrap: wrap; }
+  header b { font: 600 24px/1 "Cormorant Garamond", Georgia, serif; letter-spacing: .08em; text-transform: uppercase; color: #833916; }
+  header span { font-size: 13px; color: #6b5a50; }
+  main { padding: 0 12px 24px; } .vmap { margin-top: 6px; }
+  html.emb header { display: none; } html.emb main { padding-top: 10px; }
+
+  .vmap { margin: 18px 0 24px; border: 1px solid var(--border-light, #eadfce); border-radius: 12px; overflow: hidden; background: #fff; }
+  .vmap-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 8px 10px; background: #FFF4E3; border-bottom: 1px solid var(--border-light, #eadfce); }
+  .vmap-bar button { border: 1px solid #E8C99A; background: #fff; border-radius: 16px; min-width: 34px; height: 32px; padding: 0 12px; font: 600 14px Montserrat, sans-serif; color: #180204; cursor: pointer; }
+  .vmap-bar button:hover { background: #EEAE52; border-color: #EEAE52; }
+  .vmap-hint { font-size: 12px; color: #6b5a50; margin-left: 6px; }
+  .vmap-vp { overflow: auto; max-height: 78vh; position: relative; -webkit-overflow-scrolling: touch; }
+  .vmap.zoomed .vmap-vp { cursor: grab; }
+  .vmap-in { position: relative; width: 100%; user-select: none; }
+  .vmap-in img { display: block; width: 100%; height: auto; }
+  .vmap-hs { position: absolute; border: 2px solid transparent; border-radius: 8px; background: transparent; cursor: pointer; padding: 0; }
+  .vmap-hs:hover, .vmap-hs:focus-visible { border-color: #EEAE52; background: rgba(238,174,82,.14); outline: none; }
+  .vmap-hs span { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); background: #180204; color: #FFF4E3; font: 500 12px Montserrat, sans-serif; padding: 4px 9px; border-radius: 6px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 2; }
+  .vmap-hs:hover span { opacity: 1; }
+  @media (max-width: 700px) { .vmap-hint { display: block; width: 100%; margin: 4px 0 0; } }
+
+</style></head><body>
+<header><b>Ювелирная академия</b><span>Карта вставок: драгоценные, полудрагоценные и поделочные камни по группам</span></header>
+<main><div class="vmap" id="map"></div></main>
+<script>try{if(window.self!==window.top)document.documentElement.classList.add('emb')}catch(e){document.documentElement.classList.add('emb')}</script>
+<script>
+/* ═════════════ КАРТА ВСТАВОК (из FigJam «Вставки») ═════════════ */
+const VMAP = {"w": 1588, "h": 1556, "source": "FigJam «Вставки» IAeCi8Iy73iVkKDmFk5sEy", "hotspots": [[41.373, 9.576, 12.091, 4.499, "topaz", "Топаз"], [2.708, 20.18, 28.715, 8.74, "brilliant", "Алмаз (бриллиант)"], [2.708, 78.985, 28.715, 8.612, "amber", "Уникальные янтарные образования"], [2.582, 69.087, 20.34, 8.612, "pearl", "Морской природный жемчуг"], [2.582, 58.869, 20.34, 8.612, "alexandrite", "Александрит"], [41.184, 14.91, 11.965, 4.499, "peridot", "Хризолит"], [68.262, 20.566, 12.091, 3.985, "turquoise", "Бирюза"], [41.373, 20.308, 11.965, 4.113, "zircon", "Циркон"], [68.136, 15.424, 11.965, 3.985, "opal", "Опал"], [54.786, 9.576, 12.091, 4.499, "tanzanite", "Танзанит"], [54.534, 15.039, 12.091, 4.113, "spinel", "Шпинель"], [42.003, 41.324, 11.965, 4.113, "tourmaline", "Арбузный турмалин"], [54.408, 41.324, 12.091, 4.113, "tourmaline", "Шерл"], [42.003, 46.594, 12.091, 4.177, "tourmaline", "Параиба"], [54.597, 46.594, 12.091, 4.499, "tourmaline", "Рубеллит"], [42.003, 52.057, 12.091, 4.499, "tourmaline", "Верделит"], [54.597, 52.249, 12.091, 4.177, "tourmaline", "Индиголит"], [82.935, 19.537, 12.091, 4.177, "moonstone", "Лунный камень"], [68.136, 25.643, 12.091, 4.177, "malachite", "Малахит"], [41.31, 30.977, 12.091, 4.499, "kyanite", "Кианит"], [54.471, 19.923, 12.091, 4.499, "apatite", "Апатит"], [54.408, 25.514, 12.091, 4.499, "jadeite", "Жадеит"], [79.912, 86.889, 12.091, 4.499, "jasper", "Яшма"], [41.31, 25.514, 12.091, 4.499, "iolite", "Кордиерит (иолит)"], [54.345, 30.977, 12.091, 4.499, "lazurite", "Лазурит"], [68.073, 9.897, 12.091, 4.499, "marcasite", "Марказит"], [82.116, 9.961, 12.091, 4.499, "prehnite", "Пренит"], [69.395, 35.283, 12.091, 4.113, "garnet", "Гранат"], [69.395, 51.093, 12.091, 4.113, "rhodolite", "Родолит"], [69.458, 40.424, 12.091, 4.113, "garnet", "Альмандин"], [81.99, 40.424, 12.091, 4.113, "tsavorite", "Цаворит"], [82.053, 35.219, 12.091, 4.113, "demantoid", "Демантоид"], [81.99, 45.694, 12.091, 4.113, "garnet", "Уваровит"], [81.99, 51.093, 12.091, 4.113, "garnet", "Спессартин"], [69.395, 45.694, 12.091, 4.113, "garnet", "Пироп"], [82.935, 24.679, 12.091, 3.985, "labradorite", "Лабрадорит"], [63.791, 65.36, 12.091, 4.499, "amethyst", "Аметист"], [63.791, 70.694, 12.091, 4.499, "citrine", "Цитрин"], [63.791, 76.028, 12.091, 4.499, "rose-quartz", "Розовый кварц"], [63.791, 81.362, 12.091, 4.499, "rauchtopaz", "Раухтопаз"], [63.791, 86.761, 12.091, 4.499, "ametrine", "Аметрин"], [63.791, 91.902, 12.091, 4.499, "rock-crystal", "Горный хрусталь"], [79.912, 81.491, 12.091, 4.499, "onyx", "Оникс"], [79.912, 76.157, 12.091, 4.499, "carnelian", "Сердолик"], [79.912, 70.823, 12.091, 4.499, "agate", "Агат"], [79.912, 65.488, 12.091, 4.499, "chalcedony", "Халцедон"], [40.932, 36.44, 26.259, 4.499, "tourmaline", "Турмалин"], [2.708, 36.054, 28.715, 5.784, "ruby", "Рубин"], [2.708, 41.838, 28.715, 6.427, "sapphire", "Голубой сапфир"], [2.708, 48.586, 28.715, 8.997, "sapphire", "Жёлтые, розовые, зелёные сапфиры"], [40.428, 83.419, 20.34, 3.342, "pearl", "Культивированный жемчуг"], [40.428, 86.761, 20.34, 3.213, "mother-of-pearl", "Перламутр"], [40.428, 89.974, 20.34, 3.213, "coral", "Коралл"], [40.428, 93.188, 20.34, 3.342, "amber", "Янтарь"], [24.244, 65.296, 14.358, 11.375, "emerald", "Изумруд"], [39.987, 59.833, 20.844, 8.676, "aquamarine", "Аквамарин"], [39.987, 69.473, 20.844, 7.069, "morganite", "Морганит"]]};
+let _vmapDrag = null;
+window.addEventListener('pointermove', e=>{ if (!_vmapDrag) return; const {vp, x, y, l, t, onMove} = _vmapDrag; const dx = e.clientX-x, dy = e.clientY-y; if (Math.abs(dx)+Math.abs(dy) > 4) onMove(); vp.scrollLeft = l-dx; vp.scrollTop = t-dy; });
+window.addEventListener('pointerup', ()=>{ _vmapDrag = null; });
+function initVmap(root, onPick, imgSrc){
+  if (!root || root.dataset.ready) return; root.dataset.ready = '1';
+  root.innerHTML = `<div class="vmap-bar"><button type="button" data-z="-1" aria-label="Уменьшить">−</button><button type="button" data-z="1" aria-label="Увеличить">+</button><button type="button" data-z="0">Вся карта</button><span class="vmap-hint">Нажмите на название или фото камня — откроется его карточка</span></div>
+    <div class="vmap-vp"><div class="vmap-in"><img src="${imgSrc}" alt="Карта вставок: драгоценные, полудрагоценные и поделочные камни по группам" draggable="false">${VMAP.hotspots.map(([x,y,w,h,id,l])=>`<button type="button" class="vmap-hs" data-id="${id}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" title="${l}" aria-label="${l}"><span>${l}</span></button>`).join('')}</div></div>`;
+  const vp = root.querySelector('.vmap-vp'), inn = root.querySelector('.vmap-in');
+  let z = 1; const setZ = (nz, cx, cy)=>{ const old = z; z = Math.max(1, Math.min(4, nz)); const r = vp.getBoundingClientRect();
+    const px = (cx===undefined ? r.width/2 : cx), py = (cy===undefined ? r.height/2 : cy);
+    const fx = (vp.scrollLeft+px)/(inn.offsetWidth||1), fy = (vp.scrollTop+py)/(inn.offsetHeight||1);
+    inn.style.width = (z*100)+'%'; vp.scrollLeft = fx*inn.offsetWidth - px; vp.scrollTop = fy*inn.offsetHeight - py; root.classList.toggle('zoomed', z>1); };
+  root.querySelectorAll('[data-z]').forEach(b=>b.onclick = ()=>{ const v = +b.dataset.z; setZ(v===0 ? 1 : z*(v>0 ? 1.6 : 1/1.6)); });
+  let moved = false;
+  vp.addEventListener('pointerdown', e=>{ if (e.pointerType!=='mouse' || z===1) return; moved = false; _vmapDrag = {vp, x:e.clientX, y:e.clientY, l:vp.scrollLeft, t:vp.scrollTop, onMove:()=>{ moved = true; }}; });
+  vp.addEventListener('wheel', e=>{ if (!(e.ctrlKey||e.metaKey)) return; e.preventDefault(); const r = vp.getBoundingClientRect(); setZ(z*(e.deltaY<0 ? 1.15 : 1/1.15), e.clientX-r.left, e.clientY-r.top); }, {passive:false});
+  vp.addEventListener('dblclick', e=>{ if (e.target.closest('.vmap-hs')) return; const r = vp.getBoundingClientRect(); setZ(z>=3.9 ? 1 : z*2, e.clientX-r.left, e.clientY-r.top); });
+  const img = root.querySelector('img'); const initZ = ()=>{ if (vp.clientWidth && vp.clientWidth < 600) setZ(2.2, 0, 0); };
+  if (img.complete) initZ(); else img.addEventListener('load', initZ, {once:true});
+  root.querySelectorAll('.vmap-hs').forEach(h=>h.addEventListener('click', e=>{ e.preventDefault(); if (moved){ moved = false; return; } onPick(h.dataset.id, h.title); }));
+}
+
+initVmap(document.getElementById('map'), id=>{ location.href = 'kb-vstavki.html#i-'+id; }, 'media/vstavki-map.jpg');
+</script></body></html>

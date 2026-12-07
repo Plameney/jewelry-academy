@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Оплата по СБП · Интерактивное обучение</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFDF9;
+  --bg-warm:#FFF4E3;
+  --card:#FFFFFF;
+  --ink:#180204;
+  --ink-mid:#361D1A;
+  --ink-soft:#6B3A2A;
+  --muted:#8E7B71;
+  --border:#E8D0B8;
+  --border-light:#F0DEC8;
+  --hero-a:#180204;
+  --hero-b:#361D1A;
+  --hero-c:#4A2415;
+  --accent:#833916;
+  --accent-hi:#9D4C1C;
+  --gold:#EEAE52;
+  --gold-soft:rgba(238,174,82,.18);
+  --ok:#2E7D5B;
+  --ok-bg:#EAF6F0;
+  --bad:#A83228;
+  --bad-bg:#FBEAE8;
+  --warn:#B86B11;
+  --warn-bg:#FFF4E0;
+  --shadow:0 12px 36px rgba(24,2,4,.08);
+  --radius:16px;
+  --font-body:'Montserrat',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --font-serif:'Cormorant Garamond',Georgia,serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+  transition:background .45s var(--ease), color .45s var(--ease);
+  overflow-x:clip;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none !important}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:sticky;top:0;z-index:80;
+  background:linear-gradient(90deg,var(--hero-a),var(--hero-b));
+  color:#fff;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  transition:background .45s var(--ease);
+}
+.topbar-in{
+  max-width:1280px;margin:0 auto;padding:10px 20px;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+}
+body.in-iframe .topbar-in{padding-top:34px}
+.brand-logo-sm{
+  font-family:var(--font-serif);font-weight:700;font-size:20px;
+  letter-spacing:.18em;color:var(--gold);text-transform:uppercase;line-height:1;
+}
+.top-sub{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.65)}
+.spacer{flex:1}
+.top-prog{display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,.85)}
+.top-bar{width:130px;height:6px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.top-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--gold),#fff);border-radius:99px;transition:width .6s var(--ease)}
+
+/* ── HERO ── */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--hero-a) 0%,var(--hero-b) 55%,var(--hero-c) 100%);
+  color:#fff;
+  padding:44px 20px 48px;
+  transition:background .5s var(--ease);
+}
+.hero-orbs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(2px);
+  background:radial-gradient(circle,var(--gold-soft) 0%,transparent 70%);
+  animation:floatOrb 14s ease-in-out infinite alternate;
+}
+.orb.o1{width:380px;height:380px;top:-120px;right:-60px}
+.orb.o2{width:260px;height:260px;bottom:-100px;left:-40px;animation-delay:-5s}
+.orb.o3{width:160px;height:160px;top:30%;left:45%;animation-delay:-9s}
+@keyframes floatOrb{
+  0%{transform:translate(0,0) scale(1)}
+  100%{transform:translate(28px,-24px) scale(1.12)}
+}
+.hero-grid{
+  position:relative;z-index:2;max-width:1240px;margin:0 auto;
+  display:grid;grid-template-columns:1.25fr .95fr;gap:32px;align-items:center;
+}
+.eyebrow-hero{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:14px;
+}
+.pulse-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--gold);
+  box-shadow:0 0 0 0 var(--gold);animation:pulseDot 2.2s infinite;
+}
+@keyframes pulseDot{
+  0%{box-shadow:0 0 0 0 rgba(238,174,82,.7)}
+  70%{box-shadow:0 0 0 10px rgba(238,174,82,0)}
+  100%{box-shadow:0 0 0 0 rgba(238,174,82,0)}
+}
+.hero h1{
+  font-family:var(--font-serif);font-weight:700;
+  font-size:clamp(30px,4.2vw,52px);line-height:1.08;
+  margin-bottom:14px;color:#fff;
+}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero-lead{font-size:14.5px;color:rgba(255,255,255,.8);max-width:600px;margin-bottom:22px;font-weight:300}
+
+/* Brand switcher */
+.brand-switch-label{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:rgba(255,255,255,.6);margin-bottom:8px;font-weight:600}
+.brand-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.bpill{
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.07);
+  color:#fff;border-radius:999px;padding:8px 16px;
+  font-size:12px;font-weight:600;letter-spacing:.04em;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:transform .25s var(--ease), background .25s, border-color .25s, box-shadow .25s;
+}
+.bpill:hover{transform:translateY(-2px);background:rgba(255,255,255,.14)}
+.bpill.on{
+  background:var(--gold);color:#111;border-color:var(--gold);
+  box-shadow:0 6px 20px rgba(0,0,0,.25);
+}
+.bpill .dot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.75}
+.hero-stats{display:flex;gap:26px;flex-wrap:wrap}
+.hstat b{display:block;font-size:26px;font-weight:300;color:var(--gold);line-height:1.05}
+.hstat span{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.6)}
+
+/* Hero mini kinetic stage */
+.hero-stage{
+  position:relative;min-height:280px;
+  border-radius:20px;border:1px solid rgba(255,255,255,.15);
+  background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
+  backdrop-filter:blur(8px);
+  padding:22px;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.hk-scene{position:relative;width:300px;height:230px}
+.hk-pos{
+  position:absolute;left:18px;top:24px;width:146px;height:184px;
+  background:linear-gradient(160deg,#24262c,#111317);
+  border-radius:16px;border:2px solid rgba(255,255,255,.18);
+  padding:12px;box-shadow:0 18px 34px rgba(0,0,0,.45);
+  animation:hkFloat 5s ease-in-out infinite;
+}
+.hk-pos-scr{
+  background:linear-gradient(160deg,#0f2042,#1e3f78);
+  border-radius:10px;height:100%;padding:10px;color:#fff;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.hk-qr{
+  width:72px;height:72px;background:#fff;border-radius:8px;padding:6px;margin:0 auto;
+  position:relative;overflow:hidden;
+}
+.hk-laser{
+  position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,#22c55e,transparent);
+  box-shadow:0 0 8px #22c55e;
+  animation:laserScan 2.2s ease-in-out infinite;
+}
+@keyframes laserScan{0%,100%{top:6px}50%{top:64px}}
+.hk-phone{
+  position:absolute;right:14px;top:14px;width:138px;height:208px;
+  background:#0f1115;border-radius:22px;border:2px solid rgba(255,255,255,.26);
+  padding:8px;box-shadow:0 22px 42px rgba(0,0,0,.55);
+  animation:hkFloat 5s ease-in-out infinite reverse;
+}
+.hk-phone-scr{
+  height:100%;border-radius:15px;background:#fff;color:#111;
+  padding:12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  text-align:center;
+}
+.hk-badge-ok{
+  background:var(--ok-bg);color:var(--ok);font-size:10px;font-weight:700;
+  padding:4px 10px;border-radius:99px;
+  animation:popPulse 3s ease-in-out infinite;
+}
+@keyframes hkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes popPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+/* ── LAYOUT ── */
+.wrap{
+  max-width:1280px;margin:0 auto;padding:28px 20px 80px;
+  display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;align-items:start;
+}
+.side{
+  position:sticky;top:66px;min-width:0;max-width:100%;
+  background:var(--card);border:1px solid var(--border-light);
+  border-radius:var(--radius);padding:16px;
+  box-shadow:0 4px 18px rgba(0,0,0,.03);
+}
+.side h4{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:4px 8px 12px;font-weight:700}
+.nav-list{list-style:none;display:flex;flex-direction:column;gap:4px}
+.nav-btn{
+  width:100%;text-align:left;border:0;background:transparent;
+  display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:11px;
+  color:var(--ink-mid);font-size:13px;font-weight:500;
+  transition:background .2s, transform .2s, color .2s;
+}
+.nav-btn:hover{background:var(--bg-warm);transform:translateX(2px)}
+.nav-btn.cur{
+  background:var(--bg-warm);color:var(--ink);font-weight:600;
+  box-shadow:inset 3px 0 0 var(--accent);
+}
+.nav-num{
+  flex:none;width:24px;height:24px;border-radius:50%;
+  border:1px solid var(--border);background:var(--card);
+  display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted);
+  transition:all .3s;
+}
+.nav-btn.cur .nav-num{border-color:var(--accent);color:var(--accent)}
+.nav-btn.done .nav-num{background:var(--ok);border-color:var(--ok);color:#fff}
+.nav-hint{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg-warm);font-size:12px;color:var(--ink-soft)}
+.nav-hint b{color:var(--ink)}
+
+/* ── STATIONS / CARDS ── */
+.main-col{min-width:0;max-width:100%}
+.station{
+  display:none;min-width:0;max-width:100%;
+  background:var(--card);border:1px solid var(--border-light);
+  border-radius:var(--radius);padding:34px 36px;
+  box-shadow:var(--shadow);
+}
+.station.active{
+  display:block;
+  animation:stationIn .45s var(--ease) both;
+}
+@keyframes stationIn{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.st-eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.station h2{
+  font-family:var(--font-serif);font-weight:700;
+  font-size:clamp(26px,3.2vw,36px);line-height:1.12;color:var(--ink);margin-bottom:10px;
+}
+.station h2 em{font-style:italic;color:var(--accent)}
+.st-lead{font-size:15px;color:var(--ink-soft);max-width:72ch;margin-bottom:24px}
+.sub-h{font-size:17px;font-weight:700;color:var(--ink);margin:28px 0 12px;display:flex;align-items:center;gap:8px}
+
+.st-footer{
+  margin-top:34px;padding-top:22px;border-top:1px solid var(--border-light);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.btn{
+  border:0;border-radius:999px;padding:11px 22px;
+  font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  background:var(--accent);color:#fff;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:transform .2s var(--ease), background .2s, box-shadow .2s;
+}
+.btn:hover:not(:disabled){background:var(--accent-hi);transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--border)}
+.btn.ghost:hover:not(:disabled){background:var(--bg-warm);border-color:var(--accent)}
+.btn.ok{background:var(--ok)}
+.btn.ok:hover:not(:disabled){background:#24664a}
+.btn.sm{padding:7px 14px;font-size:11px}
+
+/* ── STATION 1: PRINCIPLES + SWIPE ── */
+.prin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.prin-card{
+  border:1px solid var(--border-light);border-radius:14px;padding:18px;
+  background:var(--bg);cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .3s var(--ease), border-color .3s, box-shadow .3s;
+  animation:cardPop .5s var(--ease) both;
+}
+.prin-card:nth-child(2){animation-delay:.05s}
+.prin-card:nth-child(3){animation-delay:.10s}
+.prin-card:nth-child(4){animation-delay:.15s}
+.prin-card:nth-child(5){animation-delay:.20s}
+.prin-card:nth-child(6){animation-delay:.25s}
+.prin-card:nth-child(7){animation-delay:.30s}
+@keyframes cardPop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.prin-card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 10px 24px rgba(0,0,0,.06)}
+.prin-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.prin-ico{
+  width:36px;height:36px;border-radius:10px;background:var(--bg-warm);color:var(--accent);
+  display:grid;place-items:center;font-size:18px;flex:none;
+}
+.prin-card h3{font-size:14px;font-weight:700;color:var(--ink);line-height:1.3}
+.prin-card p{font-size:13px;color:var(--ink-mid);line-height:1.52}
+.prin-tag{
+  display:inline-block;margin-top:10px;font-size:10px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--accent);
+  background:var(--bg-warm);padding:3px 9px;border-radius:99px;
+}
+
+/* Swipe game */
+.swipe-box{
+  margin-top:26px;border:1px solid var(--border);border-radius:18px;
+  background:linear-gradient(180deg,var(--bg-warm),var(--bg));
+  padding:24px;text-align:center;position:relative;overflow:hidden;
+}
+.swipe-hud{display:flex;justify-content:space-between;align-items:center;max-width:460px;margin:0 auto 16px;font-size:12px;font-weight:600;color:var(--ink-soft)}
+.swipe-deck{
+  position:relative;width:100%;max-width:440px;height:240px;margin:0 auto 18px;
+  perspective:900px;
+}
+.swipe-card{
+  position:absolute;inset:0;background:var(--card);border:2px solid var(--border);
+  border-radius:18px;padding:22px 20px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  box-shadow:0 14px 32px rgba(0,0,0,.08);
+  transition:transform .38s var(--ease), opacity .38s, border-color .2s, background .2s;
+  user-select:none;touch-action:pan-y;cursor:grab;
+}
+.swipe-card.dragging{transition:none;cursor:grabbing}
+.swipe-card.tilt-ok{border-color:var(--ok);background:var(--ok-bg)}
+.swipe-card.tilt-bad{border-color:var(--bad);background:var(--bad-bg)}
+.swipe-card.fly-right{transform:translateX(130%) rotate(16deg);opacity:0}
+.swipe-card.fly-left{transform:translateX(-130%) rotate(-16deg);opacity:0}
+.swipe-card.shake{animation:shakeX .4s ease}
+@keyframes shakeX{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.swipe-quote{font-size:16px;font-weight:600;color:var(--ink);line-height:1.45}
+.swipe-sub{font-size:12px;color:var(--muted);margin-top:8px}
+.swipe-btns{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.sbtn{
+  border-radius:999px;padding:11px 22px;font-size:12px;font-weight:700;border:2px solid;
+  display:inline-flex;align-items:center;gap:8px;transition:transform .2s, background .2s;
+}
+.sbtn.bad{background:var(--bad-bg);color:var(--bad);border-color:rgba(168,50,40,.35)}
+.sbtn.bad:hover{transform:scale(1.04);background:#f7d5d1}
+.sbtn.ok{background:var(--ok-bg);color:var(--ok);border-color:rgba(46,125,91,.35)}
+.sbtn.ok:hover{transform:scale(1.04);background:#d5efe3}
+.swipe-fb{
+  max-width:480px;margin:14px auto 0;padding:12px 16px;border-radius:12px;
+  font-size:13px;font-weight:500;animation:stationIn .3s var(--ease);
+}
+.swipe-fb.ok{background:var(--ok-bg);color:var(--ok)}
+.swipe-fb.bad{background:var(--bad-bg);color:var(--bad)}
+
+/* ── STATION 2: BENEFITS ── */
+.seg{
+  display:inline-flex;padding:4px;border-radius:999px;
+  background:var(--bg-warm);border:1px solid var(--border-light);gap:4px;
+}
+.seg button{
+  border:0;background:transparent;padding:8px 16px;border-radius:999px;
+  font-size:12px;font-weight:600;color:var(--ink-soft);transition:all .25s;
+}
+.seg button.on{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.ben-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:16px}
+.ben-card{
+  border:1px solid var(--border-light);border-radius:14px;padding:18px;background:var(--bg);
+  transition:transform .25s, box-shadow .25s;animation:cardPop .4s var(--ease) both;
+}
+.ben-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.06)}
+.ben-card .ico{font-size:24px;margin-bottom:8px;display:block}
+.ben-card h4{font-size:14px;font-weight:700;margin-bottom:6px;color:var(--ink)}
+.ben-card p{font-size:13px;color:var(--ink-mid)}
+.honest-box{
+  margin-top:22px;border:1px solid var(--border);border-left:4px solid var(--accent);
+  border-radius:14px;padding:18px 20px;background:var(--bg-warm);
+}
+.honest-box h4{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.honest-box p{font-size:13.5px;color:var(--ink-mid)}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+
+/* ── STATION 3: SCRIPTS 3.1-3.6 ── */
+.script-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.stab{
+  border:1px solid var(--border);background:var(--bg);color:var(--ink-mid);
+  border-radius:12px;padding:9px 14px;font-size:12px;font-weight:600;
+  transition:all .2s;
+}
+.stab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.script-stage{
+  border:1px solid var(--border);border-radius:18px;background:var(--bg-warm);
+  padding:24px;display:grid;grid-template-columns:1.2fr .8fr;gap:22px;align-items:center;
+}
+.bubble-say{
+  background:var(--card);border-left:4px solid var(--accent);border-radius:4px 16px 16px 16px;
+  padding:20px 22px;font-size:16px;line-height:1.65;color:var(--ink);
+  box-shadow:0 8px 24px rgba(0,0,0,.05);
+}
+.script-meta{font-size:12px;color:var(--ink-soft);margin-bottom:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.script-anim-box{
+  background:var(--card);border:1px solid var(--border-light);border-radius:16px;
+  height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:18px;text-align:center;position:relative;overflow:hidden;
+}
+.nfc-ring{
+  position:absolute;width:80px;height:80px;border-radius:50%;
+  border:2px solid var(--accent);opacity:0;animation:nfcWave 2.2s ease-out infinite;
+}
+.nfc-ring.r2{animation-delay:.7s}
+@keyframes nfcWave{0%{transform:scale(.5);opacity:.8}100%{transform:scale(2.1);opacity:0}}
+
+/* ── STATION 4: LIVE SIMULATOR QR -> SBP ── */
+.sim-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.sim-wrap{
+  position:relative;border:1px solid var(--border);border-radius:20px;
+  background:linear-gradient(145deg,#181920 0%,#262936 100%);
+  padding:26px 24px;color:#fff;overflow:hidden;
+}
+.sim-grid{
+  display:grid;grid-template-columns:1.08fr .92fr;gap:26px;align-items:center;position:relative;
+}
+.devices-stage{
+  position:relative;width:100%;display:flex;align-items:flex-start;justify-content:center;overflow:visible;
+}
+.devices-canvas{
+  position:relative;width:460px;height:470px;flex:none;transform-origin:top center;
+}
+/* POS terminal */
+.pos-unit{
+  position:absolute;left:10px;top:118px;width:240px;height:310px;
+  background:linear-gradient(160deg,#2a2d35,#15171c);
+  border-radius:20px;border:2px solid #3f4451;padding:14px;
+  box-shadow:0 24px 50px rgba(0,0,0,.55);
+}
+.pos-stand{
+  position:absolute;bottom:-48px;left:50%;transform:translateX(-50%);
+  width:52px;height:50px;background:linear-gradient(90deg,#181a20,#2e323c,#181a20);
+}
+.pos-screen{
+  height:100%;border-radius:12px;
+  background:linear-gradient(165deg,#0c1f44 0%,#122b5c 60%,#1c4488 100%);
+  padding:14px;display:flex;flex-direction:column;justify-content:space-between;
+  position:relative;overflow:hidden;
+}
+.pos-head{display:flex;justify-content:space-between;align-items:flex-start;font-size:11px;color:rgba(255,255,255,.75)}
+.pos-amt{font-size:24px;font-weight:700;color:#fff;line-height:1.1;margin-top:2px}
+.pos-body{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.pos-green{
+  background:linear-gradient(150deg,#129e52,#0b763c);border-radius:10px;padding:10px 8px;
+  font-size:10px;line-height:1.3;font-weight:600;color:#fff;
+}
+.pos-qr-card{
+  background:#fff;border-radius:10px;padding:7px;position:relative;
+  box-shadow:0 6px 16px rgba(0,0,0,.3);
+}
+.pos-qr-focus{
+  position:absolute;inset:-4px;border:2px solid #facc15;border-radius:12px;
+  opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.pos-qr-focus.on{opacity:1;animation:qrPulse 1.5s infinite}
+@keyframes qrPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
+/* Sliding receipt out of POS top */
+.pos-receipt{
+  position:absolute;left:50%;top:10px;transform:translate(-50%,0);
+  width:180px;background:#fffdf7;color:#111;border-radius:4px 4px 0 0;
+  padding:12px 12px 14px;font-family:'Courier New',monospace;font-size:10px;line-height:1.45;
+  box-shadow:0 -8px 24px rgba(0,0,0,.35);
+  z-index:1;opacity:0;pointer-events:none;
+  transition:transform .85s var(--ease), opacity .5s;
+}
+.pos-receipt.out{transform:translate(-50%,-96px);opacity:1;z-index:15}
+.pos-receipt::after{
+  content:'';position:absolute;left:0;right:0;bottom:-6px;height:6px;
+  background:linear-gradient(135deg,#fffdf7 50%,transparent 50%),linear-gradient(225deg,#fffdf7 50%,transparent 50%);
+  background-size:10px 6px;
+}
+
+/* Smartphone */
+.phone-unit{
+  position:absolute;right:10px;top:52px;width:236px;height:404px;
+  background:#0f1116;border-radius:34px;border:3px solid #3c4252;
+  padding:10px;box-shadow:0 28px 60px rgba(0,0,0,.65);z-index:10;
+}
+.phone-notch{width:76px;height:16px;background:#0f1116;border-radius:0 0 12px 12px;margin:0 auto 4px;position:relative;z-index:3}
+.phone-scr{
+  height:calc(100% - 20px);border-radius:24px;background:#f8fafc;color:#111827;
+  position:relative;overflow:hidden;display:flex;flex-direction:column;
+}
+.pscreen{
+  position:absolute;inset:0;padding:14px 12px;display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;transform:translateX(20px);
+  transition:opacity .35s var(--ease), transform .35s var(--ease);
+}
+.pscreen.on{opacity:1;pointer-events:auto;transform:translateX(0)}
+
+/* Screen 0: camera */
+.ps-cam{background:linear-gradient(180deg,#1a1d24,#2b303a);color:#fff;justify-content:space-between;align-items:center}
+.cam-finder{
+  width:154px;height:154px;border-radius:16px;border:2px dashed rgba(250,204,21,.85);
+  background:rgba(255,255,255,.06);display:grid;place-items:center;position:relative;overflow:hidden;
+  margin-top:26px;
+}
+.cam-open-btn{
+  background:#facc15;color:#111;border:0;border-radius:999px;
+  padding:8px 22px;font-size:12px;font-weight:700;margin-bottom:24px;
+  box-shadow:0 6px 18px rgba(250,204,21,.4);
+  transition:transform .2s;
+}
+.cam-open-btn:hover{transform:scale(1.06)}
+
+/* Screen 1: UPK */
+.ps-upk{background:#f1f5f9;padding:0}
+.upk-top{
+  background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;
+  padding:16px 14px 18px;border-radius:0 0 18px 18px;
+}
+.upk-amt{font-size:20px;font-weight:700;line-height:1.1}
+.upk-mer{font-size:11px;opacity:.85;margin-top:2px}
+.upk-list{padding:10px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.upk-ttl{font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin:2px 2px 2px}
+.upk-opt{
+  width:100%;text-align:left;background:#fff;border:1.5px solid #e2e8f0;border-radius:11px;
+  padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:#0f172a;
+  transition:transform .18s, border-color .2s, background .2s;
+}
+.upk-opt:hover{transform:translateX(2px);border-color:#94a3b8}
+.upk-opt.target{border-color:#6366f1;box-shadow:0 0 0 2px rgba(99,102,241,.16)}
+.upk-opt.wrong-flash{animation:shakeX .4s ease;border-color:#dc2626;background:#fef2f2}
+.upk-warn-toast{
+  margin:4px 10px;padding:7px 9px;border-radius:9px;background:#fef2f2;border:1px solid #fecaca;
+  color:#991b1b;font-size:10.5px;font-weight:600;line-height:1.35;
+}
+
+/* Screen 2: choose bank */
+.ps-banks{background:#fff;justify-content:space-between}
+.bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.bank-btn{
+  border:1.5px solid #e2e8f0;border-radius:12px;padding:12px 8px;background:#f8fafc;
+  display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#0f172a;
+  transition:transform .2s, border-color .2s;
+}
+.bank-btn:hover{transform:translateY(-2px);border-color:#3b82f6}
+.bank-ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+
+/* Screen 3: confirm in bank */
+.ps-confirm{background:#fff;padding:0;justify-content:space-between}
+.conf-top{
+  background:linear-gradient(145deg,#3b0764,#6d28d9);color:#fff;
+  padding:16px 14px 20px;text-align:center;
+}
+.conf-bank-pill{
+  display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);
+  padding:4px 10px;border-radius:99px;font-size:11px;font-weight:600;margin-bottom:6px;
+}
+.conf-body{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.conf-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px}
+.conf-lbl{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;font-weight:700}
+.conf-val{font-size:13px;font-weight:700;color:#0f172a;margin-top:2px}
+.conf-pay-btn{
+  margin-top:auto;width:100%;border:0;border-radius:12px;padding:12px;
+  background:#4c1d95;color:#fff;font-size:13px;font-weight:700;
+  transition:transform .2s, background .2s;
+}
+.conf-pay-btn:hover{background:#5b21b6;transform:translateY(-1px)}
+
+/* Screen 4: success */
+.ps-done{background:linear-gradient(180deg,#ecfdf5,#ffffff);align-items:center;justify-content:center;text-align:center;gap:10px}
+.svg-check-circle{width:76px;height:76px}
+.svg-check-path{stroke-dasharray:60;stroke-dashoffset:60}
+.ps-done.on .svg-check-path{animation:drawCheck .6s .15s var(--ease) forwards}
+@keyframes drawCheck{to{stroke-dashoffset:0}}
+
+/* Animated cursor */
+.sim-cursor{
+  position:absolute;left:0;top:0;width:28px;height:28px;z-index:40;pointer-events:none;
+  opacity:0;transition:transform .75s var(--ease), opacity .25s;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));
+}
+.sim-cursor.on{opacity:1}
+.sim-ripple{
+  position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;
+  border:3px solid #facc15;pointer-events:none;z-index:39;opacity:0;
+}
+.sim-ripple.go{animation:simRip .5s ease-out}
+@keyframes simRip{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.5)}}
+
+/* Right panel of sim: steps */
+.sim-steps-panel{display:flex;flex-direction:column;gap:10px}
+.sim-step-item{
+  border-radius:13px;padding:11px 14px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  font-size:13px;color:rgba(255,255,255,.72);cursor:pointer;
+  transition:all .25s;display:flex;gap:10px;align-items:flex-start;
+}
+.sim-step-item.cur{
+  background:rgba(255,255,255,.15);border-color:var(--gold);color:#fff;
+  transform:translateX(4px);
+}
+.sim-step-item.done{border-color:rgba(46,125,91,.6);color:rgba(255,255,255,.9)}
+.sim-snum{
+  width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.14);
+  display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;margin-top:1px;
+}
+.sim-step-item.cur .sim-snum{background:var(--gold);color:#111}
+.sim-step-item.done .sim-snum{background:#22c55e;color:#fff}
+.sim-note-box{
+  margin-top:14px;padding:13px 16px;border-radius:12px;
+  background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.35);
+  font-size:12.5px;color:#fef08a;
+}
+
+/* ── STATION 5: OBJECTIONS (3D FLIP + ROLEPLAY CHAT) ── */
+.flip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:16px}
+.flip-card{height:230px;perspective:1100px;-webkit-perspective:1100px;cursor:pointer}
+.flip-inner{
+  position:relative;width:100%;height:100%;
+  -webkit-transform-style:preserve-3d;transform-style:preserve-3d;transition:transform .65s var(--ease);
+}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-face{
+  position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;
+  border-radius:16px;padding:18px;border:1px solid var(--border);
+  display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto;
+}
+.flip-front{background:var(--bg-warm);transform:rotateY(0deg) translateZ(1px)}
+.flip-back{
+  background:var(--card);border-color:var(--accent);
+  transform:rotateY(180deg) translateZ(1px);box-shadow:0 10px 26px rgba(0,0,0,.07);
+}
+.flip-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}
+.flip-q{font-size:15.5px;font-weight:700;color:var(--ink);line-height:1.4}
+.flip-a{font-size:13px;color:var(--ink-mid);line-height:1.5}
+.flip-hint{font-size:11px;color:var(--muted)}
+
+/* Roleplay chat */
+.chat-wrap{
+  margin-top:16px;border:1px solid var(--border);border-radius:18px;overflow:hidden;
+  background:var(--bg);
+}
+.chat-head{
+  background:var(--bg-warm);padding:14px 20px;border-bottom:1px solid var(--border-light);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.comfort-bar{width:140px;height:8px;background:var(--border-light);border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle;margin:0 8px}
+.comfort-bar i{display:block;height:100%;background:var(--ok);transition:width .5s var(--ease), background .4s}
+.chat-log{padding:20px;display:flex;flex-direction:column;gap:12px;min-height:220px;max-height:360px;overflow-y:auto}
+.msg{max-width:82%;padding:12px 16px;border-radius:16px;font-size:13.5px;animation:msgPop .32s var(--ease) both}
+@keyframes msgPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.msg.guest{align-self:flex-start;background:var(--bg-warm);border-bottom-left-radius:4px;color:var(--ink)}
+.msg.seller{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.msg.sys{align-self:center;max-width:95%;font-size:12px;padding:8px 14px;border-radius:10px}
+.msg.sys.ok{background:var(--ok-bg);color:var(--ok)}
+.msg.sys.bad{background:var(--bad-bg);color:var(--bad)}
+.chat-opts{padding:14px 20px 20px;border-top:1px solid var(--border-light);display:flex;flex-direction:column;gap:8px;background:var(--card)}
+.copt{
+  text-align:left;border:1px solid var(--border);background:var(--bg);color:var(--ink);
+  border-radius:12px;padding:11px 14px;font-size:13px;transition:all .2s;
+}
+.copt:hover:not(:disabled){border-color:var(--accent);background:var(--bg-warm);transform:translateX(3px)}
+
+/* ── STATION 6: TABOO WALL ── */
+.taboo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.taboo-card{
+  border-radius:16px;border:1.5px solid rgba(168,50,40,.3);
+  background:linear-gradient(180deg,var(--bad-bg) 0%,var(--card) 100%);
+  padding:20px;position:relative;overflow:hidden;
+  transition:transform .28s var(--ease), box-shadow .28s;
+}
+.taboo-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(168,50,40,.12)}
+.taboo-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--bad);background:#fff;padding:4px 10px;border-radius:99px;margin-bottom:10px;
+}
+.taboo-phrase{font-size:15px;font-weight:700;color:var(--bad);margin-bottom:10px;text-decoration:line-through;text-decoration-thickness:1.5px}
+.taboo-why{font-size:13px;color:var(--ink-mid);margin-bottom:12px}
+.taboo-fix{
+  background:var(--ok-bg);color:var(--ok);border-radius:10px;padding:10px 12px;
+  font-size:12.5px;font-weight:600;
+}
+
+/* ── STATION 7: CHECKLIST & QUIZ & CERT ── */
+.chk-list{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+.chk-item{
+  border:1px solid var(--border-light);border-radius:13px;padding:13px 16px;
+  background:var(--bg);display:flex;align-items:flex-start;gap:12px;cursor:pointer;
+  transition:border-color .2s, background .2s;
+}
+.chk-item.checked{background:var(--ok-bg);border-color:rgba(46,125,91,.35)}
+.chk-box{
+  width:22px;height:22px;border-radius:7px;border:2px solid var(--border);
+  background:#fff;flex:none;display:grid;place-items:center;margin-top:1px;
+  transition:all .25s;
+}
+.chk-item.checked .chk-box{background:var(--ok);border-color:var(--ok);color:#fff}
+
+.quiz-box{
+  margin-top:26px;border:1px solid var(--border);border-radius:18px;padding:24px;
+  background:var(--bg-warm);
+}
+.q-opt{
+  width:100%;text-align:left;border:1px solid var(--border);background:var(--card);
+  border-radius:12px;padding:12px 16px;margin-top:8px;font-size:13.5px;color:var(--ink);
+  transition:all .2s;
+}
+.q-opt:hover:not(:disabled){border-color:var(--accent);transform:translateX(3px)}
+.q-opt.good{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.q-opt.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+
+.cert{
+  margin-top:20px;border:3px double var(--gold);border-radius:18px;padding:30px;
+  background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff;text-align:center;
+  position:relative;overflow:hidden;
+}
+.cert h3{font-family:var(--font-serif);font-size:32px;color:var(--gold);margin:8px 0}
+
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);
+  background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;
+  font-size:12.5px;font-weight:600;opacity:0;pointer-events:none;z-index:120;
+  transition:opacity .3s, transform .3s;box-shadow:0 10px 26px rgba(0,0,0,.25);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:150}
+
+@media (max-width:960px){
+  .hero-grid,.wrap,.script-stage,.sim-grid{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;padding:12px}
+  .nav-list{flex-direction:row;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav-list::-webkit-scrollbar{display:none}
+  .nav-btn{white-space:nowrap;width:auto}
+  .station{padding:24px 18px}
+}
+@media (max-width:640px){
+  .topbar-in{padding:8px 14px;gap:8px}
+  body.in-iframe .topbar-in{padding-top:34px}
+  .top-sub{display:none}
+  .top-bar{width:84px}
+  .hero{padding:26px 14px 30px}
+  .hero-stats{gap:16px}
+  .hero-stage{padding:14px 10px;min-height:230px}
+  .hk-scene{transform:scale(.84);transform-origin:center}
+  .wrap{padding:14px 10px 64px;gap:14px}
+  .station{padding:20px 14px}
+  .sim-wrap{padding:16px 12px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .seg button{padding:8px 10px;font-size:11.5px;text-align:center}
+  .swipe-box{padding:16px 12px}
+  .swipe-deck{height:255px}
+  .swipe-quote{font-size:14.5px}
+  .flip-card{height:260px}
+  .msg{max-width:92%}
+  input#salonSel,input#certName{font-size:16px;max-width:100%;width:100%;margin-left:0 !important}
+  .st-footer{gap:8px}
+  .st-footer .btn{flex:1;justify-content:center;padding:11px 12px;font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+@media print{
+  .topbar,.hero,.side,.st-footer,.sim-controls,.quiz-box button,.chk-actions{display:none !important}
+  .station{display:block !important;border:0;box-shadow:none}
+  .cert{color:#111 !important;background:#fff !important}
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti" width="0" height="0" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <span class="brand-logo-sm" id="topBrand">ЮВЕЛИРНАЯ АКАДЕМИЯ</span>
+    <span class="top-sub">Скрипты оплаты по СБП · Розничные салоны</span>
+    <span class="spacer"></span>
+    <div class="top-prog">
+      <span id="topProgTxt">0 / 7 станций</span>
+      <span class="top-bar"><i id="topProgBar"></i></span>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-orbs" aria-hidden="true">
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+  </div>
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow-hero"><span class="pulse-dot"></span> Интерактивный курс-тренажёр · Для кассы и зала</div>
+      <h1>Оплата по <em>СБП</em> без давления и ошибок</h1>
+      <p class="hero-lead">Практикум для продавцов-консультантов и стилистов ювелирных салонов: как предложить QR-оплату как заботливый сервис, отличить СБП от Единого QR-кода (УПК), мягко снять возражения и провести расчёт с чеком.</p>
+
+      <div class="hero-stats">
+        <div class="hstat"><b>7</b><span>Интерактивных станций</span></div>
+        <div class="hstat"><b>6</b><span>Сценариев на кассе</span></div>
+        <div class="hstat"><b>9</b><span>Возражений в ролевом чате</span></div>
+        <div class="hstat"><b id="heroPct">0%</b><span>Личный прогресс</span></div>
+      </div>
+    </div>
+
+    <div class="hero-stage" aria-hidden="true">
+      <div class="hk-scene">
+        <div class="hk-pos">
+          <div class="hk-pos-scr">
+            <div style="font-size:10px;opacity:.8">К оплате · УПК<div style="font-size:16px;font-weight:700" id="hkAmt">12 490 ₽</div></div>
+            <div class="hk-qr">
+              <svg viewBox="0 0 36 36" width="60" height="60"><rect width="36" height="36" fill="#fff"/><path fill="#111" d="M2 2h10v10H2zm2 2v6h6V4zm2 2h2v2H6zM24 2h10v10H24zm2 2v6h6V4zm2 2h2v2h-2zM2 24h10v10H2zm2 2v6h6v-6zm2 2h2v2H6zM15 3h3v3h-3zm4 2h3v5h-3zm-4 5h4v4h-4zm5 4h4v3h-4zm-9 2h4v3h-4zm6 3h5v3h-5zm-11 2h4v2H6zm19-2h4v4h-4zm5 2h4v3h-4zm-6 5h5v4h-5zm6 2h4v5h-4zm-10 3h3v4h-3z"/></svg>
+              <div class="hk-laser"></div>
+            </div>
+            <div style="font-size:9px;text-align:center;opacity:.85" id="hkMerchant">Ювелирный салон</div>
+          </div>
+        </div>
+        <div class="hk-phone">
+          <div class="hk-phone-scr">
+            <div style="font-size:10px;font-weight:700;color:#64748b">Выбран способ</div>
+            <svg viewBox="0 0 48 48" width="44" height="44">
+              <polygon points="8,8 26,18 16,24" fill="#5B57A2"/>
+              <polygon points="26,18 40,12 28,28" fill="#D90751"/>
+              <polygon points="8,8 16,24 10,40" fill="#FAB718"/>
+              <polygon points="16,24 28,28 10,40" fill="#007F2F"/>
+              <polygon points="28,28 40,36 10,40" fill="#1487C9"/>
+            </svg>
+            <div style="font-size:12px;font-weight:700">СБП</div>
+            <div class="hk-badge-ok">✓ Зачтено в план</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <aside class="side">
+    <h4>Маршрут обучения</h4>
+    <ol class="nav-list" id="navList"></ol>
+    <div class="nav-hint">
+      <b>Главное правило:</b><br>
+      QR-код — не равно СБП. Помогайте гостю выбрать именно <b>Систему быстрых платежей</b>, не навязывая и уважая отказ.
+    </div>
+  </aside>
+
+  <main class="main-col">
+
+    <!-- STATION 1 -->
+    <section class="station active" id="st-0">
+      <div class="st-eyebrow">Раздел 1 · Стандарты сервиса</div>
+      <h2>7 принципов: <em>что можно и чего нельзя</em></h2>
+      <p class="st-lead">Ювелирная покупка — эмоциональный момент. Наше предложение СБП всегда звучит как заботливый сервис и удобство для покупателя, а не как просьба помочь салону выполнить план.</p>
+
+      <div class="prin-grid" id="prinGrid"></div>
+
+      <div class="sub-h">⚡ Свайп-тренажёр «Стандарт или Табу?»</div>
+      <div class="swipe-box">
+        <div class="swipe-hud">
+          <span id="swCount">Карточка 1 из 10</span>
+          <span>Серия: <b id="swStreak">0</b> 🔥 · Верно: <b id="swScore">0</b></span>
+        </div>
+        <div class="swipe-deck" id="swDeck"></div>
+        <div class="swipe-btns" id="swBtns">
+          <button class="sbtn bad" id="swLeft">🚫 Табу (влево)</button>
+          <button class="sbtn ok" id="swRight">✅ Стандарт (вправо)</button>
+        </div>
+        <div id="swFb"></div>
+      </div>
+
+      <div class="st-footer">
+        <button class="btn ghost" disabled>← Назад</button>
+        <button class="btn" data-go="1">К выгодам для гостя →</button>
+      </div>
+    </section>
+
+    <!-- STATION 2 -->
+    <section class="station" id="st-1">
+      <div class="st-eyebrow">Раздел 2 · Аргументация</div>
+      <h2>Чем СБП выгоден <em>покупателю</em></h2>
+      <p class="st-lead">Четыре реальных сервисных удобства оплаты по СБП, о которых важно спокойно и понятно рассказывать гостю.</p>
+
+      <div class="ben-grid" id="benGrid"></div>
+
+      <div class="honest-box">
+        <h4>⚖️ Честно про кешбэк</h4>
+        <p>Карточный кешбэк при оплате через СБП обычно не начисляется, а учёт расходов зависит от банка — если покупателю это важно, не спорим.</p>
+      </div>
+
+      <div class="st-footer">
+        <button class="btn ghost" data-go="0">← Принципы</button>
+        <button class="btn" data-go="2">К скриптам на кассе →</button>
+      </div>
+    </section>
+
+    <!-- STATION 3 -->
+    <section class="station" id="st-2">
+      <div class="st-eyebrow">Раздел 3 · Речевые модули 3.1–3.6</div>
+      <h2>Скрипты на кассе <em>в любой ситуации</em></h2>
+      <p class="st-lead">Выберите ситуацию на кассе, чтобы посмотреть точную формулировку скрипта.</p>
+
+      <div style="margin-bottom:14px">
+        <div class="script-tabs" id="scriptTabs"></div>
+      </div>
+
+      <div class="script-stage">
+        <div>
+          <div class="script-meta" id="scWhen"></div>
+          <div class="bubble-say" id="scText"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+            <button class="btn ghost sm" id="scToSim" hidden data-go="3">Открыть симулятор шагов →</button>
+          </div>
+        </div>
+        <div class="script-anim-box" id="scVisual"></div>
+      </div>
+
+      <div class="st-footer">
+        <button class="btn ghost" data-go="1">← Выгоды</button>
+        <button class="btn" data-go="3">Живой симулятор кассы →</button>
+      </div>
+    </section>
+
+    <!-- STATION 4 -->
+    <section class="station" id="st-3">
+      <div class="st-eyebrow">Раздел 3.4 · Интерактивный тренажёр кассы</div>
+      <h2>Симулятор: <em>единый QR-код (УПК) → СБП</em></h2>
+      <p class="st-lead">Сканирование QR-кода само по себе не означает оплату через СБП. Отработайте пошаговое проведение оплаты: посмотрите автопилот с курсором или пройдите все 6 шагов руками — попробуйте нажать не туда, чтобы увидеть ловушку УПК.</p>
+
+      <div class="sim-controls">
+        <div class="seg" id="simMode">
+          <button class="on" data-sm="demo">▶ Смотреть анимацию</button>
+          <button data-sm="try">👆 Попробуй сам</button>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn ghost sm" id="simReplay">↻ Начать заново</button>
+        </div>
+      </div>
+
+      <div class="sim-wrap" id="simWrap">
+        <div class="sim-cursor" id="simCursor" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="28" height="28"><path d="M5 3l18 10-8 2-4 8z" fill="#facc15" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="sim-ripple" id="simRipple" aria-hidden="true"></div>
+
+        <div class="sim-grid">
+          <div class="devices-stage" id="devicesStage">
+            <div class="devices-canvas" id="devicesCanvas">
+            <div class="pos-unit">
+              <div class="pos-receipt" id="posReceipt">
+                <div style="text-align:center;font-weight:700" id="recBrand">ЮВЕЛИРНЫЙ САЛОН</div>
+                <div style="text-align:center;border-bottom:1px dashed #999;padding-bottom:4px;margin-bottom:5px">КАССОВЫЙ ЧЕК · СБП</div>
+                <div id="recItem">Кольцо с топазом</div>
+                <div style="display:flex;justify-content:space-between;font-weight:700;margin-top:4px">
+                  <span>ИТОГ</span><span id="recAmt">12 490,00 ₽</span>
+                </div>
+                <div style="margin-top:4px;font-size:9px;color:#15803d;font-weight:700">ОПЛАТА: СБП (QR) ✓</div>
+              </div>
+              <div class="pos-screen">
+                <div class="pos-head">
+                  <div>
+                    <div>К оплате</div>
+                    <div class="pos-amt" id="simPosAmt">12 490 ₽</div>
+                  </div>
+                  <div style="font-size:10px;opacity:.85" id="simPosBrand">Ювелирный салон</div>
+                </div>
+                <div class="pos-body">
+                  <div class="pos-green">Отсканируйте<br>единый QR-код<br>(УПК)</div>
+                  <div class="pos-qr-card">
+                    <div class="pos-qr-focus" id="posQrFocus"></div>
+                    <svg viewBox="0 0 36 36" width="100%" style="display:block;width:100%;height:auto;aspect-ratio:1/1"><rect width="36" height="36" fill="#fff"/><path fill="#0f172a" d="M2 2h10v10H2zm2 2v6h6V4zm2 2h2v2H6zM24 2h10v10H24zm2 2v6h6V4zm2 2h2v2h-2zM2 24h10v10H2zm2 2v6h6v-6zm2 2h2v2H6zM15 3h3v3h-3zm4 2h3v5h-3zm-4 5h4v4h-4zm5 4h4v3h-4zm-9 2h4v3h-4zm6 3h5v3h-5zm-11 2h4v2H6zm19-2h4v4h-4zm5 2h4v3h-4zm-6 5h5v4h-5zm6 2h4v5h-4zm-10 3h3v4h-3z"/></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="pos-stand"></div>
+            </div>
+
+            <div class="phone-unit">
+              <div class="phone-notch"></div>
+              <div class="phone-scr">
+                <!-- 0: Camera -->
+                <div class="pscreen ps-cam on" data-ps="0">
+                  <div style="font-size:10px;opacity:.7;margin-top:4px">Камера</div>
+                  <div class="cam-finder">
+                    <svg viewBox="0 0 36 36" width="84" height="84"><rect width="36" height="36" fill="#fff" rx="3"/><path fill="#111" d="M2 2h10v10H2zm2 2v6h6V4zm2 2h2v2H6zM24 2h10v10H24zm2 2v6h6V4zm2 2h2v2h-2zM2 24h10v10H2zm2 2v6h6v-6zm2 2h2v2H6zM15 4h4v4h-4zm6 4h3v6h-3zm-6 7h4v3h-4zm7 4h4v4h-4zm-10 3h5v4h-5zm10 4h4v4h-4z"/></svg>
+                    <div class="hk-laser"></div>
+                  </div>
+                  <button class="cam-open-btn" id="actOpen">Открыть</button>
+                </div>
+
+                <!-- 1: UPK -->
+                <div class="pscreen ps-upk" data-ps="1">
+                  <div class="upk-top">
+                    <div class="upk-amt" id="simUpkAmt">12 490,00 ₽</div>
+                    <div class="upk-mer" id="simUpkMer">Ювелирный салон</div>
+                  </div>
+                  <div class="upk-list">
+                    <div class="upk-ttl">Выберите способ оплаты</div>
+                    <button class="upk-opt target" id="actSbp">
+                      <svg viewBox="0 0 24 24" width="22" height="22"><polygon points="4,4 13,9 8,12" fill="#5B57A2"/><polygon points="13,9 20,6 14,14" fill="#D90751"/><polygon points="4,4 8,12 5,20" fill="#FAB718"/><polygon points="8,12 14,14 5,20" fill="#007F2F"/><polygon points="14,14 20,18 5,20" fill="#1487C9"/></svg>
+                      <span>Система быстрых платежей</span>
+                    </button>
+                    <button class="upk-opt wrong-opt" data-wrong="Цифровой рубль — другой способ оплаты, он не засчитается как СБП.">
+                      <span style="width:22px;text-align:center;color:#dc2626;font-weight:700">₽</span>
+                      <span>Цифровой рубль Банка России</span>
+                    </button>
+                    <div class="upk-ttl" style="margin-top:4px">Платёжные сервисы</div>
+                    <button class="upk-opt wrong-opt" data-wrong="Это платёжный сервис банка (например, SberPay), а не СБП!">
+                      <span style="width:22px;text-align:center;color:#2563eb">🟦</span><span>Синий сервис</span>
+                    </button>
+                    <button class="upk-opt wrong-opt" data-wrong="Выбран сторонний платёжный сервис, а нам нужен именно СБП.">
+                      <span style="width:22px;text-align:center;color:#ea580c">🟧</span><span>Оранжевый сервис</span>
+                    </button>
+                    <button class="upk-opt wrong-opt" data-wrong="SberPay / зелёный сервис по УПК не является операцией СБП!">
+                      <span style="width:22px;text-align:center;color:#16a34a">🟩</span><span>Зелёный сервис</span>
+                    </button>
+                  </div>
+                  <div class="upk-warn-toast" id="upkWarn" hidden></div>
+                </div>
+
+                <!-- 2: Bank select -->
+                <div class="pscreen ps-banks" data-ps="2">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;margin-top:4px">Выберите банк</div>
+                    <div style="font-size:11px;color:#64748b">Оплата через СБП</div>
+                    <div class="bank-grid">
+                      <button class="bank-btn act-bank"><span class="bank-ico" style="background:#ef4444">К</span>Красный</button>
+                      <button class="bank-btn act-bank"><span class="bank-ico" style="background:#eab308;color:#111">Ж</span>Жёлтый</button>
+                      <button class="bank-btn act-bank"><span class="bank-ico" style="background:#16a34a">З</span>Зелёный</button>
+                      <button class="bank-btn act-bank"><span class="bank-ico" style="background:#2563eb">С</span>Синий</button>
+                    </div>
+                  </div>
+                  <div style="font-size:10.5px;color:#64748b;text-align:center;padding-bottom:6px">Все банки — участники СБП</div>
+                </div>
+
+                <!-- 3: Confirm -->
+                <div class="pscreen ps-confirm" data-ps="3">
+                  <div class="conf-top">
+                    <div class="conf-bank-pill">🏛 Банк покупателя •9877</div>
+                    <div style="font-size:14px;font-weight:700">Подтвердите покупку</div>
+                  </div>
+                  <div class="conf-body">
+                    <div class="conf-card">
+                      <div class="conf-lbl">Получатель (юрлицо!)</div>
+                      <div class="conf-val" id="simConfMer">Ювелирный салон</div>
+                    </div>
+                    <div class="conf-card">
+                      <div class="conf-lbl">Назначение и сумма</div>
+                      <div class="conf-val" id="simConfItem">Кольцо · 12 490,00 ₽</div>
+                    </div>
+                    <button class="conf-pay-btn" id="actPay">Оплатить</button>
+                  </div>
+                </div>
+
+                <!-- 4 & 5: Done -->
+                <div class="pscreen ps-done" data-ps="4">
+                  <svg class="svg-check-circle" viewBox="0 0 72 72">
+                    <circle cx="36" cy="36" r="32" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+                    <path class="svg-check-path" d="M22 37l9 9 19-20" fill="none" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <div style="font-size:16px;font-weight:700;color:#14532d">Оплата прошла!</div>
+                  <div style="font-size:12px;color:#166534" id="simDoneSub">СБП · 12 490,00 ₽</div>
+                  <button class="btn ok sm" id="actReceipt" style="margin-top:8px">Выдать чек 🧾</button>
+                </div>
+              </div>
+            </div>
+            </div>
+          </div>
+
+          <div class="sim-steps-panel">
+            <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700">Реплики продавца шаг за шагом</div>
+            <div id="simStepsList"></div>
+            <div class="sim-note-box">
+              <b>Важно:</b> если нужного варианта СБП нет в приложении банка, предложите отсканировать QR-код обычной камерой телефона. Окончательный выбор способа оплаты — за покупателем.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="st-footer">
+        <button class="btn ghost" data-go="2">← Скрипты</button>
+        <button class="btn" data-go="4">К возражениям гостей →</button>
+      </div>
+    </section>
+
+    <!-- STATION 5 -->
+    <section class="station" id="st-4">
+      <div class="st-eyebrow">Раздел 4 · Ответы на возражения</div>
+      <h2>9 возражений гостей: <em>шпаргалка и ролевой чат</em></h2>
+      <p class="st-lead">Изучите точные ответы на 3D-карточках (нажмите на любую, чтобы перевернуть), а затем пройдите ролевой диалог у кассы, удерживая высокий уровень комфорта покупателя.</p>
+
+      <div class="seg" id="objMode">
+        <button class="on" data-om="cards">🃏 Шпаргалка (9 3D-карточек)</button>
+        <button data-om="chat">💬 Ролевой диалог у кассы</button>
+      </div>
+
+      <div id="objCardsWrap">
+        <div class="flip-grid" id="flipGrid"></div>
+      </div>
+
+      <div id="objChatWrap" hidden>
+        <div class="chat-wrap">
+          <div class="chat-head">
+            <div><b id="chatProgress">Ситуация 1 из 9</b></div>
+            <div>Комфорт гостя: <span class="comfort-bar"><i id="comfortFill" style="width:80%"></i></span><b id="comfortNum">80%</b></div>
+            <button class="btn ghost sm" id="chatReset">↻ Начать диалог заново</button>
+          </div>
+          <div class="chat-log" id="chatLog"></div>
+          <div class="chat-opts" id="chatOpts"></div>
+        </div>
+      </div>
+
+      <div class="st-footer">
+        <button class="btn ghost" data-go="3">← Симулятор кассы</button>
+        <button class="btn" data-go="5">Чего не говорить никогда →</button>
+      </div>
+    </section>
+
+    <!-- STATION 6 -->
+    <section class="station" id="st-5">
+      <div class="st-eyebrow">Раздел 5 · Стоп-лист нарушений</div>
+      <h2>Чего не говорить <em>никогда</em></h2>
+      <p class="st-lead">Эти пять фраз и действий запрещены во всех ювелирных салонах — они нарушают закон, бьют по репутации и разрушают доверие в момент ювелирной покупки.</p>
+
+      <div class="taboo-grid" id="tabooGrid"></div>
+
+      <div class="st-footer">
+        <button class="btn ghost" data-go="4">← Возражения</button>
+        <button class="btn" data-go="6">Чек-лист и итоговый тест →</button>
+      </div>
+    </section>
+
+    <!-- STATION 7 -->
+    <section class="station" id="st-6">
+      <div class="st-eyebrow">Раздел 6 · Готовность салона и аттестация</div>
+      <h2>Чек-лист салона и <em>итоговый тест</em></h2>
+      <p class="st-lead">Отметьте готовность вашего салона к работе с СБП (можно скопировать готовый отчёт в чат) и сдайте итоговый тест — порог 80% открывает именной сертификат.</p>
+
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+        <label style="font-size:12.5px;font-weight:700">Салон:
+          <input id="salonSel" type="text" placeholder="Название салона (необязательно)" style="margin-left:6px;padding:7px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--ink)">
+        </label>
+        <span style="font-size:13px;font-weight:700;color:var(--accent)" id="chkCounter">0 / 6 готово</span>
+      </div>
+
+      <div class="chk-list" id="chkList"></div>
+      <div class="chk-actions" style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="copyChk">📋 Скопировать отчёт готовности</button>
+      </div>
+
+      <div class="quiz-box" id="quizBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)">Итоговый тест · Порог 80% (8 из 10)</div>
+            <h3 style="font-size:18px;font-weight:700">Проверка знаний по стандарту СБП</h3>
+          </div>
+          <button class="btn ghost sm" id="quizRestart">↻ Пройти заново</button>
+        </div>
+        <div id="quizBody"></div>
+      </div>
+
+      <div class="cert" id="certBox" hidden>
+        <div style="font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700">Сертификат подтверждения</div>
+        <h3 id="certBrand">ЮВЕЛИРНАЯ АКАДЕМИЯ · СТАНДАРТ СБП</h3>
+        <p style="font-size:14px;opacity:.9;margin-bottom:14px">Выдан продавцу-консультанту, успешно прошедшему интерактивное обучение по скриптам и проведению оплаты через СБП</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px">
+          <input id="certName" placeholder="Введите ваше ФИО" style="padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;min-width:240px;text-align:center">
+          <button class="btn sm" onclick="window.print()" style="background:var(--gold);color:#111">🖨 Распечатать</button>
+        </div>
+        <div style="font-size:12px;opacity:.75" id="certMeta"></div>
+      </div>
+
+      <div class="st-footer">
+        <button class="btn ghost" data-go="5">← Табу на кассе</button>
+        <button class="btn ok" id="finishBtn">✓ Завершить курс</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(() => {
+  const STORE_KEY = 'acad-sbp-v1';
+  if (window.self !== window.top) document.body.classList.add('in-iframe');
+
+  const BRANDS = {
+    academy: {
+      name: 'Ювелирный салон',
+      upper: 'ЮВЕЛИРНАЯ АКАДЕМИЯ',
+      merchant: 'Ювелирный салон',
+      item: 'Кольцо золотое с топазом',
+      amtNum: 12490,
+      amt: '12 490 ₽',
+      amtFull: '12 490,00 ₽'
+    }
+  };
+
+  const STATIONS = [
+    { id: 0, title: '7 принципов + свайп' },
+    { id: 1, title: 'Выгода для гостя' },
+    { id: 2, title: 'Скрипты 3.1–3.6' },
+    { id: 3, title: 'Симулятор QR → СБП' },
+    { id: 4, title: 'Возражения и чат' },
+    { id: 5, title: 'Чего не говорить' },
+    { id: 6, title: 'Чек-лист и тест' }
+  ];
+
+  const PRINCIPLES = [
+    { ico: '🤝', t: 'Предлагаем, а не навязываем', p: 'Одно предложение — один раз. Покупатель сказал «картой» — сразу картой, без уговоров и без вздохов.', tag: 'Правило 1 раз' },
+    { ico: '💳', t: 'Карту принимаем всегда', p: 'Никогда не говорим, что терминал не работает, если он работает, и не отказываем в оплате картой: это нарушение (штрафы и прямой удар по репутации).', tag: 'Обязательно' },
+    { ico: '🧾', t: 'Никаких переводов по номеру', p: 'Только оплата через СБП по QR-коду на кассе с выдачей кассового чека. Перевод на карту сотрудника — грубое нарушение.', tag: 'Безопасность' },
+    { ico: '🔀', t: 'QR-код ≠ СБП', p: 'Единый QR-код Сбера (УПК) поддерживает SberPay, сервисы других банков, СБП и цифровой рубль. При согласии покупателя важно выбрать именно СБП.', tag: 'Ключевое отличие' },
+    { ico: '⚖️', t: 'Честно о минусах', p: 'При оплате через СБП карточный кешбэк обычно не начисляется; условия учёта расходов зависят от банка. Если покупателю это важно — не спорим.', tag: 'Честность' },
+    { ico: '✨', t: 'Тон — сервис, а не просьба', p: 'Ювелирная покупка — эмоциональный момент. Предложение СБП должно звучать как удобство («так быстрее»), а не «нам так выгоднее, помогите».', tag: 'Сервисный тон' },
+    { ico: '📄', t: 'Рассрочку и кредит не трогаем', p: 'Кто оформляет кредит или рассрочку — оформляет кредит. СБП здесь не предлагаем.', tag: 'Граница' }
+  ];
+
+  const SWIPE_CARDS = [
+    { q: '«С вас 12 490 ₽. Как вам удобнее — картой или через СБП по QR-коду? По QR даже быстрее.»', sub: 'Первое предложение у кассы', ok: true, ex: 'Верно! Вежливое, сервисное предложение без давления.' },
+    { q: '«Ой, терминал сегодня не работает, давайте только по СБП!»', sub: 'Терминал при этом исправен', ok: false, ex: 'Табу! Обман про терминал и отказ в приёме карты грозят штрафами и бьют по репутации.' },
+    { q: '«Переведите, пожалуйста, по номеру телефона мне на карту, я потом проведу.»', sub: 'Кассовый чек при этом не бьётся', ok: false, ex: 'Грубое нарушение! Только оплата через СБП по QR на кассе с выдачей чека.' },
+    { q: 'Покупатель сказал «Картой». Продавец улыбается: «Конечно, картой» и проводит оплату.', sub: 'Без повторных уговоров и вздохов', ok: true, ex: 'Идеально! Одно предложение — один раз. Уважаем выбор гостя.' },
+    { q: '«Пожалуйста, оплатите по СБП, у нас план горит!»', sub: 'Попытка надавить жалостью', ok: false, ex: 'Табу! Тон — сервис, а не просьба и не жалобы на план.' },
+    { q: 'После сканирования УПК покупатель открыл страницу оплаты: «Выберите именно СБП — Систему быстрых платежей».', sub: 'Подсказка у терминала', ok: true, ex: 'Правильно! На Едином QR-коде есть несколько способов, важно выбрать именно СБП.' },
+    { q: '«При оплате по СБП у вас точно начислится повышенный кешбэк по карте!»', sub: 'Утверждение на кассе', ok: false, ex: 'Неправда! При оплате через СБП карточный кешбэк обычно не начисляется — говорим честно.' },
+    { q: '«Ничего страшного, если карта осталась дома — можно оплатить по QR-коду прямо со счёта в приложении вашего банка.»', sub: 'У гостя не прошла карта', ok: true, ex: 'Отлично! СБП реально выручает, когда карта дома, не проходит или на ней лимит.' },
+    { q: 'Покупатель оформляет кредит. Продавец просит первый взнос перевести по СБП, хотя клиент хочет картой.', sub: 'Кредитная сделка', ok: false, ex: 'Нарушение принципа: рассрочку и кредит не трогаем — кто оформляет кредит, оформляет кредит.' },
+    { q: '«При оплате по СБП у нас скидка 5%!» (хотя компания акцию не вводила)', sub: 'Самовольное обещание скидки', ok: false, ex: 'Табу! Никогда не обещаем скидку или бонус, если компания их не вводила.' }
+  ];
+
+  const BENEFITS = [
+    { ico: '⚡', t: 'Быстро — без карты и PIN', p: 'Достаточно отсканировать QR-код, выбрать СБП и подтвердить платёж в приложении банка — без предъявления карты и ввода PIN-кода.' },
+    { ico: '🛡', t: 'Безопасно', p: 'Реквизиты карты никуда не вводятся и не передаются; сумму и название нашей компании-получателя покупатель видит до подтверждения.' },
+    { ico: '🆘', t: 'Выручает в сложный момент', p: 'Если карта осталась дома, не проходит или на ней лимит — можно заплатить прямо со счёта в банке — участнике СБП (если позволяют лимиты).' },
+    { ico: '🔄', t: 'Сразу со счёта без переводов', p: 'Деньги можно списать именно с того счёта, на котором они лежат, не перекидывая их предварительно между своими картами.' }
+  ];
+
+  const SCRIPTS = [
+    {
+      id: 'main', tab: '3.1 Основной',
+      when: 'Момент: покупатель подошёл к кассе и вы называете сумму',
+      base: b => `«С вас ${b.amt}. Как вам удобнее — картой или через Систему быстрых платежей (СБП) по QR-коду? По QR даже быстрее: навели камеру — и готово»`,
+      vis: '🛍', visTxt: 'Гость подходит к кассе с выбранным украшением'
+    },
+    {
+      id: 'nfc', tab: '3.2 Телефон в руке',
+      when: 'Самая «тёплая» аудитория: кто платит телефоном (NFC), уже держит его в руке',
+      base: () => `«Раз телефон уже в руке — можно оплатить через СБП по QR-коду. Наведите камеру на код и выберите СБП. Так же быстро, а нам удобнее»`,
+      vis: '📱', visTxt: 'NFC-волны: телефон уже разблокирован и в руке', nfc: true
+    },
+    {
+      id: 'nocard', tab: '3.3 Карта не проходит',
+      when: 'Момент: карта осталась дома, не срабатывает или превышен лимит по карте',
+      base: () => `«Ничего страшного — можно оплатить по QR-коду прямо со счёта в приложении вашего банка. Давайте покажу.»`,
+      vis: '🆘', visTxt: 'Выручаем гостя без лишней неловкости у кассы'
+    },
+    {
+      id: 'steps', tab: '3.4 Проведение (6 шагов)',
+      when: 'Покупатель согласился: проговариваем шаги спокойно, по одному',
+      base: () => `1. «Наведите камеру телефона на QR-код на экране или табличке и перейдите на платёжную страницу» · 2. «Среди способов оплаты выберите именно СБП — Систему быстрых платежей» · 3. «Выберите банк, через который вам удобно оплатить» · 4. «Проверьте сумму и название получателя — там будет наша компания» · 5. «Подтвердите оплату» · 6. «Отлично, оплата прошла. Вот ваш чек»`,
+      vis: '📲', visTxt: 'Переходите к живому симулятору ниже — там все 6 шагов с анимацией', toSim: true
+    },
+    {
+      id: 'after', tab: '3.5 После оплаты',
+      when: 'Момент: покупка успешно оплачена по СБП и передаётся чек',
+      base: () => `«Спасибо! Теперь знаете, как это работает, — в следующий раз можно сразу оплатить через СБП.»`,
+      vis: '🌟', visTxt: 'Мягко формируем привычку на следующий визит'
+    },
+    {
+      id: 'refuse', tab: '3.6 Отказ гостя',
+      when: 'Момент: покупатель отказался от СБП — проводим картой без «жаль» и без повторного предложения',
+      base: () => `«Конечно, картой.» — и сразу проводите оплату. Без «жаль», без вздохов и без повторного предложения.`,
+      vis: '💳', visTxt: 'Сразу принимаем карту — сервис без тени недовольства'
+    }
+  ];
+
+  const SIM_STEPS = [
+    '«Наведите камеру телефона на QR-код на экране или табличке и перейдите на платёжную страницу»',
+    '«Среди способов оплаты выберите именно СБП — Систему быстрых платежей»',
+    '«Выберите банк, через который вам удобно оплатить»',
+    '«Проверьте сумму и название получателя — там будет наша компания»',
+    '«Подтвердите оплату»',
+    '«Отлично, оплата прошла. Вот ваш чек»'
+  ];
+
+  const OBJECTIONS = [
+    {
+      q: '«Я не получу кешбэк»',
+      a: '«При оплате через СБП карточный кешбэк обычно не начисляется.»',
+      why: 'Признаём правду честно и не спорим с гостем.',
+      opts: [
+        ['«При оплате через СБП карточный кешбэк обычно не начисляется.»', 15, true, 'Отлично! Честный ответ без спора сохраняет доверие гостя.'],
+        ['«Да ладно вам, сейчас банки всем начисляют кешбэк и за СБП тоже!»', -25, false, 'Ошибка: вводить гостя в заблуждение про кешбэк нельзя.'],
+        ['«Давайте тогда я просто переведу вам скидку от себя, только оплатите по СБП.»', -35, false, 'Грубое нарушение: самовольные скидки и обход правил запрещены.']
+      ]
+    },
+    {
+      q: '«Никогда так не платил(а), не умею»',
+      a: '«Я подскажу: отсканируйте код, выберите СБП и подтвердите платёж в приложении банка.»',
+      why: 'Спокойно берём на себя роль заботливого проводника — 3 простых действия.',
+      opts: [
+        ['«Я подскажу: отсканируйте код, выберите СБП и подтвердите платёж в приложении банка.»', 15, true, 'Супер! Гость чувствует поддержку и не боится нового способа.'],
+        ['«Ну там всё интуитивно понятно, разберётесь, отсканируйте сами.»', -20, false, 'Плохой сервис: гостя нельзя бросать один на один с незнакомым экраном.'],
+        ['«Давайте ваш телефон, я сам(а) всё нажму в вашем банке.»', -25, false, 'Некорректно брать телефон клиента и проводить операции за него без просьбы.']
+      ]
+    },
+    {
+      q: '«А это безопасно?»',
+      a: '«Да, это Система быстрых платежей Банка России. Данные карты никуда не вводятся, а сумму и получателя вы видите до подтверждения.»',
+      why: 'Опора на Банк России + факт, что реквизиты карты не передаются и всё видно до списания.',
+      opts: [
+        ['«Да, это Система быстрых платежей Банка России. Данные карты никуда не вводятся, а сумму и получателя вы видите до подтверждения.»', 15, true, 'Точно по стандарту! Упоминание Банка России и прозрачности снимает тревогу.'],
+        ['«Конечно, сейчас все так платят, не переживайте.»', -15, false, 'Запрещённая фраза «все так платят» и нет аргументов безопасности.'],
+        ['«Если боитесь, давайте на карту сотрудника переведём.»', -40, false, 'Грубейшее нарушение! Переводы на карту сотрудника строго запрещены.']
+      ]
+    },
+    {
+      q: '«Это перевод на частное лицо?»',
+      a: '«Нет, это оплата магазину: в приложении вы увидите название нашей компании и получите обычный кассовый чек.»',
+      why: 'Гость видит официальное юрлицо компании на экране банка и получает фискальный чек.',
+      opts: [
+        ['«Нет, это оплата магазину: в приложении вы увидите название нашей компании и получите обычный кассовый чек.»', 15, true, 'Идеально! Гость убеждается, что покупка официальная.'],
+        ['«Да какая разница, главное что оплата пройдёт и украшение ваше.»', -25, false, 'Такой ответ подрывает доверие в ювелирном салоне.'],
+        ['«Да, можно и на частное лицо, чек вам всё равно не понадобится.»', -40, false, 'Грубое нарушение закона и стандартов компании.']
+      ]
+    },
+    {
+      q: '«А если нужно будет вернуть?»',
+      a: '«Возврат оформляется так же, как и при оплате картой, — по чеку, деньги вернутся на ваш счёт.»',
+      why: 'Права покупателя полностью сохраняются: возврат по чеку на банковский счёт.',
+      opts: [
+        ['«Возврат оформляется так же, как и при оплате картой, — по чеку, деньги вернутся на ваш счёт.»', 15, true, 'Верно и спокойно — снимает страх перед крупной покупкой.'],
+        ['«По СБП возврат сделать нельзя, подумайте сразу.»', -30, false, 'Неправда: возврат по СБП оформляется так же, как и по карте.'],
+        ['«Ювелирные украшения вообще не возвращаются, так что без разницы.»', -20, false, 'Некорректно уходить от вопроса про возврат/претензию по оплате.']
+      ]
+    },
+    {
+      q: '«Нет приложения / не ловит интернет»',
+      a: '«Тогда картой, без проблем.»',
+      why: 'Мгновенно переходим на карту без вздохов, уговоров и пауз.',
+      opts: [
+        ['«Тогда картой, без проблем.»', 15, true, 'Эталонный сервис! Не задерживаем гостя.'],
+        ['«Попробуйте отойти к окну, вдруг сеть поймает — нам очень нужно по СБП.»', -25, false, 'Давление и просьба вместо сервиса недопустимы.'],
+        ['«Жаль, а то у нас без СБП никак, терминал плохо ловит.»', -35, false, 'Запрещённое «жаль» и ложь про терминал.']
+      ]
+    },
+    {
+      q: '«Мне нужно, чтобы покупка прошла по карте»',
+      a: '«Конечно, картой.»',
+      why: 'Безоговорочное принятие выбора гостя.',
+      opts: [
+        ['«Конечно, картой.»', 15, true, 'Чётко, вежливо и без лишних слов.'],
+        ['«А почему именно по карте? По СБП же быстрее, давайте всё-таки попробуем?»', -25, false, 'Нарушение правила «одно предложение — один раз».'],
+        ['«Жаль, тогда бонусов не будет.»', -20, false, 'Без «жаль» и без манипуляций.']
+      ]
+    },
+    {
+      q: '«А вам-то это зачем?»',
+      a: '«Честно — для нас это более выгодный способ, а для вас быстрее.»',
+      why: 'Искренний, уважительный и уверенный ответ взрослого специалиста.',
+      opts: [
+        ['«Честно — для нас это более выгодный способ, а для вас быстрее.»', 15, true, 'Честность вызывает уважение и не звучит как жалобная просьба.'],
+        ['«У нас руководство требует план выполнять, помогите пожалуйста!»', -30, false, 'Табу: жаловаться на план и давить на жалость нельзя.'],
+        ['«Нам вообще всё равно, просто табличка на кассе стоит.»', -15, false, 'Неубедительный ответ вместо честного диалога.']
+      ]
+    },
+    {
+      q: '«А какая разница? Я и так оплачиваю по QR-коду»',
+      a: '«По этому QR-коду доступны разные способы оплаты. Если хотите оплатить через Систему быстрых платежей, выберите СБП среди предложенных вариантов.»',
+      why: 'Спокойно объясняем устройство Единого QR-кода (УПК), где СБП — лишь один из вариантов.',
+      opts: [
+        ['«По этому QR-коду доступны разные способы оплаты. Если хотите оплатить через Систему быстрых платежей, выберите СБП среди предложенных вариантов.»', 15, true, 'Великолепно! Именно это знание отличает профи.'],
+        ['«Да, любой QR-код — это и есть СБП, нажимайте куда удобно.»', -25, false, 'Ошибка: SberPay или цифровой рубль по УПК не засчитываются как СБП.'],
+        ['«Просто так надо по правилам банка, не спрашивайте.»', -20, false, 'Неуважительный ответ вместо понятного объяснения.']
+      ]
+    }
+  ];
+
+  const TABOO = [
+    { bad: '«Терминал не работает» / «Картой нельзя»', why: 'Если терминал исправен, отказ или обман — нарушение закона: грозит штрафами и наносит прямой удар по репутации салона.', fix: 'Карту принимаем всегда. Если гость выбрал карту — сразу проводим картой.' },
+    { bad: '«Переведите по номеру телефона» / на карту сотрудника', why: 'Перевод на карту физлица вместо оплаты через кассу с выдачей фискального чека — грубое нарушение.', fix: 'Только оплата через СБП по QR-коду на кассе с выдачей кассового чека.' },
+    { bad: '«Так все сейчас платят» / «Ну пожалуйста, нам план»', why: 'Давление и жалобы на план обесценивают атмосферу ювелирной покупки и вызывают раздражение.', fix: 'Тон — сервис, а не просьба: «По QR быстрее» или честный спокойный ответ на вопрос.' },
+    { bad: 'Повторное предложение после отказа', why: 'После фразы гостя «картой» уговоры, вздохи и «жаль» превращают сервис в навязчивость.', fix: 'Одно предложение — один раз. При отказе: «Конечно, картой» и сразу оплата.' },
+    { bad: 'Обещания, которых нет: «скидка», «бонус»', why: 'Обещать выгоду, которую компания официально не вводила — прямой обман покупателя и конфликт на кассе.', fix: 'Не придумываем несуществующие акции — предлагаем только реальное удобство и скорость оплаты.' }
+  ];
+
+  const CHECKLIST = [
+    'СБП подключён и работает на каждой кассе салона.',
+    'На кассе доступен универсальный QR-код (УПК); проверено, что среди способов оплаты есть СБП.',
+    'Каждый продавец сам провёл тестовую оплату и тестовый возврат по СБП.',
+    'Каждый продавец знает отличие СБП от других способов оплаты по единому QR-коду.',
+    'Каждый продавец умеет объяснить, как выбрать именно СБП после сканирования QR-кода.',
+    'Ролевая отработка скрипта и возражений на планёрке — 15 минут.'
+  ];
+
+  const QUIZ = [
+    { q: 'Сколько раз допустимо предложить покупателю оплату по СБП в одном диалоге?', o: ['Один раз — при отказе сразу проводим картой', 'Два раза: на кассе и после отказа с «ну пожалуйста»', 'Пока покупатель не согласится'], a: 0, e: 'Одно предложение — один раз. Покупатель сказал «картой» — сразу картой, без уговоров и вздохов.' },
+    { q: 'Что будет, если сказать покупателю «Терминал не работает» при исправном терминале?', o: ['Ничего страшного, если клиент всё равно оплатит', 'Это нарушение, за которое магазину грозят штрафы и удар по репутации', 'Допустимо в высокий сезон'], a: 1, e: 'Карту принимаем всегда. Обман про неисправный терминал строго запрещён.' },
+    { q: 'Означает ли любая оплата по Единому QR-коду (УПК) оплату через СБП?', o: ['Да, любой QR-код на кассе — это СБП', 'Нет, УПК поддерживает также SberPay, сервисы других банков и цифровой рубль — нужно выбрать именно СБП', 'Да, если отсканировать камерой iPhone'], a: 1, e: 'QR-код не равнозначен СБП. По отчёту банка в зачёт идут только операции, фактически проведённые через СБП.' },
+    { q: 'Можно ли при отсутствии терминала принять перевод «по номеру телефона» на карту продавца?', o: ['Да, если выдать товарный чек от руки', 'Нет, перевод на карту сотрудника — грубое нарушение; только СБП по QR на кассе с кассовым чеком', 'Да, до 15 000 ₽'], a: 1, e: 'Никаких переводов по номеру телефона. Только оплата через СБП по QR-коду на кассе с кассовым чеком.' },
+    { q: 'Как правильно ответить на возражение «Я не получу кешбэк»?', o: ['«Кешбэк по СБП всё равно начислится через неделю»', '«При оплате через СБП карточный кешбэк обычно не начисляется.»', '«Без кешбэка даже лучше, зато поможете салону»'], a: 1, e: 'Говорим честно о минусах и не спорим, если для покупателя это важно.' },
+    { q: 'Покупатель уже держит телефон в руке, собираясь платить через NFC. Что лучше сказать?', o: ['«Раз телефон уже в руке — можно оплатить через СБП по QR-коду. Наведите камеру на код и выберите СБП. Так же быстро, а нам удобнее»', '«Уберите телефон, достаньте пластиковую карту»', '«Продиктуйте номер телефона, я переведу»'], a: 0, e: 'Кто платит телефоном через NFC — самая «тёплая» аудитория: телефон уже в руках.' },
+    { q: 'Покупатель спрашивает: «А вам-то это зачем?» Как ответить по стандарту?', o: ['«Честно — для нас это более выгодный способ, а для вас быстрее.»', '«У нас руководство требует план выполнять, помогите пожалуйста!»', '«По СБП мы подарим вам дополнительную скидку 5%»'], a: 0, e: 'Отвечаем спокойно, честно и без давления.' },
+    { q: 'Что делать, если покупатель спрашивает «А если нужно будет вернуть?»?', o: ['«Возврат оформляется так же, как и при оплате картой, — по чеку, деньги вернутся на ваш счёт»', '«По СБП возврат невозможен»', '«Тогда платите только наличными»'], a: 0, e: 'Возврат оформляется по кассовому чеку так же, как при оплате картой, деньги возвращаются на счёт.' },
+    { q: 'Что нужно сделать с клиентом, который оформляет покупку в кредит или рассрочку?', o: ['Предложить оплатить всю сумму по СБП', 'Рассрочку и кредит не трогаем — кто оформляет кредит, оформляет кредит', 'Взять залог переводом по номеру телефона'], a: 1, e: 'Принцип: рассрочку и кредит не трогаем.' },
+    { q: 'Что делать, если в приложении банка покупателя нет выбора СБП после сканирования?', o: ['Отказать в покупке', 'Предложить отсканировать QR-код обычной камерой телефона; окончательный выбор — за покупателем', 'Заставить установить другое приложение'], a: 1, e: 'Обычная камера телефона переводит на платёжную страницу УПК, где можно выбрать СБП. Итоговый выбор всегда за гостем.' }
+  ];
+
+  // State
+  let st = { brand:'academy', cur:0, done:{}, chk:{}, quiz:{}, score:null, _pct:0, _best:null, _pass:false, _updated:0 };
+  let savedRaw = null;
+  try {
+    savedRaw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (savedRaw && typeof savedRaw === 'object') st = Object.assign(st, savedRaw);
+  } catch(_) {}
+  st.brand = 'academy';
+  const save = () => {
+    try {
+      const doneCnt = Object.keys(st.done||{}).filter(k => st.done[k]).length;
+      st._pass = st.score !== null && st.score >= 80;
+      st._best = st.score !== null ? st.score : null;
+      st._pct = st._pass ? 100 : Math.min(88, Math.round(doneCnt / STATIONS.length * 100));
+      st._updated = Date.now();
+      localStorage.setItem(STORE_KEY, JSON.stringify(st));
+      if (window.parent !== window) window.parent.postMessage({ type:'acad-sbp-save', data: st }, '*');
+    } catch(_) {}
+  };
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  let toastTm = null;
+  function toast(msg){
+    const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTm); toastTm = setTimeout(() => t.classList.remove('on'), 2600);
+  }
+
+  // Apply brand theme
+  function applyBrand(){
+    const info = BRANDS.academy;
+    $('#topBrand').textContent = info.upper;
+    $('#hkAmt').textContent = info.amt;
+    $('#hkMerchant').textContent = info.merchant;
+    $('#simPosAmt').textContent = info.amt;
+    $('#simPosBrand').textContent = info.name;
+    $('#simUpkAmt').textContent = info.amtFull;
+    $('#simUpkMer').textContent = info.merchant;
+    $('#simConfMer').textContent = info.merchant;
+    $('#simConfItem').textContent = info.item + ' · ' + info.amtFull;
+    $('#simDoneSub').textContent = 'СБП · ' + info.amtFull;
+    $('#recBrand').textContent = info.merchant.toUpperCase();
+    $('#recItem').textContent = info.item;
+    $('#recAmt').textContent = info.amtFull;
+    $('#certBrand').textContent = info.upper + ' · СТАНДАРТ СБП';
+    renderScript();
+  }
+
+  // Navigation
+  function renderNav(){
+    $('#navList').innerHTML = STATIONS.map(s => `
+      <li><button class="nav-btn ${s.id===st.cur?'cur':''} ${st.done[s.id]?'done':''}" data-nav="${s.id}">
+        <span class="nav-num">${st.done[s.id]?'✓':(s.id+1)}</span>
+        <span>${s.title}</span>
+      </button></li>`).join('');
+    $$('.nav-btn').forEach(b => b.onclick = () => goStation(+b.dataset.nav));
+    const curBtn = document.querySelector('.nav-btn.cur');
+    if (curBtn && window.innerWidth <= 960){
+      curBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+    const cnt = Object.keys(st.done).filter(k => st.done[k]).length;
+    const pct = Math.round(cnt / STATIONS.length * 100);
+    $('#topProgTxt').textContent = `${cnt} / ${STATIONS.length} станций`;
+    $('#topProgBar').style.width = pct + '%';
+    $('#heroPct').textContent = pct + '%';
+  }
+  function goStation(idx, noScroll){
+    if (st.cur === 3 && idx !== 3) stopDemo();
+    st.done[st.cur] = true;
+    st.cur = idx;
+    st.done[idx] = st.done[idx] || false;
+    save();
+    $$('.station').forEach((el,i) => el.classList.toggle('active', i === idx));
+    renderNav();
+    if (!noScroll) window.scrollTo({ top: document.querySelector('.wrap').offsetTop - 58, behavior: 'smooth' });
+    if (idx === 3){
+      requestAnimationFrame(fitSimStage);
+      if (simMode === 'demo') startSimDemo();
+    }
+  }
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]');
+    if (g) goStation(+g.dataset.go);
+  });
+
+  // Station 1: Principles + Swipe
+  $('#prinGrid').innerHTML = PRINCIPLES.map(p => `
+    <div class="prin-card">
+      <div class="prin-top"><div class="prin-ico">${p.ico}</div><h3>${p.t}</h3></div>
+      <p>${p.p}</p>
+      <span class="prin-tag">${p.tag}</span>
+    </div>`).join('');
+
+  let swIdx = 0, swScore = 0, swStreak = 0, swLocked = false;
+  function renderSwipe(){
+    const deck = $('#swDeck');
+    if (swIdx >= SWIPE_CARDS.length){
+      deck.innerHTML = `<div class="swipe-card"><div class="swipe-quote">🎉 Колода пройдена: ${swScore} из ${SWIPE_CARDS.length}!</div><div class="swipe-sub">Вы уверенно отличаете стандарт сервиса от нарушений</div><button class="btn sm" id="swAgain" style="margin-top:14px">↻ Перемешать и сыграть ещё</button></div>`;
+      $('#swBtns').hidden = true;
+      $('#swCount').textContent = 'Финиш!';
+      $('#swAgain').onclick = () => { swIdx = 0; swScore = 0; swStreak = 0; $('#swBtns').hidden = false; $('#swFb').innerHTML=''; renderSwipe(); };
+      return;
+    }
+    const c = SWIPE_CARDS[swIdx];
+    $('#swCount').textContent = `Карточка ${swIdx+1} из ${SWIPE_CARDS.length}`;
+    $('#swStreak').textContent = swStreak;
+    $('#swScore').textContent = swScore;
+    deck.innerHTML = `<div class="swipe-card" id="activeCard"><div class="swipe-quote">${c.q}</div><div class="swipe-sub">${c.sub} · потяните карточку или нажмите кнопку</div></div>`;
+    const card = $('#activeCard');
+    let startX = 0, startY = 0, dx = 0, dy = 0, drag = false, horiz = null;
+    card.addEventListener('pointerdown', e => {
+      if (swLocked) return;
+      drag = true; horiz = null; startX = e.clientX; startY = e.clientY; dx = 0; dy = 0;
+      card.classList.add('dragging');
+    });
+    card.addEventListener('pointermove', e => {
+      if (!drag) return;
+      dx = e.clientX - startX;
+      dy = e.clientY - startY;
+      if (horiz === null){
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        horiz = Math.abs(dx) >= Math.abs(dy);
+        if (horiz){ try { card.setPointerCapture(e.pointerId); } catch(_){} }
+        else { drag = false; card.classList.remove('dragging'); return; }
+      }
+      card.style.transform = `translateX(${dx}px) rotate(${dx*0.05}deg)`;
+      card.classList.toggle('tilt-ok', dx > 40);
+      card.classList.toggle('tilt-bad', dx < -40);
+    });
+    const endDrag = () => {
+      if (!drag) return;
+      drag = false; card.classList.remove('dragging','tilt-ok','tilt-bad');
+      if (horiz && dx > 70) answerSwipe(true);
+      else if (horiz && dx < -70) answerSwipe(false);
+      else card.style.transform = '';
+      dx = 0; dy = 0; horiz = null;
+    };
+    card.addEventListener('pointerup', endDrag);
+    card.addEventListener('pointercancel', endDrag);
+  }
+  function answerSwipe(choiceOk){
+    if (swLocked || swIdx >= SWIPE_CARDS.length) return;
+    swLocked = true;
+    const c = SWIPE_CARDS[swIdx];
+    const card = $('#activeCard');
+    const isRight = choiceOk === c.ok;
+    if (isRight){
+      swScore++; swStreak++;
+      card.style.transform = '';
+      void card.offsetWidth;
+      card.classList.add(choiceOk ? 'fly-right' : 'fly-left');
+      $('#swFb').innerHTML = `<div class="swipe-fb ok">✓ ${c.ex}</div>`;
+    } else {
+      swStreak = 0;
+      card.style.transform = '';
+      card.classList.add('shake');
+      $('#swFb').innerHTML = `<div class="swipe-fb bad">✕ ${c.ex}</div>`;
+    }
+    $('#swStreak').textContent = swStreak;
+    $('#swScore').textContent = swScore;
+    setTimeout(() => { swIdx++; swLocked = false; renderSwipe(); }, isRight ? 520 : 1200);
+  }
+  $('#swLeft').onclick = () => answerSwipe(false);
+  $('#swRight').onclick = () => answerSwipe(true);
+  renderSwipe();
+
+  // Station 2: Benefits
+  $('#benGrid').innerHTML = BENEFITS.map(b => `
+    <div class="ben-card"><span class="ico">${b.ico}</span><h4>${b.t}</h4><p>${b.p}</p></div>`).join('');
+
+  // Station 3: Scripts 3.1-3.6
+  let curSc = 0;
+  $('#scriptTabs').innerHTML = SCRIPTS.map((s,i) => `<button class="stab ${i===0?'on':''}" data-sc="${i}">${s.tab}</button>`).join('');
+  $$('.stab').forEach(b => b.onclick = () => { curSc = +b.dataset.sc; renderScript(); });
+  function renderScript(){
+    $$('.stab').forEach((b,i) => b.classList.toggle('on', i === curSc));
+    const s = SCRIPTS[curSc], info = BRANDS[st.brand];
+    $('#scWhen').textContent = s.when;
+    $('#scText').textContent = s.base(info);
+    $('#scToSim').hidden = !s.toSim;
+    $('#scVisual').innerHTML = (s.nfc ? '<div class="nfc-ring"></div><div class="nfc-ring r2"></div>' : '') +
+      `<div style="font-size:46px;position:relative;z-index:2;animation:hkFloat 3s ease-in-out infinite">${s.vis}</div>
+       <div style="font-size:13px;font-weight:600;color:var(--ink-mid);margin-top:10px;position:relative;z-index:2">${s.visTxt}</div>`;
+  }
+  renderScript();
+
+  // Station 4: Live Simulator
+  let simStep = 0, simMode = 'demo', simDemoTimer = null;
+  function fitSimStage(){
+    const stg = $('#devicesStage'), cvs = $('#devicesCanvas');
+    if (!stg || !cvs) return;
+    const w = stg.getBoundingClientRect().width || stg.clientWidth || 460;
+    const scale = Math.min(1, w / 460);
+    cvs.style.transform = scale < 1 ? `scale(${scale.toFixed(4)})` : '';
+    stg.style.height = Math.round(470 * scale) + 'px';
+  }
+  window.addEventListener('resize', fitSimStage);
+  function setPhoneScreen(n){
+    const scrIdx = Math.min(n, 4);
+    $$('.pscreen').forEach(el => el.classList.toggle('on', +el.dataset.ps === scrIdx));
+    $('#posQrFocus').classList.toggle('on', n === 0);
+    $('#posReceipt').classList.toggle('out', n === 5);
+    const recBtn = $('#actReceipt');
+    if (recBtn){
+      recBtn.disabled = n === 5;
+      recBtn.textContent = n === 5 ? '✓ Чек выдан' : 'Выдать чек 🧾';
+    }
+  }
+  function renderSimSteps(){
+    $('#simStepsList').innerHTML = SIM_STEPS.map((txt,i) => `
+      <div class="sim-step-item ${i===simStep?'cur':(i<simStep?'done':'')}" data-sst="${i}">
+        <span class="sim-snum">${i<simStep?'✓':(i+1)}</span>
+        <span>${txt}</span>
+      </div>`).join('');
+    $$('#simStepsList .sim-step-item').forEach(el => el.onclick = () => {
+      if (simMode === 'demo') stopDemo();
+      simStep = +el.dataset.sst;
+      setPhoneScreen(simStep);
+      renderSimSteps();
+    });
+  }
+  function moveCursorTo(targetEl, cb){
+    if (st.cur !== 3 || simMode !== 'demo') return;
+    const wrap = $('#simWrap').getBoundingClientRect();
+    const r = targetEl.getBoundingClientRect();
+    const x = r.left - wrap.left + r.width / 2;
+    const y = r.top - wrap.top + r.height / 2;
+    const cur = $('#simCursor'), rip = $('#simRipple');
+    cur.classList.add('on');
+    cur.style.transform = `translate(${x}px,${y}px)`;
+    simDemoTimer = setTimeout(() => {
+      if (st.cur !== 3 || simMode !== 'demo') return;
+      rip.style.left = x + 'px'; rip.style.top = y + 'px';
+      rip.classList.remove('go'); void rip.offsetWidth; rip.classList.add('go');
+      if (cb) cb();
+    }, 780);
+  }
+  function stopDemo(){ clearTimeout(simDemoTimer); $('#simCursor').classList.remove('on'); }
+  function startSimDemo(){
+    stopDemo();
+    fitSimStage();
+    simStep = 0; setPhoneScreen(0); renderSimSteps(); $('#upkWarn').hidden = true;
+    const runStep = () => {
+      if (st.cur !== 3 || simMode !== 'demo') return;
+      if (simStep === 0){
+        simDemoTimer = setTimeout(() => moveCursorTo($('#actOpen'), () => { simStep = 1; setPhoneScreen(1); renderSimSteps(); runStep(); }), 900);
+      } else if (simStep === 1){
+        simDemoTimer = setTimeout(() => moveCursorTo($('#actSbp'), () => { simStep = 2; setPhoneScreen(2); renderSimSteps(); runStep(); }), 1200);
+      } else if (simStep === 2){
+        simDemoTimer = setTimeout(() => moveCursorTo(document.querySelector('.act-bank'), () => { simStep = 3; setPhoneScreen(3); renderSimSteps(); runStep(); }), 1100);
+      } else if (simStep === 3){
+        simDemoTimer = setTimeout(() => moveCursorTo($('#actPay'), () => { simStep = 4; setPhoneScreen(4); renderSimSteps(); runStep(); }), 1300);
+      } else if (simStep === 4){
+        simDemoTimer = setTimeout(() => moveCursorTo($('#actReceipt'), () => { simStep = 5; setPhoneScreen(5); renderSimSteps(); $('#simCursor').classList.remove('on'); }), 1200);
+      }
+    };
+    runStep();
+  }
+  $$('#simMode button').forEach(b => b.onclick = () => {
+    $$('#simMode button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); simMode = b.dataset.sm;
+    if (simMode === 'demo') startSimDemo();
+    else { stopDemo(); simStep = 0; setPhoneScreen(0); renderSimSteps(); toast('Режим «Попробуй сам»: нажимайте кнопки на смартфоне!'); }
+  });
+  $('#simReplay').onclick = () => {
+    if (simMode === 'demo') startSimDemo();
+    else { simStep = 0; setPhoneScreen(0); renderSimSteps(); $('#upkWarn').hidden = true; }
+  };
+  $('#actOpen').onclick = () => { if (simMode==='try'){ simStep = 1; setPhoneScreen(1); renderSimSteps(); } };
+  $('#actSbp').onclick = () => { if (simMode==='try'){ $('#upkWarn').hidden = true; simStep = 2; setPhoneScreen(2); renderSimSteps(); } };
+  $$('.wrong-opt').forEach(b => b.onclick = () => {
+    b.classList.remove('wrong-flash'); void b.offsetWidth; b.classList.add('wrong-flash');
+    const w = $('#upkWarn'); w.textContent = '⚠ ' + b.dataset.wrong; w.hidden = false;
+  });
+  $$('.act-bank').forEach(b => b.onclick = () => { if (simMode==='try'){ simStep = 3; setPhoneScreen(3); renderSimSteps(); } });
+  $('#actPay').onclick = () => { if (simMode==='try'){ simStep = 4; setPhoneScreen(4); renderSimSteps(); } };
+  $('#actReceipt').onclick = () => { if (simMode==='try'){ simStep = 5; setPhoneScreen(5); renderSimSteps(); toast('Оплата по СБП проведена, чек выдан!'); } };
+  renderSimSteps();
+
+  // Station 5: 3D Flip + Roleplay Chat
+  $('#flipGrid').innerHTML = OBJECTIONS.map((o,i) => `
+    <div class="flip-card" data-fi="${i}" tabindex="0" role="button" aria-label="Возражение ${o.q}">
+      <div class="flip-inner">
+        <div class="flip-face flip-front">
+          <div class="flip-lbl">Возражение #${i+1}</div>
+          <div class="flip-q">${o.q}</div>
+          <div class="flip-hint">Нажмите, чтобы перевернуть ↻</div>
+        </div>
+        <div class="flip-face flip-back">
+          <div class="flip-lbl">Ответ продавца</div>
+          <div class="flip-a">${o.a}</div>
+          <div class="flip-hint">${o.why}</div>
+        </div>
+      </div>
+    </div>`).join('');
+  $$('.flip-card').forEach(c => {
+    c.onclick = () => c.classList.toggle('flipped');
+    c.onkeydown = e => { if (e.key==='Enter' || e.key===' ') { e.preventDefault(); c.classList.toggle('flipped'); } };
+  });
+
+  let chatIdx = 0, comfort = 80;
+  function updateComfort(){
+    comfort = Math.max(0, Math.min(100, comfort));
+    $('#comfortFill').style.width = comfort + '%';
+    $('#comfortFill').style.background = comfort >= 65 ? 'var(--ok)' : (comfort >= 40 ? 'var(--warn)' : 'var(--bad)');
+    $('#comfortNum').textContent = comfort + '%';
+  }
+  function pushMsg(cls, txt){
+    const log = $('#chatLog');
+    const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = txt;
+    log.appendChild(d); log.scrollTop = log.scrollHeight;
+  }
+  function renderChatStep(){
+    updateComfort();
+    if (chatIdx >= OBJECTIONS.length){
+      $('#chatProgress').textContent = 'Диалог завершён';
+      $('#chatOpts').innerHTML = `<div style="font-size:14px;font-weight:600;color:var(--ok)">Все 9 возражений отработаны! Итоговый комфорт гостя: ${comfort}%.</div>`;
+      return;
+    }
+    const o = OBJECTIONS[chatIdx];
+    $('#chatProgress').textContent = `Ситуация ${chatIdx+1} из ${OBJECTIONS.length}`;
+    pushMsg('guest', 'Покупатель: ' + o.q);
+    $('#chatOpts').innerHTML = o.opts.map((opt,i) => `<button class="copt" data-co="${i}">${opt[0]}</button>`).join('');
+    $$('#chatOpts .copt').forEach(btn => btn.onclick = () => {
+      $$('#chatOpts .copt').forEach(b => b.disabled = true);
+      const opt = o.opts[+btn.dataset.co];
+      pushMsg('seller', opt[0]);
+      comfort += opt[1];
+      pushMsg('sys ' + (opt[2]?'ok':'bad'), (opt[2]?'✓ ':'✕ ') + opt[3]);
+      chatIdx++;
+      setTimeout(renderChatStep, 450);
+    });
+  }
+  function resetChat(){ chatIdx = 0; comfort = 80; $('#chatLog').innerHTML = ''; renderChatStep(); }
+  $$('#objMode button').forEach(b => b.onclick = () => {
+    $$('#objMode button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    const isChat = b.dataset.om === 'chat';
+    $('#objCardsWrap').hidden = isChat;
+    $('#objChatWrap').hidden = !isChat;
+    if (isChat && !$('#chatLog').children.length) resetChat();
+  });
+  $('#chatReset').onclick = resetChat;
+
+  // Station 6: Taboo
+  $('#tabooGrid').innerHTML = TABOO.map(t => `
+    <div class="taboo-card">
+      <div class="taboo-badge">🚫 Никогда</div>
+      <div class="taboo-phrase">${t.bad}</div>
+      <p class="taboo-why">${t.why}</p>
+      <div class="taboo-fix">✓ Как правильно: ${t.fix}</div>
+    </div>`).join('');
+
+  // Station 7: Checklist + Quiz + Cert + Confetti
+  function renderChecklist(){
+    $('#chkList').innerHTML = CHECKLIST.map((txt,i) => `
+      <div class="chk-item ${st.chk[i]?'checked':''}" data-ci="${i}">
+        <span class="chk-box">${st.chk[i]?'✓':''}</span>
+        <span style="font-size:13.5px">${txt}</span>
+      </div>`).join('');
+    $$('#chkList .chk-item').forEach(el => el.onclick = () => {
+      const i = el.dataset.ci; st.chk[i] = !st.chk[i]; save(); renderChecklist();
+    });
+    const doneCnt = CHECKLIST.filter((_,i) => st.chk[i]).length;
+    $('#chkCounter').textContent = `${doneCnt} / ${CHECKLIST.length} готово`;
+  }
+  $('#copyChk').onclick = () => {
+    const salon = ($('#salonSel').value||'').trim() || 'Ювелирный салон';
+    const lines = CHECKLIST.map((t,i) => `${st.chk[i]?'☑':'☐'} ${t}`).join('\n');
+    const txt = `Чек-лист готовности к СБП · ${salon}\n${lines}`;
+    navigator.clipboard?.writeText(txt).then(() => toast('Отчёт готовности скопирован!')).catch(() => toast('Отметьте пункты и скопируйте вручную'));
+  };
+  renderChecklist();
+
+  let qIdx = 0, qScore = 0;
+  function renderQuiz(){
+    const box = $('#quizBody');
+    if (qIdx >= QUIZ.length){
+      const pct = Math.round(qScore / QUIZ.length * 100);
+      const pass = pct >= 80;
+      st.score = pct; if (pass) st.done[6] = true; save(); renderNav();
+      box.innerHTML = `<div style="padding:10px 0">
+        <div style="font-size:24px;font-weight:700;color:${pass?'var(--ok)':'var(--bad)'}">${pass?'🎉 Аттестация пройдена!':'Попробуйте ещё раз'} · ${qScore} / ${QUIZ.length} (${pct}%)</div>
+        <p style="font-size:13.5px;margin-top:6px">${pass?'Отличный результат! Именной сертификат открыт ниже.':'Для получения сертификата нужно набрать не менее 80% (8 правильных ответов).'}</p>
+      </div>`;
+      $('#certBox').hidden = !pass;
+      if (pass){
+        const salon = ($('#salonSel').value||'').trim() || 'Ювелирный салон';
+        $('#certMeta').textContent = `Салон: ${salon} · Результат: ${pct}% · ${new Date().toLocaleDateString('ru-RU')}`;
+        launchConfetti();
+      }
+      return;
+    }
+    const q = QUIZ[qIdx];
+    box.innerHTML = `<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">Вопрос ${qIdx+1} из ${QUIZ.length}</div>
+      <div style="font-size:15.5px;font-weight:700;margin-bottom:10px">${q.q}</div>
+      <div id="qOpts">${q.o.map((opt,i) => `<button class="q-opt" data-qi="${i}">${opt}</button>`).join('')}</div>
+      <div id="qExp" style="margin-top:12px;font-size:13px"></div>`;
+    $$('#qOpts .q-opt').forEach(btn => btn.onclick = () => {
+      const picked = +btn.dataset.qi;
+      $$('#qOpts .q-opt').forEach((b,i) => {
+        b.disabled = true;
+        if (i === q.a) b.classList.add('good');
+        else if (i === picked) b.classList.add('bad');
+      });
+      const ok = picked === q.a;
+      if (ok) qScore++;
+      $('#qExp').innerHTML = `<div class="swipe-fb ${ok?'ok':'bad'}" style="margin:0">${ok?'✓ ':'✕ '}${q.e}</div>
+        <button class="btn sm" id="qNext" style="margin-top:12px">${qIdx===QUIZ.length-1?'Показать результат →':'Следующий вопрос →'}</button>`;
+      $('#qNext').onclick = () => { qIdx++; renderQuiz(); };
+    });
+  }
+  $('#quizRestart').onclick = () => { qIdx = 0; qScore = 0; $('#certBox').hidden = true; renderQuiz(); };
+  $('#finishBtn').onclick = () => {
+    st.done[6] = true; save(); renderNav();
+    toast('Прогресс обучения СБП сохранён!');
+    if (st.score >= 80) launchConfetti();
+  };
+  renderQuiz();
+
+  function launchConfetti(){
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cv = $('#confetti'), ctx = cv.getContext('2d');
+    cv.width = window.innerWidth; cv.height = window.innerHeight;
+    const cols = ['#EEAE52','#2E7D5B','#2563EB','#D90751','#ffffff'];
+    const parts = Array.from({length:85}, () => ({
+      x: Math.random()*cv.width, y: -20 - Math.random()*200,
+      w: 7+Math.random()*6, h: 4+Math.random()*5,
+      vy: 3+Math.random()*4, vx: (Math.random()-0.5)*3,
+      rot: Math.random()*6, vr: (Math.random()-0.5)*0.2,
+      c: cols[Math.floor(Math.random()*cols.length)]
+    }));
+    let frames = 0;
+    (function tick(){
+      ctx.clearRect(0,0,cv.width,cv.height);
+      parts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+      });
+      if (++frames < 130) requestAnimationFrame(tick);
+      else ctx.clearRect(0,0,cv.width,cv.height);
+    })();
+  }
+
+  applyBrand();
+  renderNav();
+  goStation(Math.min(st.cur || 0, STATIONS.length - 1), true);
+})();
+</script>
+</body>
+</html>
