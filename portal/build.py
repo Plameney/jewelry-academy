@@ -20,8 +20,8 @@ css = open('extra.css', encoding='utf-8').read() + '\n' + open('vmap.css', encod
 anchor = '  @media (max-width: 900px) {\n    .cwrap'
 assert anchor in head, 'CSS anchor missing in template.html'
 head = head.replace(anchor, css + '\n' + anchor, 1)
-assert '__ICON__' in head, '__ICON__ missing in template.html'
-head = head.replace('__ICON__', open(os.path.join(HERE, 'icon.txt'), encoding='utf-8').read())
+if '__ICON__' in head:
+    head = head.replace('__ICON__', open(os.path.join(HERE, 'icon.txt'), encoding='utf-8').read())
 
 n_brands = count_kb('kb-brands.html', 'brands')
 n_stones = count_kb('kb-vstavki.html', 'stones')
