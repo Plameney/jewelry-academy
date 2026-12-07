@@ -32,4 +32,4 @@ python3 site/build_dist.py
    git remote add origin https://github.com/<USER>/<REPO>.git
    git push -u origin main
    ```
-3. В настройках репозитория (**Settings → Pages**) выберите публикацию из **GitHub Actions** (готовый workflow уже в `.github/workflows/pages.yml`) либо **Deploy from a branch → `main` / `/docs`**.
+3. В настройках репозитория (**Settings → Pages**) выберите **Deploy from a branch**, ветку **`main`** и папку **`/docs`**.
